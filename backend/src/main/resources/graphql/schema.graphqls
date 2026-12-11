@@ -99,6 +99,7 @@ type PlanExercise {
   best: ExerciseResult
   swappable: Boolean!
   favorite: Boolean!
+  instructions: [String!]!
 }
 
 # Bestes tatsächliches Satzergebnis eines Trainings

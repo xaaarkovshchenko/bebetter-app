@@ -11,7 +11,7 @@ und serverseitig gerenderte Thymeleaf-Adminseiten (MPA).
 | API-Design | REST/JSON, einheitliche Fehler (HTTP 400 + `message`, `errors`), Vertrag in `docs/API.md` |
 | MPA | Adminbereich mit Thymeleaf: `/admin/overview`, `/admin/accounts`, Löschbestätigung, Logout (Session + CSRF) |
 | SPA | React 19 + React Router: Registrierung, Login, Onboarding, Training, Markierungen, Profil |
-| Backend | Spring Boot 3.5, JPA, Flyway V1–V9, Spring Security mit JWT, Planlogik, Wochenwechsel-Job |
+| Backend | Spring Boot 3.5, JPA, Flyway V1–V13, Spring Security mit JWT, Planlogik, Wochenwechsel-Job |
 | GraphQL | POST /graphql: Admin-Queries/Mutation nur ADMIN; myProfile/currentPlan nur USER |
 | Integration | Eigener Übungskatalog in der Datenbank (V8), Übungs-GIFs aus ExerciseDB (V9, gecacht), Frontend↔Backend, Integrationstests mit PostgreSQL |
 | Infrastruktur | Docker-PostgreSQL, GitHub-CI (Backend, Frontend, statische Probe), zwei Heroku-Apps, Heroku-Profil mit HTTPS-Cookies, Release mit Backup |
@@ -29,7 +29,7 @@ Backend (eigenes Terminal; `JWT_SECRET` mit mindestens 32 Zeichen privat setzen)
 
     mvn -f backend/pom.xml spring-boot:run
 
-Health: http://localhost:8080/health. Flyway führt V1–V9 aus, Hibernate validiert danach.
+Health: http://localhost:8080/health. Flyway führt V1–V13 aus, Hibernate validiert danach.
 
 Frontend (zweites Terminal):
 

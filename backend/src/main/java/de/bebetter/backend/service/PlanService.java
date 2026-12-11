@@ -191,6 +191,6 @@ public class PlanService {
                 MarkResponse.of(e.getMark(), result), ResultDto.of(result),
                 standing == null ? null : ResultDto.of(standing.getLast()),
                 standing == null ? null : ResultDto.of(standing.getBest()),
-                swappable, favorite);
+                swappable, favorite, x == null ? List.of() : media.instructions(x.id()));
     }
 }

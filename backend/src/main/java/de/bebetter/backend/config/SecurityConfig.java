@@ -228,6 +228,7 @@ public class SecurityConfig {
                                 "/profile",
                                 "/records",
                                 "/favorites", "/favorites/**",
+                                "/catalog", "/catalog/**",
                                 "/simulation/**")
                         .hasRole("USER")
                         .anyRequest()

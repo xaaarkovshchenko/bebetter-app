@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dumbbell, Info, Repeat, Star, Trophy } from 'lucide-react';
-import { useAuth } from '../context/AuthContext.jsx';
+import { Dumbbell, Info, Repeat, Trophy } from 'lucide-react';
 import { usePlan } from '../context/PlanContext.jsx';
-import { addFavorite, removeFavorite } from '../api/plan.js';
+import FavoriteButton from './FavoriteButton.jsx';
 import ExerciseModal from './ExerciseModal.jsx';
 import MarkForm from './MarkForm.jsx';
 import AlternativeModal from './AlternativeModal.jsx';
@@ -79,39 +78,8 @@ function Thumb({ url, label, onOpen }) {
   );
 }
 
-// Stern oben links: Übung als Lieblingsübung merken (erscheint bei Alternativen zuerst)
-function FavoriteStar({ exercise, label }) {
-  const { authorized } = useAuth();
-  const { refresh } = usePlan();
-  const [favorite, setFavorite] = useState(Boolean(exercise.favorite));
-  const [pending, setPending] = useState(false);
-  useEffect(() => setFavorite(Boolean(exercise.favorite)), [exercise.favorite]);
-
-  async function toggle() {
-    const next = !favorite;
-    setFavorite(next);
-    setPending(true);
-    try {
-      await (next ? addFavorite : removeFavorite)(authorized, exercise.exerciseId);
-      await refresh(true);
-    } catch {
-      setFavorite(!next);
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <button type="button" className={`favorite-star${favorite ? ' is-favorite' : ''}`}
-      onClick={toggle} disabled={pending} aria-pressed={favorite}
-      aria-label={favorite ? `Remove ${label} from favorites` : `Add ${label} to favorites`}
-      title={favorite ? 'Favorite exercise' : 'Add to favorites'}>
-      <Star size={18} aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
-    </button>
-  );
-}
-
 export default function ExerciseRow({ exercise, sessionId, available }) {
+  const { refresh } = usePlan();
   const [open, setOpen] = useState(false);
   const [alternatives, setAlternatives] = useState(false);
   // key: Formular baut sich nach neuem Laden mit den gespeicherten Werten neu auf
@@ -120,7 +88,10 @@ export default function ExerciseRow({ exercise, sessionId, available }) {
   const state = markSummary(exercise.mark);
   return (
     <li className="exercise-row">
-      {exercise.name && <FavoriteStar exercise={exercise} label={name} />}
+      {exercise.name && (
+        <FavoriteButton exerciseId={exercise.exerciseId} favorite={exercise.favorite} label={name}
+          onChanged={() => refresh(true)} />
+      )}
       <div className="exercise-info">
         <Thumb url={exercise.imageUrl} label={name} onOpen={() => setOpen(true)} />
         <div className="exercise-text">
