@@ -90,6 +90,7 @@ export function profileBody(form) {
     },
     training: {
       goal: form.goal, fitnessLevel: form.fitnessLevel, trainingDays: form.trainingDays,
+      equipment: form.equipment || 'gym',
     },
   };
 }

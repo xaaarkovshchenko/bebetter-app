@@ -8,7 +8,6 @@ import de.bebetter.backend.domain.Role;
 import de.bebetter.backend.domain.TrainingPlan;
 import de.bebetter.backend.domain.TrainingSession;
 import de.bebetter.backend.domain.User;
-import de.bebetter.backend.exercisedb.ExerciseDbClient;
 import de.bebetter.backend.repository.ProfileRepository;
 import de.bebetter.backend.repository.TrainingPlanRepository;
 import de.bebetter.backend.repository.UserRepository;
@@ -46,6 +45,13 @@ abstract class Sprint5Support {
 
     static final String PASSWORD = "Secure123!";
 
+    /** 15 verschiedene Katalogübungen mit Zusatzgewicht für den festen Testplan. */
+    static final List<String> WEIGHTED = List.of(
+            "dumbbell_bench_press", "one_arm_dumbbell_row", "leg_press", "lateral_raise",
+            "dumbbell_curl", "incline_dumbbell_press", "lat_pulldown", "leg_curl",
+            "dumbbell_shoulder_press", "triceps_pushdown", "chest_press_machine",
+            "seated_cable_row", "goblet_squat", "face_pull", "cable_curl");
+
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
@@ -54,7 +60,6 @@ abstract class Sprint5Support {
     @Autowired TrainingPlanRepository plans;
     @Autowired PasswordEncoder passwords;
     @Autowired TokenService tokens;
-    @MockitoBean ExerciseDbClient api;
     @MockitoBean TimeProvider time;
 
     final LocalDate monday = LocalDate.of(2026, 10, 26);
@@ -64,8 +69,6 @@ abstract class Sprint5Support {
 
     @BeforeEach void setup() throws Exception {
         day(monday);
-        when(api.candidates(anyCollection())).thenReturn(PlanRulesTest.candidates());
-        when(api.exercises(anyCollection())).thenReturn(Map.of());
 
         User u = users.saveAndFlush(new User("Sprint Five", UUID.randomUUID() + "@example.org",
                 passwords.encode(PASSWORD), Role.USER, OffsetDateTime.now()));
@@ -81,8 +84,8 @@ abstract class Sprint5Support {
             var s = new TrainingSession(String.valueOf((char) ('A' + i)), i + 1,
                     monday.plusDays(i * 2));
             for (int j = 0; j < 5; j++) {
-                s.addExercise(new PlanExercise(j + 1, "exercise-" + i + "-" + j, "back", 2,
-                        "12-15", new BigDecimal("3.5")));
+                s.addExercise(new PlanExercise(j + 1, WEIGHTED.get(i * 5 + j), "back", 2,
+                        "12-15", new BigDecimal("3.5"), 12));
             }
             p.addSession(s);
         }

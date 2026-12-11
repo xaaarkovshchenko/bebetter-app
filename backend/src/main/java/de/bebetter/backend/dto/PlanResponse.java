@@ -3,20 +3,30 @@ package de.bebetter.backend.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-// KI-Log Nr. 12, 15
+
 public record PlanResponse(Long planId, LocalDate weekStart, LocalDate weekEnd,
                            LocalDate today, boolean exerciseDataAvailable,
-                           List<Session> sessions) {
+                           List<Session> sessions, Simulation simulation) {
 
     // status: OPEN | IN_PROGRESS | DONE | FAILED | PARTIAL
-    // available: serverseitig bearbeitbar beim Laden; carried: aus unmarkierter Vorwoche
+    // available: serverseitig bearbeitbar beim Laden; carried: Einheit wurde in der Vorwoche nicht trainiert
     public record Session(Long sessionId, String label, LocalDate date,
                           String status, boolean available, boolean carried,
                           List<Exercise> exercises) {}
 
-    // weight/reps = Trainingsvorgaben; mark enthält nur noch done (KI-Log Nr. 32)
+    /**
+     * Vorgabe einer Übung.
+     * reps = Wiederholungsbereich (z. B. "8-12"), repTarget = konkretes Ziel in diesem Training,
+     * weight = vorgeschlagenes Gewicht (Bedeutung siehe loadType: TOTAL, PER_HAND, ASSISTED;
+     * null bei BODYWEIGHT). result = Eintrag dieses Trainings, last/best = Stand der Übung.
+     */
     public record Exercise(Long planExerciseId, String exerciseId, String name, String bodyPart,
                            String targetMuscle, String equipment, String imageUrl,
-                           int sets, String reps, BigDecimal weight, boolean bodyweight,
-                           MarkResponse mark) {}
+                           int sets, String reps, Integer repTarget, BigDecimal weight,
+                           boolean bodyweight, String loadType, MarkResponse mark,
+                           ResultDto result, ResultDto last, ResultDto best,
+                           boolean swappable, boolean favorite) {}
+
+    /** allowed = vom Admin freigeschaltet; offsetDays = simulierte Tage in der Zukunft. */
+    public record Simulation(boolean allowed, int offsetDays) {}
 }

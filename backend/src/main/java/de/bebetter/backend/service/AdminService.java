@@ -25,10 +25,12 @@ public class AdminService {
     private final TrainingPlanRepository plans;
     private final ExerciseMarkRepository marks;
     private final TimeProvider time;
+    private final SimulationService simulation;
 
     public AdminService(UserRepository users, ProfileRepository profiles,
                         TrainingPlanRepository plans, ExerciseMarkRepository marks,
-                        TimeProvider time) {
+                        TimeProvider time, SimulationService simulation) {
+        this.simulation = simulation;
         this.users = users;
         this.profiles = profiles;
         this.plans = plans;
@@ -38,7 +40,8 @@ public class AdminService {
 
     private AdminUserDto dto(User u) {
         return new AdminUserDto(u.getId(), u.getName(), u.getEmail(),
-                u.getRegisteredAt().atZoneSameInstant(BERLIN).toLocalDate(), u.getRole().name());
+                u.getRegisteredAt().atZoneSameInstant(BERLIN).toLocalDate(), u.getRole().name(),
+                u.isCanSimulate());
     }
 
     @Transactional(readOnly = true)
@@ -57,6 +60,21 @@ public class AdminService {
         var today = time.today();
         return new StatsResponse(users.countByRole(Role.USER), plans.count(),
                 marks.countByDateBetweenAndAutomaticFalse(today.minusDays(6), today));
+    }
+
+    /**
+     * Berechtigung „Wochen simulieren“ setzen. Beim Entziehen werden simulierte Wochen
+     * zurückgesetzt, damit der Nutzer wieder in der echten Woche trainiert.
+     */
+    @Transactional
+    public AdminUserDto setSimulation(Long id, boolean enabled) {
+        User u = users.findForDelete(id)
+                .orElseThrow(() -> new ApiException("User not found."));
+        if (u.isAdmin()) throw new ApiException("Admin cannot simulate weeks.");
+        u.setCanSimulate(enabled);
+        users.saveAndFlush(u);
+        if (!enabled && u.getTimeOffsetDays() > 0) simulation.resetInternal(id);
+        return dto(u);
     }
 
     @Transactional

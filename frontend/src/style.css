@@ -1121,3 +1121,46 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
   .modal-foot { padding: var(--space-3) var(--space-4) var(--space-4); }
   .modal-foot .btn-primary { width: 100%; }
 }
+/* Trainingslogik v2: Ergebnis-Eingabe, Bestleistung, Alternativen, Simulation */
+.result-form { min-width: 0; }
+.result-form fieldset { display: grid; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.result-form fieldset:disabled { opacity: 0.7; }
+.result-legend { padding: 0; font-size: 0.85rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.result-inputs { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.result-inputs label { display: grid; gap: var(--space-1); font-size: 0.85rem; color: var(--color-muted); }
+.result-inputs input { width: 9rem; min-height: 44px; }
+.result-inputs input[aria-invalid="true"] { border-color: var(--color-error); }
+.result-check { display: flex; align-items: center; gap: var(--space-2); font-size: 0.9rem; }
+.result-check input { width: 18px; height: 18px; accent-color: var(--color-accent); }
+.result-form .mark-toggle { justify-self: start; }
+.exercise-best { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.9rem; color: var(--color-accent); }
+.exercise-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.alternative-list { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5) !important; }
+.alternative-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.alternative-list li > div { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.alternative-thumb { width: 56px; height: 56px; flex: none; border-radius: var(--radius-sm, 6px); background: #fff; object-fit: cover; }
+span.alternative-thumb { background: var(--color-border); }
+.alternative-list .btn-primary { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }
+.exercise-modal > p { padding: var(--space-4) var(--space-5); }
+.simulation-panel { border-color: var(--color-accent-muted); }
+.simulation-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+.simulation-actions .btn-primary { display: inline-flex; align-items: center; gap: var(--space-2); }
+.records { display: grid; gap: var(--space-5); }
+.records-group h2 { margin: 0 0 var(--space-3); font-size: 1.1rem; }
+.records-group ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.records-group li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.records-name { font-weight: 600; }
+.records-best { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); font-weight: 600; }
+.records-best small { color: var(--color-muted); font-weight: 400; }
+.records-last { grid-column: 1 / -1; font-size: 0.85rem; color: var(--color-muted); }
+@container exercises (min-width: 760px) {
+    .result-form { justify-self: end; max-width: 360px; }
+}
+
+/* Lieblingsübung: Stern oben links auf der Übungskarte */
+.exercise-row { position: relative; }
+.favorite-star { position: absolute; top: var(--space-2); left: var(--space-2); z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-faint); cursor: pointer; }
+.favorite-star:hover, .favorite-star:focus-visible { color: #f5c518; }
+.favorite-star.is-favorite { color: #f5c518; border-color: #f5c518; }
+.favorite-star:disabled { opacity: 0.6; cursor: progress; }
+.alternative-favorite { color: #f5c518; margin-right: 4px; vertical-align: -2px; }

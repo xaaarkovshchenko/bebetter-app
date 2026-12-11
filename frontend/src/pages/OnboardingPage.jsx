@@ -11,6 +11,7 @@ const DAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sat
 const GENDERS = [['male', 'Male'], ['female', 'Female'], ['diverse', 'Diverse']];
 const GOALS = [['muscle_gain', 'Muscle gain'], ['fat_loss', 'Fat loss'], ['health', 'Health']];
 const LEVELS = [['beginner', 'Beginner'], ['advanced', 'Advanced']];
+const EQUIPMENT = [['gym', 'Gym'], ['home', 'Home (dumbbells)'], ['bodyweight', 'Bodyweight only']];
 const GOAL_ICONS = { muscle_gain: Dumbbell, fat_loss: Flame, health: HeartPulse };
 const STEPS = ['Personal details', 'Training', 'Review'];
 
@@ -22,6 +23,7 @@ const FIELD_LABELS = {
     goal: 'Goal',
     fitnessLevel: 'Fitness level',
     trainingDays: 'Training days',
+    equipment: 'Equipment',
 };
 
 const text = (list, value) =>
@@ -40,6 +42,7 @@ function Summary({ personal, training }) {
         ['Gender', text(GENDERS, personal.gender)],
         ['Goal', text(GOALS, training.goal)],
         ['Fitness level', text(LEVELS, training.fitnessLevel)],
+        ['Equipment', text(EQUIPMENT, training.equipment || 'gym')],
         ['Training days', dayText(training.trainingDays)],
     ];
     return (
@@ -308,6 +311,7 @@ export default function OnboardingPage() {
                         <>
                             {choices('goal', 'Goal', GOALS, GOAL_ICONS)}
                             {choices('fitnessLevel', 'Fitness level', LEVELS)}
+                            {choices('equipment', 'Equipment', EQUIPMENT)}
 
                             <fieldset className="choice-group">
                                 <legend>Training days</legend>

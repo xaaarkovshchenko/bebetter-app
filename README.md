@@ -11,10 +11,10 @@ und serverseitig gerenderte Thymeleaf-Adminseiten (MPA).
 | API-Design | REST/JSON, einheitliche Fehler (HTTP 400 + `message`, `errors`), Vertrag in `docs/API.md` |
 | MPA | Adminbereich mit Thymeleaf: `/admin/overview`, `/admin/accounts`, Löschbestätigung, Logout (Session + CSRF) |
 | SPA | React 19 + React Router: Registrierung, Login, Onboarding, Training, Markierungen, Profil |
-| Backend | Spring Boot 3.5, JPA, Flyway V1–V7, Spring Security mit JWT, Planlogik, Wochenwechsel-Job |
+| Backend | Spring Boot 3.5, JPA, Flyway V1–V9, Spring Security mit JWT, Planlogik, Wochenwechsel-Job |
 | GraphQL | POST /graphql: Admin-Queries/Mutation nur ADMIN; myProfile/currentPlan nur USER |
-| Integration | Externe ExerciseDB (Cache, Rate-Limit-Schutz), Frontend↔Backend, Integrationstests mit PostgreSQL |
-| Infrastruktur | Docker-PostgreSQL, GitHub-CI (Backend, Frontend, statische Probe), Live-API-Workflow, zwei Heroku-Apps, Heroku-Profil mit HTTPS-Cookies, Release mit Backup |
+| Integration | Eigener Übungskatalog in der Datenbank (V8), Übungs-GIFs aus ExerciseDB (V9, gecacht), Frontend↔Backend, Integrationstests mit PostgreSQL |
+| Infrastruktur | Docker-PostgreSQL, GitHub-CI (Backend, Frontend, statische Probe), zwei Heroku-Apps, Heroku-Profil mit HTTPS-Cookies, Release mit Backup |
 
 ## Voraussetzungen
 - Java 21, Maven 3.9, Node 22, npm, Git, Docker Desktop, IntelliJ.
@@ -29,7 +29,7 @@ Backend (eigenes Terminal; `JWT_SECRET` mit mindestens 32 Zeichen privat setzen)
 
     mvn -f backend/pom.xml spring-boot:run
 
-Health: http://localhost:8080/health. Flyway führt V1–V7 aus, Hibernate validiert danach.
+Health: http://localhost:8080/health. Flyway führt V1–V9 aus, Hibernate validiert danach.
 
 Frontend (zweites Terminal):
 
@@ -54,12 +54,6 @@ Testdatenbank `bebetter_test` (einmalig angelegt, siehe docs/SETUP.md).
     npm run build
     npm run test:static
 
-Echte ExerciseDB bewusst und einzeln prüfen (nicht in einer Schleife):
-
-    mvn -B -f backend/pom.xml -Dbebetter.live=true -Dtest=LiveExerciseDbTest test
-
-Alternativ in GitHub: Actions -> ExerciseDB Live Check -> Run workflow.
-Ein übersprungener Live-Test im normalen Lauf ist kein Verfügbarkeitsnachweis.
 
 ## Betrieb (Heroku)
 Zwei Apps (Backend mit PostgreSQL, Frontend), Monorepo-Buildpack + heroku/java bzw. heroku/nodejs,
@@ -67,10 +61,9 @@ Zwei Apps (Backend mit PostgreSQL, Frontend), Monorepo-Buildpack + heroku/java b
 Details: docs/RELEASE.md, Ergebnisse: docs/RELEASE-PROTOKOLL.md.
 
 ## Umfang und Grenzen
-Kein Kalender, kein PB-15/PB-19. Beim regulären Wochenwechsel steigen die Gewichtsvorgaben einer Einheit 
-bei 4–5 von 5 als „Done“ markierten Übungen um 5 %, gerundet auf 0,5 kg und begrenzt auf 500 kg.
-Übungen ohne Zusatzgewicht bleiben ohne Zusatzgewicht. Bei einer fälligen Neuplanung nach Profiländerung g
-elten die Startgewichtsregeln.
+Trainingslogik v2 (eigener Übungskatalog, Doppelprogression, Bestleistungen, Alternativen,
+Wochen-Simulation für freigegebene Nutzer): siehe [docs/TRAININGSLOGIK.md](docs/TRAININGSLOGIK.md).
+Die Sprint-Dokumente unter `docs/` beschreiben den Stand der Uni-Abgabe (noch mit ExerciseDB).
 
 Admin-Session und Logout-Sperrliste liegen im Backendprozess (nach Neustart neu anmelden).
 

@@ -56,6 +56,22 @@ class AdminIntegrationTest extends Sprint5Support {
         mvc.perform(get("/admin/stats").session(fresh)).andExpect(status().isBadRequest());
     }
 
+    @Test void accountsPageTogglesWeekSimulationWithCsrf() throws Exception {
+        var s = session(adminToken());
+        var html = mvc.perform(get("/admin/accounts").session(s))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("Week simulation"));
+        var matcher = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(html);
+        assertTrue(matcher.find(), html);
+        mvc.perform(post("/admin/accounts/" + user + "/simulation").session(s).param("enabled", "true"))
+                .andExpect(status().isForbidden());
+        assertFalse(users.findById(user).orElseThrow().isCanSimulate());
+        mvc.perform(post("/admin/accounts/" + user + "/simulation").session(s)
+                        .param("enabled", "true").param("_csrf", matcher.group(1)))
+                .andExpect(redirectedUrl("/admin/accounts"));
+        assertTrue(users.findById(user).orElseThrow().isCanSimulate());
+    }
+
     @Test void renderedDeleteFormHasCsrfAndGetDoesNotDelete() throws Exception {
         var s = session(adminToken());
         var html = mvc.perform(get("/admin/accounts/" + user + "/delete").session(s))

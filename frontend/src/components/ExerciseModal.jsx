@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dumbbell, Target, User, X } from 'lucide-react';
+import { muscleGroupName } from '../utils/planSummary.js';
 
 // KI-Log Nr. 27
 // Natives dialog: Schließen per Button oder Escape
@@ -28,8 +29,11 @@ export default function ExerciseModal({ exercise, close }) {
         </button>
       </div>
       <ul className="modal-facts">
-        <li><User size={20} aria-hidden="true" /><span>Body part:</span> {exercise.bodyPart}</li>
-        <li><Target size={20} aria-hidden="true" /><span>Target muscle:</span> {exercise.targetMuscle || <span>Not available</span>}</li>
+        <li><User size={20} aria-hidden="true" /><span>Muscle group:</span> {muscleGroupName(exercise.bodyPart)}</li>
+        <li><Target size={20} aria-hidden="true" /><span>Weight means:</span> {{
+          TOTAL: 'total weight', PER_HAND: 'per dumbbell / per side',
+          ASSISTED: 'assistance (more = easier)', BODYWEIGHT: 'no extra weight',
+        }[exercise.loadType] || 'total weight'}</li>
         <li><Dumbbell size={20} aria-hidden="true" className="icon-dumbbell" /><span>Equipment:</span> {exercise.equipment || <span>Not available</span>}</li>
       </ul>
       <div className={`modal-media${hasImage ? '' : ' is-empty'}`}>

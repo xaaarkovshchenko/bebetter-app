@@ -225,7 +225,10 @@ public class SecurityConfig {
                                 "/plans",
                                 "/plans/**",
                                 "/marks",
-                                "/profile")
+                                "/profile",
+                                "/records",
+                                "/favorites", "/favorites/**",
+                                "/simulation/**")
                         .hasRole("USER")
                         .anyRequest()
                         .authenticated())

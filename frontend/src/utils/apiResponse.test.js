@@ -20,3 +20,9 @@ test('success without the expected object is rejected', () => {
   for (const body of ['', '<html>frontend</html>', 'null', '42', '[]'])
     assert.throws(() => apiResponse(body, 200, true), /JSON response/);
 });
+test('list endpoints accept a JSON array and reject other bodies', () => {
+  assert.deepEqual(apiResponse('[{"exerciseId":"push_up"}]', 200, true, true), [{ exerciseId: 'push_up' }]);
+  assert.deepEqual(apiResponse('[]', 200, true, true), []);
+  for (const body of ['', '<html>frontend</html>', 'null', '{"a":1}'])
+    assert.throws(() => apiResponse(body, 200, true, true), /JSON response/);
+});

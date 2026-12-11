@@ -6,7 +6,7 @@ const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 export const empty = {
   age: '', gender: '', height: '', weight: '',
-  goal: '', fitnessLevel: '', trainingDays: [],
+  goal: '', fitnessLevel: '', trainingDays: [], equipment: 'gym',
 };
 
 export function loadDraft(id) {

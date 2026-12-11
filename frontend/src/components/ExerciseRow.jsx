@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dumbbell, Info } from 'lucide-react';
+import { Dumbbell, Info, Repeat, Star, Trophy } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+import { usePlan } from '../context/PlanContext.jsx';
+import { addFavorite, removeFavorite } from '../api/plan.js';
 import ExerciseModal from './ExerciseModal.jsx';
 import MarkForm from './MarkForm.jsx';
-import { exerciseTarget, markSummary } from '../utils/planSummary.js';
+import AlternativeModal from './AlternativeModal.jsx';
+import { exerciseTarget, markSummary, resultText } from '../utils/planSummary.js';
 
 const THUMB = 160; // Zeichenfläche des Standbilds (2x, damit es auf Retina-Displays scharf bleibt)
 
@@ -75,33 +79,81 @@ function Thumb({ url, label, onOpen }) {
   );
 }
 
+// Stern oben links: Übung als Lieblingsübung merken (erscheint bei Alternativen zuerst)
+function FavoriteStar({ exercise, label }) {
+  const { authorized } = useAuth();
+  const { refresh } = usePlan();
+  const [favorite, setFavorite] = useState(Boolean(exercise.favorite));
+  const [pending, setPending] = useState(false);
+  useEffect(() => setFavorite(Boolean(exercise.favorite)), [exercise.favorite]);
+
+  async function toggle() {
+    const next = !favorite;
+    setFavorite(next);
+    setPending(true);
+    try {
+      await (next ? addFavorite : removeFavorite)(authorized, exercise.exerciseId);
+      await refresh(true);
+    } catch {
+      setFavorite(!next);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <button type="button" className={`favorite-star${favorite ? ' is-favorite' : ''}`}
+      onClick={toggle} disabled={pending} aria-pressed={favorite}
+      aria-label={favorite ? `Remove ${label} from favorites` : `Add ${label} to favorites`}
+      title={favorite ? 'Favorite exercise' : 'Add to favorites'}>
+      <Star size={18} aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
+    </button>
+  );
+}
+
 export default function ExerciseRow({ exercise, sessionId, available }) {
   const [open, setOpen] = useState(false);
+  const [alternatives, setAlternatives] = useState(false);
   // key: Formular baut sich nach neuem Laden mit den gespeicherten Werten neu auf
-  const version = JSON.stringify(exercise.mark);
-  const { name } = exerciseTarget(exercise);
+  const version = JSON.stringify([exercise.exerciseId, exercise.result, exercise.mark]);
+  const { name, scheme, load } = exerciseTarget(exercise);
   const state = markSummary(exercise.mark);
   return (
     <li className="exercise-row">
+      {exercise.name && <FavoriteStar exercise={exercise} label={name} />}
       <div className="exercise-info">
         <Thumb url={exercise.imageUrl} label={name} onOpen={() => setOpen(true)} />
         <div className="exercise-text">
           <h3 className="exercise-name">{name}</h3>
-          <p className="exercise-meta">{exercise.sets} sets · {exercise.reps} reps</p>
-          <p className="exercise-meta">
-            {exercise.bodyweight
-              ? 'Bodyweight: no additional weight'
-              : `Training target: ${exercise.weight} kg`}
-            {!exercise.bodyweight && exercise.equipment === 'dumbbell' && ' per hand'}
+          <p className="exercise-meta">{scheme}</p>
+          <p className="exercise-meta">Suggestion: {load || 'no weight data'}</p>
+          {exercise.best && (
+            <p className="exercise-best">
+              <Trophy size={14} aria-hidden="true" /> Best · {resultText(exercise.best, exercise.loadType)}
+              {exercise.last && !exercise.result && ` · Last · ${resultText(exercise.last, exercise.loadType)}`}
+            </p>
+          )}
+          <p className={`mark-state mark-state--${state.key}`}>
+            {exercise.result
+              ? `Today: ${resultText(exercise.result, exercise.loadType)}${exercise.result.targetMet ? ' · target reached' : ''}`
+              : state.text}
           </p>
-          <p className={`mark-state mark-state--${state.key}`}>{state.text}</p>
-          <button type="button" className="link-action" onClick={() => setOpen(true)}>
-            <Info size={16} aria-hidden="true" />
-            Exercise details
-          </button>
+          <div className="exercise-actions">
+            <button type="button" className="link-action" onClick={() => setOpen(true)}>
+              <Info size={16} aria-hidden="true" />
+              Exercise details
+            </button>
+            {exercise.swappable && (
+              <button type="button" className="link-action" onClick={() => setAlternatives(true)}>
+                <Repeat size={16} aria-hidden="true" />
+                Alternative
+              </button>
+            )}
+          </div>
         </div>
       </div>
       {open && <ExerciseModal exercise={exercise} close={() => setOpen(false)} />}
+      {alternatives && <AlternativeModal exercise={exercise} close={() => setAlternatives(false)} />}
       <MarkForm key={version} sessionId={sessionId} exercise={exercise} available={available} />
     </li>
   );

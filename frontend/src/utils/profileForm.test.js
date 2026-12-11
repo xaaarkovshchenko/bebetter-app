@@ -6,7 +6,8 @@ import { profileBody, profileErrors } from './validation.js';
 test('server profile becomes editable strings without sharing day array', () => {
   const data = {
     personal: { age: 23, gender: 'male', height: 180, weight: 78.5 },
-    training: { goal: 'health', fitnessLevel: 'beginner', trainingDays: ['MON', 'WED', 'FRI'] },
+    training: { goal: 'health', fitnessLevel: 'beginner', trainingDays: ['MON', 'WED', 'FRI'],
+      equipment: 'home' },
   };
   const form = profileForm(data);
   assert.equal(form.weight, '78.5');

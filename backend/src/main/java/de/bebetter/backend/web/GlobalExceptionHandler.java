@@ -1,6 +1,5 @@
 package de.bebetter.backend.web;
 
-import de.bebetter.backend.exercisedb.ExerciseDbException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -10,13 +9,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 // Projektkonvention wie Referenz: Fehler = HTTP 400 mit "message" (und ggf. "errors")
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    // ExerciseDB-Ausfall, Rate Limit oder zu wenige Kandidaten
-    @ExceptionHandler(ExerciseDbException.class)
-    public ResponseEntity<ErrorResponse> exerciseDb(ExerciseDbException ex) {
-        return ResponseEntity.badRequest()
-                .body(ErrorResponse.of("Exercises could not be loaded."));
-    }
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> handleApiException(ApiException exception) {

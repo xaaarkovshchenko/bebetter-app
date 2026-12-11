@@ -2,9 +2,13 @@
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const DAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
+export const EQUIPMENT = [['gym', 'Gym (all equipment)'], ['home', 'Home (dumbbells)'],
+  ['bodyweight', 'Bodyweight only']];
+
 export const FIELD_LABELS = {
   age: 'Age', gender: 'Gender', height: 'Height', weight: 'Weight',
   goal: 'Goal', fitnessLevel: 'Fitness level', trainingDays: 'Training days',
+  equipment: 'Equipment',
 };
 
 export default function ProfileFields({ form, change }) {
@@ -35,6 +39,7 @@ export default function ProfileFields({ form, change }) {
       {select('goal', 'Goal', [['muscle_gain', 'Muscle gain'], ['fat_loss', 'Fat loss'],
         ['health', 'Health']])}
       {select('fitnessLevel', 'Fitness level', [['beginner', 'Beginner'], ['advanced', 'Advanced']])}
+      {select('equipment', 'Equipment', EQUIPMENT)}
       <p>Select exactly three training days with at least one rest day in between.</p>
       <div className="day-options">
         {DAYS.map((day, i) => (

@@ -1,11 +1,12 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Dumbbell, House, LogOut, User } from 'lucide-react';
+import { Dumbbell, House, LogOut, Trophy, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // Hauptbereiche der App
 const ITEMS = [
   { to: '/home', label: 'Home', icon: House },
   { to: '/training', label: 'Training', icon: Dumbbell, alsoActive: '/session/' },
+  { to: '/records', label: 'Bests', icon: Trophy },
   { to: '/profile', label: 'Profile', icon: User },
 ];
 
