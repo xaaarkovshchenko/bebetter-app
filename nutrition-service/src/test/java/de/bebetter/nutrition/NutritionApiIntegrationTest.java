@@ -1,5 +1,17 @@
 package de.bebetter.nutrition;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import de.bebetter.nutrition.domain.MealImage;
+import de.bebetter.nutrition.service.MealImages;
+import java.time.Clock;
+import java.util.List;
+import java.util.Map;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -59,7 +71,7 @@ class NutritionApiIntegrationTest {
 
     @BeforeEach
     void clean() {
-        db.sql("TRUNCATE ki_einwilligung, ernaehrungsprofil, ernaehrungsplan, plan_mahlzeit, mahlzeit_eintrag, ki_nutzung")
+        db.sql("TRUNCATE ki_einwilligung, ernaehrungsprofil, ernaehrungsplan, plan_mahlzeit, mahlzeit_eintrag, ki_nutzung, gericht_bild")
                 .update();
         when(profiles.load(anyString())).thenReturn(
                 new TrainingProfile(30, "male", 180, new BigDecimal("80.0"), "muscle_gain", 3));
@@ -189,6 +201,47 @@ class NutritionApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Token is wrong."));
         mvc.perform(get("/nutrition/status").header(HttpHeaders.AUTHORIZATION, "Bearer " + token("bebetter", "ADMIN")))
                 .andExpect(jsonPath("$.message").value("Access denied."));
+    }
+
+    @Test
+    void pixabayImageIsLoadedOnceStoredAndServed() throws Exception {
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), "pk", "https://pixabay.test");
+        server.expect(requestTo(startsWith("https://pixabay.test/api/")))
+                .andExpect(queryParam("key", "pk"))
+                .andExpect(queryParam("q", "chicken%20with%20rice"))
+                .andExpect(queryParam("category", "food"))
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(Map.of(
+                        "user", "Jane", "pageURL", "https://pixabay.com/photos/rice-1/",
+                        "webformatURL", "https://pixabay.com/get/abc_640.jpg")))), MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://pixabay.com/get/abc_640.jpg"))
+                .andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
+
+        MealImage first = images.find("Chicken with Rice!");
+        MealImage second = images.find("chicken with rice");
+        server.verify();
+
+        assertThat(first.photographer()).isEqualTo("Jane");
+        assertThat(first.url()).startsWith("/nutrition/images/");
+        assertThat(second).isEqualTo(first);
+        // Bild kommt aus der eigenen Datenbank, ohne Anmeldung (für <img>)
+        byte[] served = mvc.perform(get(first.url())).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(served).isEqualTo(jpeg);
+        mvc.perform(get("/nutrition/images/999999")).andExpect(status().isNotFound());
+
+        // Fremde Bildadressen werden nicht geladen, ohne Key gibt es kein Bild
+        RestClient.Builder other = RestClient.builder();
+        MockRestServiceServer otherServer = MockRestServiceServer.bindTo(other).build();
+        otherServer.expect(requestTo(startsWith("https://pixabay.test/api/")))
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(Map.of(
+                        "user", "X", "webformatURL", "https://evil.example/x.jpg")))), MediaType.APPLICATION_JSON));
+        assertThat(MealImages.forTest(other, db, Clock.systemUTC(), "pk", "https://pixabay.test").find("Soup")).isNull();
+        otherServer.verify();
+        assertThat(MealImages.forTest(RestClient.builder(), db, Clock.systemUTC(), "", "https://pixabay.test")
+                .find("Lentil stew")).isNull();
     }
 
     private static String token(String issuer, String role) {

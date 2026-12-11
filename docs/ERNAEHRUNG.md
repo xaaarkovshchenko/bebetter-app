@@ -25,8 +25,11 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
 4. Die KI schlägt nur Gerichte für die vorgegebenen Mahlzeit-Ziele vor. Weicht die Summe mehr als 10 % vom
    Tagesziel ab, wird die Antwort verworfen.
 5. Meal ideas: jede Mahlzeit mit Uhrzeit (Frühstück 7:30, Mittag 12:30, Snack 15:30 bzw. 10:00 und 15:30,
-   Abend 18:30) und, wenn `PEXELS_API_KEY` gesetzt ist, einem Beispielfoto von Pexels mit Nennung von Fotograf und
-   Pexels (Pflicht laut Pexels). Bilder werden pro Gericht im Speicher gemerkt; ohne Key gibt es keine Bilder.
+   Abend 18:30) und, wenn `PIXABAY_API_KEY` gesetzt ist, einem Beispielfoto von Pixabay mit Nennung von Fotograf und
+   Pixabay. Pixabay erlaubt kein dauerhaftes Direktverlinken: Jedes Bild wird einmal geladen (nur von pixabay.com,
+   max. 1,5 MB), in der Tabelle `gericht_bild` gespeichert und über `GET /nutrition/images/{id}` ausgeliefert.
+   Ein Gericht kostet also nur einmal eine Pixabay-Anfrage; ohne Treffer wird 24 h nicht erneut gefragt.
+   Ohne Key gibt es keine Bilder.
 6. Tagebuch: Einträge aus Foto, manuell oder aus „Meal ideas“ („I ate this“), jeweils mit Symbol.
 
 ## KI-Schnittstelle
@@ -70,14 +73,14 @@ Anfrage, zählt sie nicht.
 | `GEMINI_API_KEY` | – | Key aus aistudio.google.com, nur lokal setzen, nie committen |
 | `GROQ_API_KEY` | – | optional, Ausweich-KI (console.groq.com, kostenlos) |
 | `GROQ_MODEL` | Llama-4-Scout, Llama-4-Maverick | Groq-Modelle mit Bildverständnis |
-| `PEXELS_API_KEY` | – | optional, Beispielfotos für Meal ideas (pexels.com/api, kostenlos) |
+| `PIXABAY_API_KEY` | – | optional, Beispielfotos für Meal ideas (pixabay.com/api/docs, kostenlos nach Anmeldung) |
 | `GEMINI_MODEL` | `gemini-flash-latest,gemini-flash-lite-latest` | bevorzugte Modelle, dahinter automatische Ersatzmodelle |
 | `NUTRITION_PORT` | `8081` | Port des Dienstes |
 
 ## Endpunkte (alle mit Bearer-Token, Rolle USER)
 `GET /nutrition/status` · `POST /nutrition/consent` · `PUT /nutrition/preferences` · `GET /nutrition/targets` ·
 `GET /nutrition/today` · `POST /nutrition/photo` (multipart `image`, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
-`POST /nutrition/log` (`source` manual oder photo) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen)
+`POST /nutrition/log` (`source` manual oder photo) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen) · `GET /nutrition/images/{id}` (offen, Beispielfotos)
 
 ## Bekannte Grenze
 Die Logout-Sperrliste liegt nur im Haupt-Backend. Ein ausgeloggtes Token bleibt im Ernährungsdienst bis zu

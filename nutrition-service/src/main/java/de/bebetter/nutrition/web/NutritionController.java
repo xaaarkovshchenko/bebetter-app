@@ -36,9 +36,11 @@ public class NutritionController {
     }
 
     private final NutritionService service;
+    private final de.bebetter.nutrition.service.MealImages images;
 
-    public NutritionController(NutritionService service) {
+    public NutritionController(NutritionService service, de.bebetter.nutrition.service.MealImages images) {
         this.service = service;
+        this.images = images;
     }
 
     private static long userId(Jwt jwt) {
@@ -52,6 +54,17 @@ public class NutritionController {
     @GetMapping("/health")
     public Map<String, String> health() {
         return Map.of("status", "UP");
+    }
+
+    /** Beispielfotos für Meal ideas (öffentlich, damit <img> sie ohne Token laden kann; keine Nutzerdaten) */
+    @GetMapping("/images/{id}")
+    public org.springframework.http.ResponseEntity<byte[]> image(@PathVariable long id) {
+        return images.image(id)
+                .map(img -> org.springframework.http.ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(img.mime()))
+                        .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofDays(7)))
+                        .body(img.data()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Not found."));
     }
 
     @GetMapping("/status")

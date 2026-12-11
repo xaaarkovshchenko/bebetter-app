@@ -19,7 +19,6 @@ import de.bebetter.nutrition.domain.Macros;
 import de.bebetter.nutrition.domain.Meal;
 import de.bebetter.nutrition.domain.MealImage;
 import de.bebetter.nutrition.domain.PhotoEstimate;
-import de.bebetter.nutrition.service.MealImages;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -102,27 +101,5 @@ class GroqAndFallbackTest {
         NutritionAi limited = new Stub("groq", new AiUnavailableException("limit", AiUnavailableException.Reason.RATE_LIMITED), null);
         assertThatThrownBy(() -> new FallbackNutritionAi(List.of(gemini, limited)).estimatePhoto(new byte[] {1}, "x"))
                 .isInstanceOfSatisfying(AiUnavailableException.class, x -> assertThat(x.rateLimited()).isTrue());
-    }
-
-    @Test
-    void pexelsImageIsFoundOnceAndCached() throws Exception {
-        RestClient.Builder builder = RestClient.builder();
-        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        MealImages images = new MealImages(builder, "pk", "https://pexels.test", true);
-        server.expect(requestTo(org.hamcrest.Matchers.startsWith("https://pexels.test/v1/search")))
-                .andExpect(header("Authorization", "pk"))
-                .andExpect(queryParam("query", "chicken%20with%20rice%20food"))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("photos", List.of(Map.of(
-                        "photographer", "Jane Doe", "url", "https://www.pexels.com/photo/1",
-                        "src", Map.of("medium", "https://images.pexels.com/1.jpeg"))))), MediaType.APPLICATION_JSON));
-
-        MealImage first = images.find("Chicken with Rice!");
-        MealImage second = images.find("chicken with rice");
-
-        assertThat(first).isEqualTo(new MealImage("https://images.pexels.com/1.jpeg", "Jane Doe",
-                "https://www.pexels.com/photo/1"));
-        assertThat(second).isEqualTo(first);
-        server.verify();
-        assertThat(new MealImages(RestClient.builder(), "", "https://pexels.test", true).find("Soup")).isNull();
     }
 }

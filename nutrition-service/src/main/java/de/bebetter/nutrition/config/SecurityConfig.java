@@ -73,7 +73,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/nutrition/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/nutrition/health", "/nutrition/images/*").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/nutrition/**").hasRole("USER")
                         .anyRequest().denyAll())

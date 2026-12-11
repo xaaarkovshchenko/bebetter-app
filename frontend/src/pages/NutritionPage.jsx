@@ -243,8 +243,8 @@ function MealCard({ meal, time, done, onEaten }) {
         <figure className="meal-image">
           <img src={meal.image.url} alt={`Example: ${meal.name}`} loading="lazy" />
           <figcaption>
-            Example photo by <a href={meal.image.sourceUrl} target="_blank" rel="noreferrer">{meal.image.photographer}</a>
-            {' '}on <a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a>
+            Example image by <a href={meal.image.sourceUrl} target="_blank" rel="noreferrer">{meal.image.photographer}</a>
+            {' '}from <a href="https://pixabay.com" target="_blank" rel="noreferrer">Pixabay</a>
           </figcaption>
         </figure>
       )}
