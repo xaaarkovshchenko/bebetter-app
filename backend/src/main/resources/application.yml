@@ -12,3 +12,8 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Antworten ab 1 KB komprimieren (JSON wird etwa 5-mal kleiner)
+  compression:
+    enabled: true
+    mime-types: application/json,application/graphql-response+json,text/html,text/css,application/javascript
+    min-response-size: 1KB

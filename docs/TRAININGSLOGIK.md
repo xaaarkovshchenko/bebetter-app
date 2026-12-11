@@ -3,7 +3,7 @@
 Stand: Dezember 2026. Ersetzt die ExerciseDB-Anbindung und die 5-%-Regel aus der Uni-Abgabe.
 
 ## Übungskatalog
-- Eigene Tabelle `uebung` (Flyway V8) mit 67 Übungen in 8 Muskelgruppen: quads, glutes_hamstrings,
+- Eigene Tabelle `uebung` (Flyway V8, erweitert in V14) mit 160 Übungen in 8 Muskelgruppen: quads, glutes_hamstrings,
   chest, back, shoulders, biceps, triceps, core.
 - Je Übung: Ausstattung, Lastart (`TOTAL`, `PER_HAND`, `BODYWEIGHT`, `ASSISTED`), Gewichtsstufen,
   Startfaktor, Ziele, „nur Fortgeschrittene“ und Varianten-Kette (leichter/schwerer, z. B.
