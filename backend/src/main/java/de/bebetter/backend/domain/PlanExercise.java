@@ -29,7 +29,7 @@ public class PlanExercise {
     @Column(name = "position_nr", nullable = false)
     private int position;
 
-    @Column(name = "exercise_id", nullable = false, length = 20)
+    @Column(name = "exercise_id", nullable = false, length = 40)
     private String exerciseId;
 
     @Column(name = "koerperteil", nullable = false, length = 20)
@@ -42,8 +42,12 @@ public class PlanExercise {
     private String reps;
 
     // null = Körpergewicht ohne Zusatzgewicht
-    @Column(name = "gewicht_kg", precision = 5, scale = 1)
+    @Column(name = "gewicht_kg", precision = 6, scale = 2)
     private BigDecimal weightKg;
+
+    // Konkretes Wiederholungsziel innerhalb des Bereichs (null bei Plänen vor V8)
+    @Column(name = "wiederholungsziel")
+    private Integer repTarget;
 
     // Sprint 4: höchstens eine Markierung pro Planübung
     @OneToOne(mappedBy = "planExercise", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -59,6 +63,19 @@ public class PlanExercise {
         this.sets = sets;
         this.reps = reps;
         this.weightKg = weightKg;
+    }
+
+    public PlanExercise(int position, String exerciseId, String bodyPart, int sets,
+                        String reps, BigDecimal weightKg, Integer repTarget) {
+        this(position, exerciseId, bodyPart, sets, reps, weightKg);
+        this.repTarget = repTarget;
+    }
+
+    /** Übung tauschen (Alternative derselben Muskelgruppe) – nur ohne Eintrag erlaubt. */
+    public void replace(String exerciseId, BigDecimal weightKg, Integer repTarget) {
+        this.exerciseId = exerciseId;
+        this.weightKg = weightKg;
+        this.repTarget = repTarget;
     }
 
     public ExerciseMark getMark() { return mark; }
@@ -77,5 +94,6 @@ public class PlanExercise {
     public int getSets() { return sets; }
     public String getReps() { return reps; }
     public BigDecimal getWeightKg() { return weightKg; }
+    public Integer getRepTarget() { return repTarget; }
     public boolean isBodyweight() { return weightKg == null; }
 }

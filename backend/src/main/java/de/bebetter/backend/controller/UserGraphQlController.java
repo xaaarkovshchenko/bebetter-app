@@ -66,6 +66,11 @@ public class UserGraphQlController {
         return source.fitnessLevel().code();
     }
 
+    @SchemaMapping(typeName = "Training", field = "equipment")
+    public String equipment(ProfileRequest.Training source) {
+        return source.equipmentOrDefault().code();
+    }
+
     @SchemaMapping(typeName = "Training", field = "trainingDays")
     public List<String> trainingDays(ProfileRequest.Training source) {
         return source.trainingDays().stream().map(Enum::name).toList();
@@ -105,6 +110,11 @@ public class UserGraphQlController {
 
     @SchemaMapping(typeName = "TrainingSession", field = "date")
     public String sessionDate(PlanResponse.Session source) {
+        return source.date().toString();
+    }
+
+    @SchemaMapping(typeName = "ExerciseResult", field = "date")
+    public String resultDate(de.bebetter.backend.dto.ResultDto source) {
         return source.date().toString();
     }
 

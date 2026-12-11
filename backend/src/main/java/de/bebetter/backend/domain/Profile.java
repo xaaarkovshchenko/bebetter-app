@@ -42,6 +42,10 @@ public class Profile {
     @Column(name = "fitnesslevel", nullable = false, length = 10)
     private FitnessLevel fitnessLevel;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ausstattung", nullable = false, length = 15)
+    private EquipmentAccess equipment = EquipmentAccess.GYM;
+
     @Column(name = "trainingstage", nullable = false, length = 20)
     private String trainingDays;
 
@@ -87,6 +91,8 @@ public class Profile {
     public void setGoal(Goal goal) { this.goal = goal; }
     public FitnessLevel getFitnessLevel() { return fitnessLevel; }
     public void setFitnessLevel(FitnessLevel fitnessLevel) { this.fitnessLevel = fitnessLevel; }
+    public EquipmentAccess getEquipment() { return equipment; }
+    public void setEquipment(EquipmentAccess equipment) { this.equipment = equipment; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(OffsetDateTime updatedAt) { this.updatedAt = updatedAt; }

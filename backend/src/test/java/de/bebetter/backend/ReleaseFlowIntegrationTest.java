@@ -72,7 +72,7 @@ class ReleaseFlowIntegrationTest extends Sprint5Support {
 
     @Test void loginAgainKeepsPlanAndCorrectedValues() throws Exception {
         var mark = result(call(post("/marks"), token, Map.of("sessionId", session,
-                "planExerciseId", exercise, "done", false, "weight", 3, "reps", 0)));
+                "planExerciseId", exercise, "done", false, "weight", 3, "reps", 1)));
         result(call(delete("/auth"), token, null));                       // Logout
         call(get("/plans/current"), token, null).andExpect(status().isBadRequest());
         String email = users.findById(user).orElseThrow().getEmail();

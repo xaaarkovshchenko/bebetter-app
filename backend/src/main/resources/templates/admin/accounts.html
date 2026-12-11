@@ -15,7 +15,7 @@
         <table>
             <caption>Registered accounts, newest first</caption>
             <thead>
-            <tr><th>Name</th><th>Email</th><th>Registered on</th><th>Role</th><th>Action</th></tr>
+            <tr><th>Name</th><th>Email</th><th>Registered on</th><th>Role</th><th>Week simulation</th><th>Action</th></tr>
             </thead>
             <tbody>
             <tr th:each="user : ${users}">
@@ -24,6 +24,15 @@
                 <td th:text="${user.email}">Email</td>
                 <td th:text="${user.registeredAt}">Date</td>
                 <td th:text="${user.role}">USER</td>
+                <td>
+                    <form th:if="${user.role == 'USER'}" method="post"
+                          th:action="@{/admin/accounts/{id}/simulation(id=${user.userId})}">
+                        <input type="hidden" name="enabled" th:value="${!user.canSimulate}">
+                        <span th:text="${user.canSimulate} ? 'Allowed' : 'Off'">Off</span>
+                        <button type="submit" th:text="${user.canSimulate} ? 'Revoke' : 'Allow'">Allow</button>
+                    </form>
+                    <span th:if="${user.role == 'ADMIN'}">–</span>
+                </td>
                 <td>
                     <a th:if="${user.role == 'USER'}"
                        th:href="@{/admin/accounts/{id}/delete(id=${user.userId})}">Review deletion</a>

@@ -7,7 +7,10 @@ import de.bebetter.backend.domain.PlanExercise;
 import de.bebetter.backend.domain.TrainingPlan;
 import de.bebetter.backend.domain.TrainingSession;
 import de.bebetter.backend.dto.MarkRequest;
-import de.bebetter.backend.exercisedb.ExerciseDbClient;
+import de.bebetter.backend.catalog.ExerciseCatalog;
+import de.bebetter.backend.repository.ProfileRepository;
+import de.bebetter.backend.service.PlanGenerator;
+import de.bebetter.backend.service.ResultService;
 import de.bebetter.backend.repository.TrainingPlanRepository;
 import de.bebetter.backend.service.MarkService;
 import de.bebetter.backend.service.TimeProvider;
@@ -51,29 +54,38 @@ class TrainingIntegrationTest {
     @Autowired TrainingPlanRepository plans;
     @Autowired WeekChangeService weekChange;
     @Autowired MarkService marks;
-    @MockitoBean ExerciseDbClient api;
+    @Autowired PlanGenerator generator;
+    @Autowired ResultService results;
+    @Autowired ExerciseCatalog catalog;
+    @Autowired ProfileRepository profiles;
     @MockitoBean TimeProvider time;   // fachliche Zeit steuerbar; JWT bleibt auf echter Uhr
+
+    static final List<List<String>> PLAN = List.of(
+            List.of("dumbbell_bench_press", "one_arm_dumbbell_row", "leg_press", "lateral_raise", "push_up"),
+            List.of("incline_dumbbell_press", "lat_pulldown", "leg_press", "dumbbell_shoulder_press", "glute_bridge"),
+            List.of("chest_press_machine", "seated_cable_row", "goblet_squat", "dumbbell_curl", "crunch"));
 
     long user; String token; long plan; long session; long exercise;
     final LocalDate monday = LocalDate.of(2026, 10, 19);
 
     @BeforeEach void setup() throws Exception {
         day(monday);
-        when(api.exercises(anyCollection())).thenReturn(Map.of());
         var a = register("Training Test");
         user = a.get("userId").asLong();
         token = a.get("token").asText();
         mvc.perform(post("/profile").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content(PlanIntegrationTest.PROFILE))
                 .andExpect(status().isOk());
-        // Plan direkt anlegen: A/B/C an Mo/Mi/Fr, je 5 Übungen, die 5. ist Körpergewicht
+        // Plan direkt anlegen: A/B/C an Mo/Mi/Fr, je 5 Katalogübungen, die 5. ist Körpergewicht.
+        // A und B enthalten beide leg_press (für letztes/bestes Ergebnis über mehrere Trainings).
         var p = new TrainingPlan(user, monday, time.now());
         for (int i = 0; i < 3; i++) {
             var s = new TrainingSession(String.valueOf((char) ('A' + i)), i + 1,
                     monday.plusDays(i * 2));
             for (int j = 0; j < 5; j++) {
-                s.addExercise(new PlanExercise(j + 1, "exercise-" + i + "-" + j, "back", 3, "8-12",
-                        j == 4 ? null : new BigDecimal("3.5")));
+                String id = PLAN.get(i).get(j);
+                s.addExercise(new PlanExercise(j + 1, id, catalog.find(id).orElseThrow().muscleGroup(),
+                        2, "12-15", j == 4 ? null : new BigDecimal("3.5"), 12));
             }
             p.addSession(s);
         }
@@ -125,7 +137,7 @@ class TrainingIntegrationTest {
         return postMark(body);
     }
 
-    // Altes Format mit weight/reps (wird vom Backend ignoriert)
+    // Ergebnis ohne Angabe zu allen Sätzen
     JsonNode mark(long s, long e, boolean done, Object weight, int reps) throws Exception {
         var body = new LinkedHashMap<String, Object>();
         body.put("sessionId", s);
@@ -134,6 +146,39 @@ class TrainingIntegrationTest {
         body.put("weight", weight);
         body.put("reps", reps);
         return postMark(body);
+    }
+
+    JsonNode mark(long s, long e, boolean done, Object weight, int reps, boolean allSets)
+            throws Exception {
+        var body = new LinkedHashMap<String, Object>();
+        body.put("sessionId", s);
+        body.put("planExerciseId", e);
+        body.put("done", done);
+        body.put("weight", weight);
+        body.put("reps", reps);
+        body.put("allSetsTopRange", allSets);
+        return postMark(body);
+    }
+
+    JsonNode exerciseOf(int sessionIndex, int position) throws Exception {
+        return read().get("sessions").get(sessionIndex).get("exercises").get(position);
+    }
+
+    long sessionId(int index) {
+        return jdbc.queryForObject("SELECT id FROM einheit WHERE plan_id = ? AND position_nr = ?",
+                Long.class, plan, index + 1);
+    }
+
+    long planExercise(int sessionIndex, int position) {
+        return jdbc.queryForObject("SELECT id FROM plan_uebung WHERE einheit_id = ? AND position_nr = ?",
+                Long.class, sessionId(sessionIndex), position + 1);
+    }
+
+    /** Nächster Vorschlag für eine Katalogübung aus dem aktuellen Stand (wie beim Wochenplan). */
+    PlanGenerator.Planned next(String exerciseId, LocalDate date) {
+        var profile = profiles.findById(user).orElseThrow();
+        return generator.plan(catalog.find(exerciseId).orElseThrow(), profile,
+                results.standings(user), date);
     }
 
     JsonNode read() throws Exception {
@@ -150,13 +195,15 @@ class TrainingIntegrationTest {
 
     @Test void successThenCorrectionKeepsOneRowAndUnchangedTarget() throws Exception {
         var first = mark(session, exercise, true, 4.0, 10);
-        var second = mark(session, exercise, false, 2.5, 0);
+        var second = mark(session, exercise, false, 2.5, 6);
         assertEquals(first.get("id"), second.get("id"));
         assertFalse(second.get("done").asBoolean());
-        assertEquals(0, second.get("reps").asInt());
+        assertEquals(6, second.get("reps").asInt());
+        assertEquals(2.5, second.get("weight").asDouble());
         assertEquals(1, count("SELECT COUNT(*) FROM markierung WHERE plan_uebung_id = ?", exercise));
-        assertEquals(new BigDecimal("3.5"), jdbc.queryForObject(
-                "SELECT gewicht_kg FROM plan_uebung WHERE id = ?", BigDecimal.class, exercise));
+        assertEquals(1, count("SELECT COUNT(*) FROM trainingsergebnis WHERE plan_uebung_id = ?", exercise));
+        assertEquals(0, new BigDecimal("3.5").compareTo(jdbc.queryForObject(
+                "SELECT gewicht_kg FROM plan_uebung WHERE id = ?", BigDecimal.class, exercise)));
         var e = read().get("sessions").get(0).get("exercises").get(0);
         assertEquals(second.get("id"), e.get("mark").get("id"));
     }
@@ -184,21 +231,33 @@ class TrainingIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Session is not editable."));
     }
 
-    @Test void bodyweightStoresNullAndZeroReps() throws Exception {
+    @Test void bodyweightStoresNullWeightAndActualReps() throws Exception {
         var e = read().get("sessions").get(0).get("exercises").get(4);
-        var result = mark(session, e.get("planExerciseId").asLong(), false, null, 0);
+        assertEquals("BODYWEIGHT", e.get("loadType").asText());
+        // Gewicht wird bei Körpergewicht ignoriert
+        var result = mark(session, e.get("planExerciseId").asLong(), false, 20, 6);
         assertTrue(result.get("weight").isNull());
-        assertEquals(0, result.get("reps").asInt());
+        assertEquals(6, result.get("reps").asInt());
     }
 
-    // KI-Log Nr. 32: alte Clients senden weight/reps – angenommen, aber nicht gespeichert
-    @Test void legacyWeightAndRepsAreIgnored() throws Exception {
-        var result = mark(session, exercise, true, 4.0, 10);
+    @Test void resultIsStoredAndShownAsLastAndBest() throws Exception {
+        var result = mark(session, exercise, true, 4.0, 10, true);
         assertTrue(result.get("done").asBoolean());
-        assertTrue(result.get("weight").isNull());
-        assertEquals(0, result.get("reps").asInt());
-        assertNull(jdbc.queryForObject("SELECT gewicht_kg FROM markierung WHERE plan_uebung_id = ?",
-                BigDecimal.class, exercise));
+        assertEquals(4.0, result.get("weight").asDouble());
+        assertEquals(10, result.get("reps").asInt());
+        assertTrue(result.get("allSetsTopRange").asBoolean());
+        var e = exerciseOf(0, 0);
+        assertEquals(10, e.get("result").get("reps").asInt());
+        assertEquals(10, e.get("last").get("reps").asInt());
+        assertEquals(4.0, e.get("best").get("weight").asDouble());
+        assertFalse(e.get("swappable").asBoolean());
+        // Vorgabe der laufenden Woche bleibt unverändert
+        assertEquals(3.5, e.get("weight").asDouble());
+    }
+
+    @Test void resultsOutsideTheRangeAreAccepted() throws Exception {
+        var result = mark(session, exercise, false, 3.5, 6);
+        assertEquals(6, result.get("reps").asInt());
     }
 
     // KI-Log Nr. 32: neues Format ohne Istwerte
@@ -215,7 +274,13 @@ class TrainingIntegrationTest {
                 "{}",
                 "{\"done\":null}",
                 "{\"done\":\"maybe\"}",
-                "{\"weight\":4,\"reps\":10}")) {
+                "{\"weight\":4,\"reps\":10}",
+                "{\"done\":true,\"weight\":4,\"reps\":0}",
+                "{\"done\":true,\"weight\":4,\"reps\":201}",
+                "{\"done\":true,\"reps\":10}",
+                "{\"done\":true,\"weight\":4}",
+                "{\"done\":true,\"weight\":600,\"reps\":10}",
+                "{\"done\":true,\"weight\":3.333,\"reps\":10}")) {
             var body = (ObjectNode) json.readTree(payload);
             body.put("sessionId", session);
             body.put("planExerciseId", exercise);
@@ -224,6 +289,7 @@ class TrainingIntegrationTest {
                     .andExpect(status().isBadRequest());
         }
         assertEquals(0, count("SELECT COUNT(*) FROM markierung WHERE plan_uebung_id = ?", exercise));
+        assertEquals(0, count("SELECT COUNT(*) FROM trainingsergebnis WHERE plan_uebung_id = ?", exercise));
     }
 
     // ---- Zugriffsschutz ----
@@ -279,18 +345,16 @@ class TrainingIntegrationTest {
         assertEquals(4, count(bySession + " AND m.automatisch", session));
         assertEquals(existing.get("id").asLong(), jdbc.queryForObject(
                 "SELECT id FROM markierung WHERE plan_uebung_id = ?", Long.class, exercise));
-        assertEquals(0, count("SELECT wiederholungen FROM markierung WHERE plan_uebung_id = ?", exercise)); // KI-Log Nr. 32
+        assertEquals(6, count("SELECT wiederholungen FROM trainingsergebnis WHERE plan_uebung_id = ?", exercise));
         assertFalse(current.get("sessions").get(0).get("carried").asBoolean());
         assertTrue(current.get("sessions").get(1).get("carried").asBoolean());
         for (var s : current.get("sessions")) {
             for (var e : s.get("exercises")) {
                 assertTrue(e.get("mark").isNull());
-                assertEquals("8-12", e.get("reps").asText());
-                assertEquals(3, e.get("sets").asInt());
-                if (!e.get("bodyweight").asBoolean()) assertEquals(3.5, e.get("weight").asDouble());
+                assertEquals("12-15", e.get("reps").asText());
+                assertEquals(2, e.get("sets").asInt());
             }
         }
-        verify(api, never()).candidates(anyCollection());
     }
 
     @Test void entirelyUnmarkedUnitIsCarriedWithoutInventedFailures() throws Exception {
@@ -327,64 +391,183 @@ class TrainingIntegrationTest {
         assertEquals(plan, read().get("planId").asLong());
     }
 
-    // ---- Progression (KI-Log Nr. 31) ----
+    // ---- Fortschritt: Fettabbau/Gesundheit (12–15) ----
 
-    /** Session A: die ersten {done} Übungen „Done", die nächsten {notDone} „Not done", Rest unmarkiert. */
-    void markSessionA(int done, int notDone) throws Exception {
-        var exercises = read().get("sessions").get(0).get("exercises");
-        for (int i = 0; i < done + notDone; i++) {
-            var e = exercises.get(i);
-            mark(session, e.get("planExerciseId").asLong(), i < done,
-                    e.get("bodyweight").asBoolean() ? null : 10, 10);
-        }
+    @Test void healthTopOfRangeInAllSetsRaisesBySmallestStep() throws Exception {
+        long e = planExercise(0, 2);   // leg_press, Maschine in 5-kg-Stufen
+        mark(session, e, true, 40, 15, true);
+        var n = next("leg_press", monday.plusWeeks(1));
+        assertEquals(0, new BigDecimal("45").compareTo(n.weight()));
+        assertEquals(12, n.repTarget());
     }
 
-    /** Wochenwechsel auslösen und die Übungen der neuen Session A liefern. */
-    List<JsonNode> sessionANextWeek() throws Exception {
+    @Test void healthTopOfRangeOnlyInBestSetKeepsWeightAndAsksForAllSets() throws Exception {
+        mark(session, planExercise(0, 2), true, 40, 15, false);
+        var n = next("leg_press", monday.plusWeeks(1));
+        assertEquals(0, new BigDecimal("40").compareTo(n.weight()));
+        assertEquals(15, n.repTarget());
+    }
+
+    @Test void healthInsideRangeAddsOneRepetition() throws Exception {
+        mark(session, planExercise(0, 2), true, 40, 13);
+        var n = next("leg_press", monday.plusWeeks(1));
+        assertEquals(0, new BigDecimal("40").compareTo(n.weight()));
+        assertEquals(14, n.repTarget());
+    }
+
+    @Test void healthBelowRangeGoesOneStepDown() throws Exception {
+        mark(session, planExercise(0, 2), false, 40, 10);
+        var n = next("leg_press", monday.plusWeeks(1));
+        assertEquals(0, new BigDecimal("35").compareTo(n.weight()));
+        assertEquals(12, n.repTarget());
+    }
+
+    @Test void longPauseStartsLighter() throws Exception {
+        mark(session, planExercise(0, 2), true, 40, 13);
+        var n = next("leg_press", monday.plusWeeks(4));   // 4 Wochen später
+        assertEquals(0, new BigDecimal("35").compareTo(n.weight()));   // 36 → 35
+        assertEquals(12, n.repTarget());
+    }
+
+    @Test void sameInputGivesSameSuggestionWithoutExtraIncrease() throws Exception {
+        long e = planExercise(0, 2);
+        mark(session, e, true, 40, 15, true);
+        mark(session, e, true, 40, 15, true);   // doppelt gesendet
+        assertEquals(1, count("SELECT COUNT(*) FROM trainingsergebnis WHERE nutzer_id = ?", user));
+        var a = next("leg_press", monday.plusWeeks(1));
+        var b = next("leg_press", monday.plusWeeks(1));
+        assertEquals(a, b);
+    }
+
+    // ---- Fortschritt: Muskelaufbau (8–12, Doppelprogression) ----
+
+    @Test void muscleGainRaisesByFivePercentRoundedUpToAvailableStep() throws Exception {
+        jdbc.update("UPDATE profil SET ziel = 'MUSCLE_GAIN' WHERE nutzer_id = ?", user);
+        mark(session, exercise, true, 10, 12, true);   // Kurzhantel 10 kg → 10,5 → 11 kg
+        var n = next("dumbbell_bench_press", monday.plusWeeks(1));
+        assertEquals(0, new BigDecimal("11").compareTo(n.weight()));
+        assertEquals(8, n.repTarget());
+    }
+
+    @Test void muscleGainWithoutAllSetsKeepsWeight() throws Exception {
+        jdbc.update("UPDATE profil SET ziel = 'MUSCLE_GAIN' WHERE nutzer_id = ?", user);
+        mark(session, exercise, true, 10, 12, false);
+        var n = next("dumbbell_bench_press", monday.plusWeeks(1));
+        assertEquals(0, new BigDecimal("10").compareTo(n.weight()));
+        assertEquals(12, n.repTarget());
+    }
+
+    @Test void muscleGainBelowEightGoesOneStepDown() throws Exception {
+        jdbc.update("UPDATE profil SET ziel = 'MUSCLE_GAIN' WHERE nutzer_id = ?", user);
+        mark(session, exercise, false, 10, 6);
+        var n = next("dumbbell_bench_press", monday.plusWeeks(1));
+        assertEquals(0, new BigDecimal("9").compareTo(n.weight()));
+        assertEquals(8, n.repTarget());
+    }
+
+    // ---- Körpergewicht: Varianten ----
+
+    @Test void bodyweightTopOfRangeInAllSetsMovesToHarderVariant() throws Exception {
+        mark(session, planExercise(0, 4), true, null, 15, true);   // push_up
+        var n = next("knee_push_up", monday.plusWeeks(1));         // Kette ab der Wurzel
+        assertEquals("decline_push_up", n.entry().id());
+        assertNull(n.weight());
+        assertEquals(12, n.repTarget());
+    }
+
+    @Test void bodyweightBelowRangeMovesToEasierVariant() throws Exception {
+        mark(session, planExercise(0, 4), false, null, 5);         // push_up
+        var n = next("knee_push_up", monday.plusWeeks(1));
+        assertEquals("knee_push_up", n.entry().id());
+        assertEquals(12, n.repTarget());
+    }
+
+    @Test void bodyweightInsideRangeAddsOneRepetition() throws Exception {
+        mark(session, planExercise(0, 4), true, null, 13);
+        var n = next("knee_push_up", monday.plusWeeks(1));
+        assertEquals("push_up", n.entry().id());
+        assertEquals(14, n.repTarget());
+    }
+
+    // ---- Letztes und bestes Ergebnis ----
+
+    @Test void lastAndBestAreKeptSeparately() throws Exception {
+        mark(session, planExercise(0, 2), true, 50, 10);        // Mo: 50 × 10 → 66,7
+        day(monday.plusDays(2));
+        long b = sessionId(1);
+        mark(b, planExercise(1, 2), true, 45, 12);              // Mi: 45 × 12 → 63,0
+        var e = exerciseOf(1, 2);
+        assertEquals(45.0, e.get("last").get("weight").asDouble());
+        assertEquals(50.0, e.get("best").get("weight").asDouble());
+        assertEquals(10, e.get("best").get("reps").asInt());
+        // Korrektur am Mittwoch: 50 × 12 ist besser → neue Bestleistung
+        mark(b, planExercise(1, 2), true, 50, 12);
+        e = exerciseOf(1, 2);
+        assertEquals(12, e.get("best").get("reps").asInt());
+        // Verlauf bleibt erhalten, ein Ergebnis pro Training
+        assertEquals(2, count("SELECT COUNT(*) FROM trainingsergebnis WHERE nutzer_id = ?", user));
+        var records = json.readTree(mvc.perform(get("/records").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(1, records.size());
+        assertEquals("Leg Press", records.get(0).get("name").asText());
+    }
+
+    @Test void equalComparisonValueKeepsEarlierBest() throws Exception {
+        mark(session, planExercise(0, 2), true, 60, 0 + 30);    // 60 × 60 = 3600
+        day(monday.plusDays(2));
+        mark(sessionId(1), planExercise(1, 2), true, 90, 10);   // 90 × 40 = 3600
+        var e = exerciseOf(1, 2);
+        assertEquals(60.0, e.get("best").get("weight").asDouble());
+        assertEquals(90.0, e.get("last").get("weight").asDouble());
+    }
+
+    // ---- Alternative ----
+
+    @Test void alternativesHaveSameMuscleGroupAndSwapRecalculates() throws Exception {
+        long e = planExercise(0, 2);   // leg_press (quads)
+        var list = json.readTree(mvc.perform(get("/plans/exercises/" + e + "/alternatives")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertTrue(list.size() > 0);
+        for (var a : list) assertEquals("quads", a.get("muscleGroup").asText());
+        String target = list.get(0).get("exerciseId").asText();
+        mvc.perform(post("/plans/exercises/" + e + "/swap").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("exerciseId", target))))
+                .andExpect(status().isOk());
+        var swapped = exerciseOf(0, 2);
+        assertEquals(target, swapped.get("exerciseId").asText());
+        assertEquals(12, swapped.get("repTarget").asInt());
+        // Fremde Muskelgruppe wird abgelehnt
+        mvc.perform(post("/plans/exercises/" + e + "/swap").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("exerciseId", "lat_pulldown"))))
+                .andExpect(jsonPath("$.message").value("Exercise is not a valid alternative."));
+    }
+
+    @Test void swapIsRejectedAfterAResultWasEntered() throws Exception {
+        mark(session, exercise, true, 4, 10);
+        mvc.perform(post("/plans/exercises/" + exercise + "/swap").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("exerciseId", "chest_press_machine"))))
+                .andExpect(jsonPath("$.message").value("Exercise already has a result."));
+    }
+
+    // ---- Wochenwechsel mit neuem Plan ----
+
+    @Test void nextWeekIsGeneratedFromCatalogWithSuggestionsFromResults() throws Exception {
+        mark(session, planExercise(0, 2), true, 40, 15, true);
         day(monday.plusWeeks(1));
-        var list = new ArrayList<JsonNode>();
-        read().get("sessions").get(0).get("exercises").forEach(list::add);
-        return list;
-    }
-
-    void setSessionAWeights(String kg) {
-        jdbc.update("UPDATE plan_uebung SET gewicht_kg = ? WHERE einheit_id = ? AND gewicht_kg IS NOT NULL",
-                new BigDecimal(kg), session);
-    }
-
-    void assertSessionAWeights(double expected) throws Exception {
-        for (var e : sessionANextWeek()) {
-            if (e.get("bodyweight").asBoolean()) assertTrue(e.get("weight").isNull());
-            else assertEquals(expected, e.get("weight").asDouble());
-            assertEquals(3, e.get("sets").asInt());
-            assertEquals("8-12", e.get("reps").asText());
+        var next = read();
+        assertNotEquals(plan, next.get("planId").asLong());
+        for (var s : next.get("sessions")) {
+            assertEquals(5, s.get("exercises").size());
+            for (var e : s.get("exercises")) {
+                assertFalse(e.get("name").isNull());
+                if (e.get("exerciseId").asText().equals("leg_press"))
+                    assertEquals(45.0, e.get("weight").asDouble());
+            }
         }
-    }
-
-    @Test void fourOfFiveDoneRaisesWeightsByFivePercent() throws Exception {
-        setSessionAWeights("10.0");
-        markSessionA(4, 1);
-        assertSessionAWeights(10.5);
-        // Session B war unmarkiert: unverändert
-        assertEquals(3.5, read().get("sessions").get(1).get("exercises").get(0).get("weight").asDouble());
-    }
-
-    @Test void fiveOfFiveDoneRaisesWeightsByFivePercent() throws Exception {
-        setSessionAWeights("10.0");
-        markSessionA(5, 0);
-        assertSessionAWeights(10.5);
-    }
-
-    @Test void threeDoneAndTwoNotDoneKeepWeights() throws Exception {
-        setSessionAWeights("10.0");
-        markSessionA(3, 2);
-        assertSessionAWeights(10.0);
-    }
-
-    @Test void threeDoneAndTwoUnmarkedKeepWeights() throws Exception {
-        setSessionAWeights("10.0");
-        markSessionA(3, 0);   // unmarkiert zählt wie „Not done"
-        assertSessionAWeights(10.0);
     }
     // ---- Parallelität ----
 
@@ -420,8 +603,7 @@ class TrainingIntegrationTest {
 
     @Test void failedAndMixedStatusesAreDerivedFromAllFiveMarks() throws Exception {
         for (var e : read().get("sessions").get(0).get("exercises"))
-            mark(session, e.get("planExerciseId").asLong(), false,
-                    e.get("bodyweight").asBoolean() ? null : 3, 0);
+            mark(session, e.get("planExerciseId").asLong(), false);
         assertEquals("FAILED", read().get("sessions").get(0).get("status").asText());
         mark(session, exercise, true, 3, 10);
         assertEquals("PARTIAL", read().get("sessions").get(0).get("status").asText());

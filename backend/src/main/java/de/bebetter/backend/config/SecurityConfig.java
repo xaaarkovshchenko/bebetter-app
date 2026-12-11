@@ -225,7 +225,9 @@ public class SecurityConfig {
                                 "/plans",
                                 "/plans/**",
                                 "/marks",
-                                "/profile")
+                                "/profile",
+                                "/records",
+                                "/simulation/**")
                         .hasRole("USER")
                         .anyRequest()
                         .authenticated())

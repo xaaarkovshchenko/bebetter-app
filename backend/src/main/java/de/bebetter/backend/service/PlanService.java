@@ -1,52 +1,157 @@
 package de.bebetter.backend.service;
 
+import de.bebetter.backend.catalog.CatalogEntry;
+import de.bebetter.backend.catalog.ExerciseCatalog;
+import de.bebetter.backend.domain.ExerciseResult;
+import de.bebetter.backend.domain.ExerciseStanding;
 import de.bebetter.backend.domain.PlanExercise;
 import de.bebetter.backend.domain.TrainingPlan;
 import de.bebetter.backend.domain.TrainingSession;
+import de.bebetter.backend.dto.AlternativeResponse;
 import de.bebetter.backend.dto.MarkResponse;
 import de.bebetter.backend.dto.PlanResponse;
-import de.bebetter.backend.exercisedb.CatalogExercise;
-import de.bebetter.backend.exercisedb.ExerciseDbClient;
+import de.bebetter.backend.dto.ResultDto;
+import de.bebetter.backend.repository.ExerciseResultRepository;
+import de.bebetter.backend.repository.PlanExerciseRepository;
+import de.bebetter.backend.repository.ProfileRepository;
 import de.bebetter.backend.repository.TrainingPlanRepository;
+import de.bebetter.backend.repository.UserRepository;
 import de.bebetter.backend.web.ApiException;
 import java.time.LocalDate;
-import java.util.LinkedHashSet;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-// KI-Log Nr. 12, 15
+
 @Service
 public class PlanService {
 
     private final TrainingPlanRepository plans;
-    private final ExerciseDbClient api;
-    private final TimeProvider time;
+    private final PlanExerciseRepository planExercises;
+    private final ProfileRepository profiles;
+    private final UserRepository users;
+    private final ExerciseResultRepository results;
+    private final ResultService resultService;
+    private final ExerciseCatalog catalog;
+    private final PlanGenerator generator;
+    private final UserTime userTime;
 
-    public PlanService(TrainingPlanRepository plans, ExerciseDbClient api, TimeProvider time) {
+    public PlanService(TrainingPlanRepository plans, PlanExerciseRepository planExercises,
+                       ProfileRepository profiles, UserRepository users,
+                       ExerciseResultRepository results, ResultService resultService,
+                       ExerciseCatalog catalog, PlanGenerator generator, UserTime userTime) {
         this.plans = plans;
-        this.api = api;
-        this.time = time;
+        this.planExercises = planExercises;
+        this.profiles = profiles;
+        this.users = users;
+        this.results = results;
+        this.resultService = resultService;
+        this.catalog = catalog;
+        this.generator = generator;
+        this.userTime = userTime;
     }
 
-    /** Einheit ist vom eigenen Tag bis Sonntag ihrer (nicht abgeschlossenen) Woche bearbeitbar. */
+    /**
+     * Einheit ist vom eigenen Tag bis Sonntag ihrer (nicht abgeschlossenen) Woche bearbeitbar.
+     * Simulierende Nutzer dürfen alle Einheiten der aktuellen Woche bearbeiten.
+     */
+    public static boolean isEditable(TrainingPlan plan, TrainingSession session, LocalDate today,
+                                     boolean simulating) {
+        return !plan.isEvaluated() && plan.contains(today)
+                && (simulating || !today.isBefore(session.getDate()));
+    }
+
     public static boolean isEditable(TrainingPlan plan, TrainingSession session, LocalDate today) {
-        return !plan.isEvaluated() && plan.contains(today) && !today.isBefore(session.getDate());
+        return isEditable(plan, session, today, false);
     }
 
     @Transactional(readOnly = true)
     public PlanResponse current(Long userId) {
-        LocalDate today = time.today();
+        LocalDate today = userTime.today(userId);
+        boolean simulating = userTime.simulating(userId);
         var plan = plans.findByUserIdAndWeekStart(userId, PlanGenerator.mondayOf(today))
                 .orElseThrow(() -> new ApiException("No plan found."));
-        var ids = new LinkedHashSet<String>();
-        plan.getSessions().forEach(s -> s.getExercises().forEach(e -> ids.add(e.getExerciseId())));
-        var data = api.exercises(ids);   // fehlende Details -> null-Felder, Plan bleibt
-        var sessions = plan.getSessions().stream().map(s -> new PlanResponse.Session(
-                s.getId(), s.getLabel(), s.getDate(), status(s),
-                isEditable(plan, s, today), s.isCarried(),
-                s.getExercises().stream()
-                        .map(e -> exercise(e, data.get(e.getExerciseId()))).toList())).toList();
+        List<Long> ids = new ArrayList<>();
+        plan.getSessions().forEach(s -> s.getExercises().forEach(e -> ids.add(e.getId())));
+        Map<Long, ExerciseResult> byPlanExercise = new HashMap<>();
+        results.findByPlanExerciseIdIn(ids).forEach(r -> byPlanExercise.put(r.getPlanExerciseId(), r));
+        Map<String, ExerciseStanding> standings = resultService.standings(userId);
+
+        boolean allKnown = true;
+        List<PlanResponse.Session> sessions = new ArrayList<>();
+        for (TrainingSession s : plan.getSessions()) {
+            boolean editable = isEditable(plan, s, today, simulating);
+            List<PlanResponse.Exercise> exercises = new ArrayList<>();
+            for (PlanExercise e : s.getExercises()) {
+                var entry = catalog.find(e.getExerciseId());
+                if (entry.isEmpty()) allKnown = false;
+                exercises.add(exercise(e, entry, byPlanExercise.get(e.getId()),
+                        standings.get(e.getExerciseId()), editable));
+            }
+            sessions.add(new PlanResponse.Session(s.getId(), s.getLabel(), s.getDate(),
+                    status(s), editable, s.isCarried(), exercises));
+        }
+        var user = users.findById(userId).orElseThrow(() -> new ApiException("Token is wrong."));
         return new PlanResponse(plan.getId(), plan.getWeekStart(), plan.getWeekEnd(),
-                today, data.keySet().containsAll(ids), sessions);
+                today, allKnown, sessions,
+                new PlanResponse.Simulation(user.isCanSimulate(), user.getTimeOffsetDays()));
+    }
+
+    /** Alternativen derselben Muskelgruppe für eine Planübung. */
+    @Transactional(readOnly = true)
+    public List<AlternativeResponse> alternatives(Long userId, Long planExerciseId) {
+        var e = ownSwappable(userId, planExerciseId, false);
+        var profile = profiles.findById(userId)
+                .orElseThrow(() -> new ApiException("Profile not found."));
+        var standings = resultService.standings(userId);
+        var inSession = e.getSession().getExercises().stream()
+                .map(x -> catalog.find(x.getExerciseId()).map(catalog::root)
+                        .map(CatalogEntry::id).orElse(x.getExerciseId()))
+                .toList();
+        List<AlternativeResponse> list = new ArrayList<>();
+        for (CatalogEntry root : generator.candidates(e.getBodyPart(), profile)) {
+            if (inSession.contains(root.id())) continue;
+            var planned = generator.plan(root, profile, standings, e.getSession().getDate());
+            var best = standings.get(planned.entry().id());
+            list.add(AlternativeResponse.of(planned, best == null ? null : best.getBest()));
+        }
+        return list;
+    }
+
+    /** Übung gegen eine Alternative derselben Muskelgruppe tauschen (nur ohne Eintrag). */
+    @Transactional
+    public void swap(Long userId, Long planExerciseId, String exerciseId) {
+        var profile = profiles.findForPlan(userId)   // Profilsperre wie beim Speichern
+                .orElseThrow(() -> new ApiException("Profile not found."));
+        var e = ownSwappable(userId, planExerciseId, true);
+        var target = catalog.find(exerciseId)
+                .orElseThrow(() -> new ApiException("Exercise not found."));
+        var root = catalog.root(target);
+        boolean allowed = generator.candidates(e.getBodyPart(), profile).stream()
+                .anyMatch(c -> c.id().equals(root.id()));
+        if (!allowed) throw new ApiException("Exercise is not a valid alternative.");
+        var planned = generator.plan(root, profile, resultService.standings(userId),
+                e.getSession().getDate());
+        e.replace(planned.entry().id(), planned.weight(), planned.repTarget());
+        planExercises.flush();
+    }
+
+    private PlanExercise ownSwappable(Long userId, Long planExerciseId, boolean forWrite) {
+        if (planExerciseId == null) throw new ApiException("Exercise not found.");
+        var e = planExercises.findById(planExerciseId)
+                .filter(x -> Objects.equals(x.getSession().getPlan().getUserId(), userId))
+                .orElseThrow(() -> new ApiException("Exercise not found."));
+        var plan = e.getSession().getPlan();
+        LocalDate today = userTime.today(userId);
+        if (plan.isEvaluated() || !plan.contains(today))
+            throw new ApiException("Session is not editable.");
+        if (forWrite && (e.getMark() != null || results.findByPlanExerciseId(e.getId()).isPresent()))
+            throw new ApiException("Exercise already has a result.");
+        return e;
     }
 
     // Reine Anzeige – ändert die Abschlussregel nicht
@@ -59,11 +164,21 @@ public class PlanService {
         return done == 0 ? "FAILED" : "PARTIAL";
     }
 
-    private PlanResponse.Exercise exercise(PlanExercise e, CatalogExercise x) {
+    private PlanResponse.Exercise exercise(PlanExercise e, Optional<CatalogEntry> entry,
+                                           ExerciseResult result, ExerciseStanding standing,
+                                           boolean editable) {
+        var x = entry.orElse(null);
+        boolean swappable = editable && x != null && e.getMark() == null && result == null;
         return new PlanResponse.Exercise(e.getId(), e.getExerciseId(),
                 x == null ? null : x.name(), e.getBodyPart(),
-                x == null ? null : x.firstTargetMuscle(), x == null ? null : x.firstEquipment(),
-                x == null ? null : x.gifUrl(), e.getSets(), e.getReps(),
-                e.getWeightKg(), e.isBodyweight(), MarkResponse.of(e.getMark()));
+                x == null ? null : x.muscleGroup(),
+                x == null ? null : x.equipment().name().toLowerCase(),
+                null, e.getSets(), e.getReps(), e.getRepTarget(),
+                e.getWeightKg(), e.isBodyweight(),
+                x == null ? (e.isBodyweight() ? "BODYWEIGHT" : "TOTAL") : x.loadType().name(),
+                MarkResponse.of(e.getMark(), result), ResultDto.of(result),
+                standing == null ? null : ResultDto.of(standing.getLast()),
+                standing == null ? null : ResultDto.of(standing.getBest()),
+                swappable);
     }
 }

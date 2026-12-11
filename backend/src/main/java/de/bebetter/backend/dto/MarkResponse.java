@@ -1,14 +1,23 @@
 package de.bebetter.backend.dto;
 
 import de.bebetter.backend.domain.ExerciseMark;
+import de.bebetter.backend.domain.ExerciseResult;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-// KI-Log Nr. 15, 32 – weight ist seit Nr. 32 immer null, reps immer 0 (Feld bleibt für API-Kompatibilität)
+
+/** Markierung einer Planübung; weight/reps/allSetsTopRange stammen aus dem eingetragenen Ergebnis. */
 public record MarkResponse(Long id, LocalDate date, boolean done,
-                           BigDecimal weight, int reps, boolean automatic) {
+                           BigDecimal weight, int reps, boolean automatic,
+                           boolean allSetsTopRange) {
 
     public static MarkResponse of(ExerciseMark m) {
-        return m == null ? null : new MarkResponse(m.getId(), m.getDate(), m.isDone(),
-                m.getWeightKg(), m.getReps(), m.isAutomatic());
+        return of(m, null);
+    }
+
+    public static MarkResponse of(ExerciseMark m, ExerciseResult r) {
+        if (m == null) return null;
+        return new MarkResponse(m.getId(), m.getDate(), m.isDone(),
+                r == null ? null : r.getWeightKg(), r == null ? 0 : r.getReps(),
+                m.isAutomatic(), r != null && r.isAllSetsTop());
     }
 }

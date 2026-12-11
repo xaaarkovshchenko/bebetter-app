@@ -104,6 +104,20 @@ public class AdminPagesController {
         return "admin/accounts";
     }
 
+    /** Berechtigung „Wochen simulieren“ ein- oder ausschalten (POST mit CSRF). */
+    @PostMapping("/admin/accounts/{id}/simulation")
+    public String simulation(@PathVariable Long id, @RequestParam boolean enabled,
+                             RedirectAttributes flash) {
+        try {
+            admin.setSimulation(id, enabled);
+            flash.addFlashAttribute("success", enabled
+                    ? "Week simulation enabled." : "Week simulation disabled and reset.");
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/accounts";
+    }
+
     /** GET zeigt nur die Sicherheitsabfrage – löscht nichts. */
     @GetMapping("/admin/accounts/{id}/delete")
     public String confirmDelete(@PathVariable Long id, Model model, RedirectAttributes flash) {

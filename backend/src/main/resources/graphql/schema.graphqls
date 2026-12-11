@@ -16,6 +16,7 @@ type AdminUser {
   email: String!
   registeredAt: String!
   role: String!
+  canSimulate: Boolean!
 }
 
 type AdminStats {
@@ -50,6 +51,7 @@ type Training {
   goal: String!
   fitnessLevel: String!
   trainingDays: [String!]!
+  equipment: String!
 }
 
 type TrainingPlan {
@@ -59,6 +61,12 @@ type TrainingPlan {
   today: String!
   exerciseDataAvailable: Boolean!
   sessions: [TrainingSession!]!
+  simulation: Simulation!
+}
+
+type Simulation {
+  allowed: Boolean!
+  offsetDays: Int!
 }
 
 type TrainingSession {
@@ -81,17 +89,33 @@ type PlanExercise {
   imageUrl: String
   sets: Int!
   reps: String!
+  repTarget: Int
   weight: Float
   bodyweight: Boolean!
+  loadType: String!
   mark: ExerciseMark
+  result: ExerciseResult
+  last: ExerciseResult
+  best: ExerciseResult
+  swappable: Boolean!
 }
 
-# KI-Log Nr. 32: Istwerte werden nicht mehr erfasst; Felder bleiben für bestehende Abfragen
+# Bestes tatsächliches Satzergebnis eines Trainings
+type ExerciseResult {
+  weight: Float
+  reps: Int!
+  targetMet: Boolean!
+  allSetsTopRange: Boolean!
+  date: String!
+}
+
+# weight/reps/allSetsTopRange: eingetragenes Ergebnis (ohne Ergebnis null bzw. 0)
 type ExerciseMark {
   id: ID!
   date: String!
   done: Boolean!
-  weight: Float @deprecated(reason: "Actual values are no longer recorded. Always null.")
-  reps: Int! @deprecated(reason: "Actual values are no longer recorded. Always 0.")
+  weight: Float
+  reps: Int!
   automatic: Boolean!
+  allSetsTopRange: Boolean!
 }

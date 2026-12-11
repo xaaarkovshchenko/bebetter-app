@@ -35,6 +35,14 @@ public class User {
     @Column(name = "registriert_am", nullable = false)
     private OffsetDateTime registeredAt;
 
+    // Vom Admin freigeschaltet: darf Trainingswochen simulieren (zum Testen der Progression)
+    @Column(name = "darf_simulieren", nullable = false)
+    private boolean canSimulate;
+
+    // Fachliche Zeitverschiebung in Tagen (nur durch Simulation > 0)
+    @Column(name = "zeit_versatz_tage", nullable = false)
+    private int timeOffsetDays;
+
     protected User() {
         // für JPA
     }
@@ -55,4 +63,8 @@ public class User {
     public Role getRole() { return role; }
     public OffsetDateTime getRegisteredAt() { return registeredAt; }
     public boolean isAdmin() { return role == Role.ADMIN; }
+    public boolean isCanSimulate() { return canSimulate; }
+    public void setCanSimulate(boolean canSimulate) { this.canSimulate = canSimulate; }
+    public int getTimeOffsetDays() { return timeOffsetDays; }
+    public void setTimeOffsetDays(int timeOffsetDays) { this.timeOffsetDays = timeOffsetDays; }
 }

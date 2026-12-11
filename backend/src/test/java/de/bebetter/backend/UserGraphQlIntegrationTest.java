@@ -67,6 +67,7 @@ class UserGraphQlIntegrationTest extends Sprint5Support {
                   goal
                   fitnessLevel
                   trainingDays
+                  equipment
                 }
                 createdAt
                 updatedAt
@@ -101,8 +102,10 @@ class UserGraphQlIntegrationTest extends Sprint5Support {
                     imageUrl
                     sets
                     reps
+                    repTarget
                     weight
                     bodyweight
+                    loadType
                     mark {
                       id
                       date
@@ -110,9 +113,15 @@ class UserGraphQlIntegrationTest extends Sprint5Support {
                       weight
                       reps
                       automatic
+                      allSetsTopRange
                     }
+                    result { weight reps targetMet allSetsTopRange date }
+                    last { weight reps targetMet allSetsTopRange date }
+                    best { weight reps targetMet allSetsTopRange date }
+                    swappable
                   }
                 }
+                simulation { allowed offsetDays }
               }
             }
             """;

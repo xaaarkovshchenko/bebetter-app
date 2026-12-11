@@ -28,9 +28,11 @@ public class ProfileService {
     private final Clock clock;
     private final TrainingPlanRepository plans;
     private final TimeProvider time;
+    private final UserTime userTime;
 
     public ProfileService(ProfileRepository profiles, UserRepository users, Clock clock,
-                          TrainingPlanRepository plans, TimeProvider time) {
+                          TrainingPlanRepository plans, TimeProvider time, UserTime userTime) {
+        this.userTime = userTime;
         this.profiles = profiles;
         this.users = users;
         this.clock = clock;
@@ -60,6 +62,7 @@ public class ProfileService {
         profile.setGoal(training.goal());
         profile.setFitnessLevel(training.fitnessLevel());
         profile.setTrainingDayList(training.trainingDays());
+        profile.setEquipment(training.equipmentOrDefault());
         return toResponse(profiles.saveAndFlush(profile));
     }
 
@@ -82,6 +85,7 @@ public class ProfileService {
                 || profile.getWeightKg().compareTo(weight) != 0
                 || profile.getGoal() != training.goal()
                 || profile.getFitnessLevel() != training.fitnessLevel()
+                || profile.getEquipment() != training.equipmentOrDefault()
                 || !profile.getTrainingDayList().stream().sorted().toList()
                 .equals(training.trainingDays().stream().sorted().toList());
 
@@ -92,11 +96,12 @@ public class ProfileService {
         profile.setGoal(training.goal());
         profile.setFitnessLevel(training.fitnessLevel());
         profile.setTrainingDayList(training.trainingDays());
+        profile.setEquipment(training.equipmentOrDefault());
         profile.setUpdatedAt(OffsetDateTime.now(clock));
 
         // Nur wenn schon ein Plan existiert; ohne Plan nutzt der erste Plan sofort das neue Profil
         if (relevantChange && plans.existsByUserId(userId)) {
-            profile.setReplanFrom(PlanGenerator.mondayOf(time.today()).plusWeeks(1));
+            profile.setReplanFrom(PlanGenerator.mondayOf(userTime.today(userId)).plusWeeks(1));
         }
         return toResponse(profiles.saveAndFlush(profile));
     }
@@ -126,7 +131,7 @@ public class ProfileService {
                 new ProfileRequest.Personal(p.getAge(), p.getGender(),
                         p.getHeightCm(), p.getWeightKg()),
                 new ProfileRequest.Training(p.getGoal(), p.getFitnessLevel(),
-                        p.getTrainingDayList()),
+                        p.getTrainingDayList(), p.getEquipment()),
                 toDate(p.getCreatedAt()),
                 toDate(p.getUpdatedAt()),
                 plans.existsByUserId(p.getUserId()),
