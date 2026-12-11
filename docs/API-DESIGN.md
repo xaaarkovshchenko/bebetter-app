@@ -436,8 +436,8 @@ Die Admin-JSON-Endpunkte sind ausschließlich für angemeldete Benutzer mit der 
   },
   {
     "userId": 2,
-    "name": "Andrii",
-    "email": "andrii@example.com",
+    "name": "Anna",
+    "email": "anna@example.com",
     "registeredAt": "2026-10-18",
     "role": "USER"
   }

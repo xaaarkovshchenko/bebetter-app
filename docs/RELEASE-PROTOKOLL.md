@@ -2,7 +2,7 @@
 
 Status: VORBEREITET – noch nicht deployed oder abgenommen.
 Datum / Uhrzeit (Europe/Berlin): 02.11.2026 / 01:47 Uhr (letzter Live-Check)
-Verantwortlich: Teammitglied B (Person 3)
+Verantwortlich: Person 3
 Kandidat-SHA (genau der deployte Code): 4c0cce9
 CI-Lauf dieses SHA (Link): offen
 Live-Check ExerciseDB (Link, Ergebnis): HTTP 429 Too Many Requests (GitHub Actions Run #1)
