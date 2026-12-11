@@ -48,16 +48,20 @@ export default function SessionCard({ session, today }) {
       </div>
 
       <div className="session-card-body">
-        <ul className="session-exercises">
-          {exercises.map(exercise => {
+        <ol className="session-exercises">
+          {exercises.map((exercise, index) => {
             const target = exerciseTarget(exercise);
+            // Eingetragene Übungen werden durchgestrichen
+            const done = Boolean(exercise.result) || exercise.mark?.done === true;
             return (
-              <li key={exercise.planExerciseId}>
+              <li key={exercise.planExerciseId} className={done ? 'is-done' : undefined}>
+                <span className="ex-number" aria-hidden="true">{index + 1}.</span>
                 <span className="ex-name">{target.name}</span>
+                {done && <span className="visually-hidden"> (done)</span>}
               </li>
             );
           })}
-        </ul>
+        </ol>
 
         <div className="session-progress">
           <span>{progress.recorded} / {progress.total} recorded</span>
