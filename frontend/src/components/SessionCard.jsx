@@ -54,7 +54,6 @@ export default function SessionCard({ session, today }) {
             return (
               <li key={exercise.planExerciseId}>
                 <span className="ex-name">{target.name}</span>
-                <span className="ex-spec">{target.scheme}{target.load && ` · ${target.load}`}</span>
               </li>
             );
           })}
