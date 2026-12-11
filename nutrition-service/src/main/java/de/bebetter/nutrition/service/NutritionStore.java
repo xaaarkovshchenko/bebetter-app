@@ -126,11 +126,13 @@ public class NutritionStore {
         for (Meal meal : meals) {
             db.sql("""
                     INSERT INTO plan_mahlzeit (plan_id, position, slot, name, zutaten, zubereitung, kcal, protein_g,
-                                               kohlenhydrate_g, fett_g)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                               kohlenhydrate_g, fett_g, bild_url, bild_fotograf, bild_quelle)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """).params(planId, position++, meal.slot().code(), meal.name(), write(meal.ingredients()),
                     meal.preparation(), meal.macros().kcal(), meal.macros().proteinG(), meal.macros().carbsG(),
-                    meal.macros().fatG()).update();
+                    meal.macros().fatG(), meal.image() == null ? null : meal.image().url(),
+                    meal.image() == null ? null : meal.image().photographer(),
+                    meal.image() == null ? null : meal.image().sourceUrl()).update();
         }
         return planId;
     }
@@ -162,7 +164,9 @@ public class NutritionStore {
         return new Meal(rs.getLong("id"), MealSlot.fromCode(rs.getString("slot")), rs.getString("name"),
                 read(rs.getString("zutaten")), rs.getString("zubereitung"),
                 new Macros(rs.getInt("kcal"), rs.getInt("protein_g"), rs.getInt("kohlenhydrate_g"),
-                        rs.getInt("fett_g")));
+                        rs.getInt("fett_g")),
+                rs.getString("bild_url") == null ? null : new de.bebetter.nutrition.domain.MealImage(
+                        rs.getString("bild_url"), rs.getString("bild_fotograf"), rs.getString("bild_quelle")));
     }
 
     // --- Tagebuch ---

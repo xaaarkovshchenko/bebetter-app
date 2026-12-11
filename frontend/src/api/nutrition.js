@@ -4,7 +4,7 @@ export const giveAiConsent = authorized => authorized('/nutrition/consent', { me
 export const savePreferences = (authorized, body) => authorized('/nutrition/preferences', { method: 'PUT', body });
 export const loadToday = authorized => authorized('/nutrition/today');
 // Ein Plan kann bei einer echten KI einige Sekunden dauern
-export const createPlan = authorized => authorized('/nutrition/plans', { method: 'POST', timeout: 60000 });
+export const createPlan = authorized => authorized('/nutrition/plans', { method: 'POST', timeout: 90000 });
 export const markEaten = (authorized, planId, mealId) =>
   authorized(`/nutrition/plans/${planId}/meals/${mealId}/eaten`, { method: 'POST' });
 export const addLogEntry = (authorized, body) => authorized('/nutrition/log', { method: 'POST', body });
@@ -13,5 +13,5 @@ export const deleteLogEntry = (authorized, id) => authorized(`/nutrition/log/${i
 export function estimatePhoto(authorized, blob) {
   const body = new FormData();
   body.append('image', blob, 'meal.jpg');
-  return authorized('/nutrition/photo', { method: 'POST', body, timeout: 60000 });
+  return authorized('/nutrition/photo', { method: 'POST', body, timeout: 90000 });
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, ImagePlus, Pencil, X } from 'lucide-react';
+import { Camera, Check, ImagePlus, Pencil, Sparkles, X } from 'lucide-react';
 import { estimatePhoto, addLogEntry } from '../api/nutrition.js';
 import { shrinkPhoto } from '../utils/photo.js';
 import {
@@ -86,9 +86,18 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
 
       {preview && (
         <div className="photo-result">
-          <img src={preview} alt="Your meal" className="photo-preview" />
+          <div className={`photo-frame${busy === 'analyse' ? ' is-scanning' : ''}`}>
+            <img src={preview} alt="Your meal" className="photo-preview" />
+            {busy === 'analyse' && <span className="scan-line" aria-hidden="true" />}
+          </div>
           <div className="photo-body">
-            {busy === 'analyse' && <p role="status" className="analysing">Analysing your meal...</p>}
+            {busy === 'analyse' && (
+              <div role="status" className="analysing">
+                <Sparkles size={20} aria-hidden="true" className="analysing-icon" />
+                <span>Analysing your meal<span className="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+                <small>Recognising food, portions and calories. This can take a few seconds.</small>
+              </div>
+            )}
             {error && (
               <>
                 <p role="alert" className="form-errors">{error}</p>

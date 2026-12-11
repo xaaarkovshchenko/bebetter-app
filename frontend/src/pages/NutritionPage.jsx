@@ -8,7 +8,7 @@ import {
   addLogEntry, createPlan, deleteLogEntry, giveAiConsent, loadNutritionStatus, loadToday, markEaten,
   savePreferences,
 } from '../api/nutrition.js';
-import { GOAL_LABELS, SLOT_LABELS, macroLine, parseManualEntry, percent, toAnswers, usageText } from '../utils/nutrition.js';
+import { GOAL_LABELS, SLOT_LABELS, mealTimes, macroLine, parseManualEntry, percent, toAnswers, usageText } from '../utils/nutrition.js';
 
 // Ernährung: zuerst fragt der Assistent, danach Tagesziel, Plan und Tagebuch
 export default function NutritionPage() {
@@ -36,7 +36,10 @@ export default function NutritionPage() {
   async function consent() {
     setBusy(true);
     try {
-      setStatus(await giveAiConsent(authorized));
+      const s = await giveAiConsent(authorized);
+      setStatus(s);
+      // Neue Fassung des Hinweises bei bestehenden Antworten: direkt zum Tag
+      if (s.preferences) setToday(await loadToday(authorized));
       setAssistantError('');
       return true;
     } catch (e) {
@@ -221,8 +224,9 @@ function PlanSection({ today, refresh, authorized }) {
         <>
           <p className="training-sub">Plan total: {macroLine(plan.total)}</p>
           <ul className="meal-list">
-            {plan.meals.map(meal => (
-              <MealCard key={meal.id} meal={meal} done={doneIds.includes(meal.id)} onEaten={() => eaten(meal)} />
+            {plan.meals.map((meal, i) => (
+              <MealCard key={meal.id} meal={meal} time={mealTimes(plan.meals)[i]}
+                done={doneIds.includes(meal.id)} onEaten={() => eaten(meal)} />
             ))}
           </ul>
         </>
@@ -231,11 +235,21 @@ function PlanSection({ today, refresh, authorized }) {
   );
 }
 
-function MealCard({ meal, done, onEaten }) {
+function MealCard({ meal, time, done, onEaten }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className="card meal-card">
-      <p className="meal-slot">{SLOT_LABELS[meal.slot] ?? meal.slot}</p>
+    <li className={`card meal-card${meal.image ? ' has-image' : ''}`}>
+      {meal.image && (
+        <figure className="meal-image">
+          <img src={meal.image.url} alt={`Example: ${meal.name}`} loading="lazy" />
+          <figcaption>
+            Example photo by <a href={meal.image.sourceUrl} target="_blank" rel="noreferrer">{meal.image.photographer}</a>
+            {' '}on <a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a>
+          </figcaption>
+        </figure>
+      )}
+      <div className="meal-main">
+      <p className="meal-slot">{SLOT_LABELS[meal.slot] ?? meal.slot}{time && <span className="meal-time"> · {time}</span>}</p>
       <h3>{meal.name}</h3>
       <p className="training-sub">{macroLine(meal.macros)}</p>
       <div className="meal-actions">
@@ -254,6 +268,7 @@ function MealCard({ meal, done, onEaten }) {
           <p>{meal.preparation}</p>
         </div>
       )}
+      </div>
     </li>
   );
 }

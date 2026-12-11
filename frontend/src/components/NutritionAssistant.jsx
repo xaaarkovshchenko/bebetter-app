@@ -51,7 +51,8 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
         {!consented && (
           <Bubble>
             <strong>One thing first:</strong> Photo estimates and meal ideas are made with Google Gemini
-            (free tier). Google may use what is sent to improve its products. Only your answers here, your
+            (free tier). If Gemini is busy, Groq is used as a backup. Both providers may use what is sent to
+            improve their products. Only your answers here, your
             body data, goal and your food photos are sent; never your name or email. Photos are not stored in BeBetter.
             <div className="chat-actions">
               <button type="button" className="btn-primary" disabled={busy} onClick={agree}>I understand and agree</button>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { photoEntry, scaleMacros, answerText, dislikesError, parseManualEntry, percent, toAnswers, usageText, EMPTY_ANSWERS } from './nutrition.js';
+import { mealTimes, photoEntry, scaleMacros, answerText, dislikesError, parseManualEntry, percent, toAnswers, usageText, EMPTY_ANSWERS } from './nutrition.js';
 
 test('answerText zeigt die Antworten lesbar', () => {
   const a = { ...EMPTY_ANSWERS, diet: 'vegan', allergies: ['gluten', 'tree_nuts'], mealsPerDay: 4 };
@@ -58,4 +58,11 @@ test('photoEntry baut den Tagebucheintrag', () => {
     { description: 'Curry', kcal: 900, protein: 45, carbs: 105, fat: 30, source: 'photo', confidence: 'medium' });
   assert.equal(photoEntry({ ...e, dish: '' }, 1, { kcal: 1, proteinG: 2, carbsG: 3, fatG: 4 }).description,
     'Meal from photo');
+});
+
+test('mealTimes gibt jeder Mahlzeit eine Uhrzeit', () => {
+  assert.deepEqual(mealTimes([{ slot: 'breakfast' }, { slot: 'lunch' }, { slot: 'dinner' }, { slot: 'snack' }]),
+    ['7:30', '12:30', '18:30', '15:30']);
+  assert.deepEqual(mealTimes([{ slot: 'breakfast' }, { slot: 'snack' }, { slot: 'lunch' }, { slot: 'snack' },
+    { slot: 'dinner' }]), ['7:30', '10:00', '12:30', '15:30', '18:30']);
 });

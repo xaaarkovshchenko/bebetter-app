@@ -32,8 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class NutritionService {
 
-    /** Version des KI-Hinweises; bei geändertem Text erhöhen, dann wird erneut gefragt. */
-    public static final int CONSENT_VERSION = 1;
+    /** Version des KI-Hinweises; bei geändertem Text erhöhen, dann wird erneut gefragt. 2: Groq als Ausweich-KI. */
+    public static final int CONSENT_VERSION = 2;
     static final String USE_PLAN = "plan";
     static final String USE_PHOTO = "photo";
     /** Erlaubte Abweichung der KI-Summe vom Kalorienziel */
@@ -56,9 +56,11 @@ public class NutritionService {
     private final NutritionAi ai;
     private final NutritionProperties props;
     private final Clock clock;
+    private final MealImages images;
 
     public NutritionService(NutritionStore store, ProfileClient profiles, TargetCalculator calculator,
-                            NutritionAi ai, NutritionProperties props, Clock clock) {
+                            NutritionAi ai, NutritionProperties props, Clock clock, MealImages images) {
+        this.images = images;
         this.store = store;
         this.profiles = profiles;
         this.calculator = calculator;
@@ -136,6 +138,7 @@ public class NutritionService {
             throw aiDown(e);
         }
         check(meals, targets.daily());
+        meals = meals.stream().map(m -> m.withImage(images.find(m.name()))).toList();
         long id = store.savePlan(userId, day, targets.daily(), ai.modelName(), meals, OffsetDateTime.now(clock));
         return store.latestPlan(userId, day).filter(p -> p.id() == id).orElseThrow();
     }
@@ -230,8 +233,8 @@ public class NutritionService {
                 percent = new int[] {25, 10, 30, 10, 25};
             }
             default -> {
-                order = List.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER, MealSlot.SNACK);
-                percent = new int[] {25, 35, 30, 10};
+                order = List.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.SNACK, MealSlot.DINNER);
+                percent = new int[] {25, 35, 10, 30};
             }
         }
         List<MealPlanRequest.SlotTarget> slots = new ArrayList<>();

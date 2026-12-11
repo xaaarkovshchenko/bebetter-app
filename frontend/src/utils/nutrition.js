@@ -143,3 +143,16 @@ export function photoEntry(estimate, factor, override) {
   return { description: name, kcal: m.kcal, protein: m.proteinG, carbs: m.carbsG, fat: m.fatG,
     source: 'photo', confidence: estimate.confidence };
 }
+
+// Vorgeschlagene Uhrzeit je Mahlzeit; bei zwei Snacks Vormittag und Nachmittag
+const SLOT_TIMES = { breakfast: '7:30', lunch: '12:30', dinner: '18:30' };
+
+export function mealTimes(meals) {
+  const snacks = meals.filter(m => m.slot === 'snack').length;
+  let snackIndex = 0;
+  return meals.map(m => {
+    if (m.slot !== 'snack') return SLOT_TIMES[m.slot] ?? '';
+    snackIndex += 1;
+    return snacks > 1 && snackIndex === 1 ? '10:00' : '15:30';
+  });
+}
