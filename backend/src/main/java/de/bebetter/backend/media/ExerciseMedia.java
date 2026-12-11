@@ -3,10 +3,14 @@ package de.bebetter.backend.media;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,11 +42,13 @@ public class ExerciseMedia {
     private static final int PAGE_SIZE = 25;
     private static final long RATE_LIMIT_PAUSE_MILLIS = 30_000;
     private static final int MAX_PAGES = 200;
+    private static final int MAX_CANDIDATES = 5;
 
     private final JdbcTemplate jdbc;
     private final RestClient client;
     private final boolean enabled;
     private final Map<String, String> gifs = new ConcurrentHashMap<>();
+    private volatile boolean storedChecked;
 
     public ExerciseMedia(JdbcTemplate jdbc, RestClient.Builder builder,
                          @Value("${EXERCISE_MEDIA_URL:https://oss.exercisedb.dev/api/v1}") String baseUrl,
@@ -73,6 +79,10 @@ public class ExerciseMedia {
     @Scheduled(initialDelay = 5_000, fixedDelay = 600_000)
     public void fetchMissing() {
         if (!enabled) return;
+        if (!storedChecked) {
+            dropUnreachable();
+            storedChecked = true;
+        }
         List<Map<String, Object>> open = jdbc.queryForList("""
                 select u.id, coalesce(u.medien_suche, u.name) as begriff from uebung u
                 left join uebung_medien m on m.uebung_id = u.id
@@ -97,7 +107,17 @@ public class ExerciseMedia {
         int found = 0;
         for (var row : open) {
             String id = (String) row.get("id");
-            JsonNode best = best((String) row.get("begriff"), catalog);
+            JsonNode best = null;
+            int tried = 0;
+            // Manche ExerciseDB-Einträge verweisen auf ein GIF, das es nicht gibt (404):
+            // dann den nächstbesten Treffer nehmen.
+            for (JsonNode candidate : ranked((String) row.get("begriff"), catalog)) {
+                if (tried++ >= MAX_CANDIDATES) break;
+                if (reachable(candidate.path("gifUrl").asText())) {
+                    best = candidate;
+                    break;
+                }
+            }
             String gif = best == null ? null : best.path("gifUrl").asText(null);
             save(id, best == null ? null : best.path("exerciseId").asText(null), gif);
             if (gif != null) found++;
@@ -157,6 +177,44 @@ public class ExerciseMedia {
         }
     }
 
+    /** Einmal pro Start: gespeicherte GIF-Adressen prüfen, tote (404) neu suchen lassen. */
+    private void dropUnreachable() {
+        List<Map<String, Object>> stored = jdbc.queryForList(
+                "select uebung_id, gif_url from uebung_medien where gif_url is not null");
+        int dropped = 0;
+        for (var row : stored) {
+            String id = (String) row.get("uebung_id");
+            String gif = (String) row.get("gif_url");
+            if (Boolean.FALSE.equals(gifStatus(gif))) {
+                jdbc.update("delete from uebung_medien where uebung_id = ?", id);
+                gifs.remove(id);
+                dropped++;
+            }
+        }
+        if (dropped > 0) log.info("Exercise images: {} broken GIF links removed, searching again.", dropped);
+    }
+
+    private boolean reachable(String gif) {
+        return !Boolean.FALSE.equals(gifStatus(gif));
+    }
+
+    /** true = GIF vorhanden, false = sicher nicht vorhanden (4xx), null = unklar (Netz). */
+    private Boolean gifStatus(String gif) {
+        if (gif == null || gif.isBlank()) return false;
+        try {
+            Thread.sleep(100);
+            client.head().uri(URI.create(gif)).retrieve().toBodilessEntity();
+            return true;
+        } catch (HttpClientErrorException ex) {
+            return ex.getStatusCode().value() == 429 ? null : false;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
     private void save(String id, String externalId, String gif) {
         jdbc.update("""
                 insert into uebung_medien (uebung_id, exercisedb_id, gif_url, geprueft_am)
@@ -169,17 +227,24 @@ public class ExerciseMedia {
 
     /** Bester Treffer: größte Wortüberdeckung, Geräte-Wörter des Suchbegriffs müssen vorkommen. */
     static JsonNode best(String term, JsonNode data) {
-        if (data == null || !data.isArray()) return null;
-        JsonNode best = null;
-        double bestScore = MIN_SCORE - 1e-9;
+        List<JsonNode> ranked = ranked(term, data);
+        return ranked.isEmpty() ? null : ranked.get(0);
+    }
+
+    /** Alle Treffer ab MIN_SCORE mit GIF, bester zuerst (bei Gleichstand Reihenfolge der Liste). */
+    static List<JsonNode> ranked(String term, JsonNode data) {
+        List<JsonNode> result = new ArrayList<>();
+        if (data == null || !data.isArray()) return result;
+        Map<JsonNode, Double> scores = new IdentityHashMap<>();
         for (JsonNode item : data) {
             double s = score(term, item.path("name").asText(""));
-            if (s > bestScore && !item.path("gifUrl").asText("").isBlank()) {
-                best = item;
-                bestScore = s;
+            if (s >= MIN_SCORE - 1e-9 && !item.path("gifUrl").asText("").isBlank()) {
+                scores.put(item, s);
+                result.add(item);
             }
         }
-        return best;
+        result.sort(Comparator.comparingDouble((JsonNode n) -> scores.get(n)).reversed());
+        return result;
     }
 
     static double score(String term, String name) {
