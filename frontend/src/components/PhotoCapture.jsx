@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Check, ImagePlus, Pencil, Sparkles, X } from 'lucide-react';
 import { estimatePhoto, addLogEntry } from '../api/nutrition.js';
-import { shrinkPhoto } from '../utils/photo.js';
+import { shrinkPhoto, thumbnail } from '../utils/photo.js';
 import {
   CONFIDENCE_TEXT, PORTIONS, macroLine, photoEntry, portionLabel, scaleMacros, usageText,
 } from '../utils/nutrition.js';
@@ -10,6 +10,7 @@ import {
 export default function PhotoCapture({ authorized, usage, onSaved }) {
   const input = useRef(null);
   const [preview, setPreview] = useState('');
+  const [thumb, setThumb] = useState('');
   const [estimate, setEstimate] = useState(null);
   const [factor, setFactor] = useState(1);
   const [edit, setEdit] = useState(null);
@@ -20,6 +21,7 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
 
   function reset() {
     setPreview('');
+    setThumb('');
     setEstimate(null);
     setFactor(1);
     setEdit(null);
@@ -32,6 +34,7 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
     if (!file) return;
     reset();
     setPreview(URL.createObjectURL(file));
+    thumbnail(file).then(setThumb);
     setBusy('analyse');
     try {
       const blob = await shrinkPhoto(file);
@@ -52,7 +55,8 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
         kcal: Number(edit.kcal) || 0, proteinG: Number(edit.proteinG) || 0,
         carbsG: Number(edit.carbsG) || 0, fatG: Number(edit.fatG) || 0,
       } : null;
-      await addLogEntry(authorized, { ...photoEntry(estimate, factor, override), description: edit?.dish || estimate.dish });
+      await addLogEntry(authorized, { ...photoEntry(estimate, factor, override), description: edit?.dish || estimate.dish,
+        ...(thumb ? { thumbnail: thumb } : {}) });
       reset();
       onSaved?.(true);
     } catch (err) {

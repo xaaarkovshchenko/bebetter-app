@@ -324,7 +324,9 @@ function Diary({ today, refresh, authorized }) {
       <ul className="diary-list">
         {today.entries.map(entry => (
           <li key={entry.id} className="card diary-entry">
-            <SourceIcon source={entry.source} />
+            {entry.image
+              ? <EntryImage entry={entry} />
+              : <SourceIcon source={entry.source} />}
             <div className="diary-text">
               <strong>{entry.description}</strong>
               <p className="training-sub">{macroLine(entry.macros)}</p>
@@ -354,6 +356,20 @@ function Diary({ today, refresh, authorized }) {
 
 const SOURCE_ICONS = { photo: Camera, plan: Sparkles, manual: Pencil };
 const SOURCE_TEXT = { photo: 'From photo', plan: 'From meal ideas', manual: 'Added manually' };
+
+// Vorschaubild des eigenen Fotos oder Beispielfoto der Meal idea, mit kleinem Quellen-Symbol
+function EntryImage({ entry }) {
+  const Icon = SOURCE_ICONS[entry.source] ?? Pencil;
+  return (
+    <span className="entry-image">
+      <img src={entry.image} alt="" loading="lazy" />
+      <span className="entry-image-badge" title={SOURCE_TEXT[entry.source]}>
+        <Icon size={12} aria-hidden="true" />
+        <span className="sr-only">{SOURCE_TEXT[entry.source]}</span>
+      </span>
+    </span>
+  );
+}
 
 function SourceIcon({ source }) {
   const Icon = SOURCE_ICONS[source] ?? Pencil;

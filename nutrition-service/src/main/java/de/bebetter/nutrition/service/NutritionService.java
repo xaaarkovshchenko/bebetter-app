@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class NutritionService {
 
     /** Version des KI-Hinweises; bei geändertem Text erhöhen, dann wird erneut gefragt. 2: Groq als Ausweich-KI. */
-    public static final int CONSENT_VERSION = 2;
+    public static final int CONSENT_VERSION = 3;
     static final String USE_PLAN = "plan";
     static final String USE_PHOTO = "photo";
     /** Erlaubte Abweichung der KI-Summe vom Kalorienziel */
@@ -178,20 +178,39 @@ public class NutritionService {
         Meal meal = store.meal(userId, planId, mealId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Meal not found."));
         LocalDate day = today();
+        String imageUrl = meal.image() == null ? null : meal.image().url();
         long id = store.addEntry(userId, day, EntrySource.PLAN, meal.name(), meal.macros(), null,
-                OffsetDateTime.now(clock));
-        return new LogEntry(id, day, EntrySource.PLAN, meal.name(), meal.macros(), null);
+                OffsetDateTime.now(clock), null, imageUrl);
+        return new LogEntry(id, day, EntrySource.PLAN, meal.name(), meal.macros(), null, imageUrl);
     }
 
     public LogEntry addManual(long userId, String description, Macros macros) {
-        return addEntry(userId, description, macros, EntrySource.MANUAL, null);
+        return addEntry(userId, description, macros, EntrySource.MANUAL, null, null);
+    }
+
+    static final int MAX_THUMBNAIL_BYTES = 40_000;
+
+    /** Vorschaubild eines Fotos: Base64 (optional als data:-URL), nur JPEG, höchstens 40 KB, sonst Fehler */
+    static byte[] thumbnail(String base64) {
+        if (base64 == null || base64.isBlank()) return null;
+        String raw = base64.startsWith("data:") ? base64.substring(base64.indexOf(',') + 1) : base64;
+        byte[] data;
+        try {
+            data = java.util.Base64.getDecoder().decode(raw.trim());
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "The preview image is invalid.");
+        }
+        if (data.length > MAX_THUMBNAIL_BYTES || !"image/jpeg".equals(PhotoCheck.mimeType(data, null)))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "The preview image is invalid.");
+        return data;
     }
 
     /** Eintrag von Hand oder aus einer geprüften Fotoschätzung (source photo + confidence). */
-    public LogEntry addEntry(long userId, String description, Macros macros, EntrySource source, String confidence) {
+    public LogEntry addEntry(long userId, String description, Macros macros, EntrySource source, String confidence,
+                             String thumbnailBase64) {
         if (source == EntrySource.PLAN)
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid input.");
-        String conf = source == EntrySource.PHOTO && List.of("low", "medium", "high").contains(confidence)
+        String conf = source == EntrySource.PHOTO && confidence != null && List.of("low", "medium", "high").contains(confidence)
                 ? confidence : null;
         String text = description == null ? "" : description.trim().replaceAll("\\s+", " ");
         if (text.isEmpty() || text.length() > 120)
@@ -202,9 +221,11 @@ public class NutritionService {
                 || macros.fatG() < 0 || macros.fatG() > 500)
             throw new ApiException(HttpStatus.BAD_REQUEST, "Please check your input.",
                     Map.of("kcal", "Enter realistic values (kcal 0–5000, grams 0–500)."));
+        // Vorschaubild nur für Foto-Einträge
+        byte[] thumb = source == EntrySource.PHOTO ? thumbnail(thumbnailBase64) : null;
         LocalDate day = today();
-        long id = store.addEntry(userId, day, source, text, macros, conf, OffsetDateTime.now(clock));
-        return new LogEntry(id, day, source, text, macros, conf);
+        long id = store.addEntry(userId, day, source, text, macros, conf, OffsetDateTime.now(clock), thumb, null);
+        return new LogEntry(id, day, source, text, macros, conf, NutritionStore.image(thumb, null));
     }
 
     public void deleteEntry(long userId, long entryId) {

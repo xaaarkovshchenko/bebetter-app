@@ -171,7 +171,28 @@ class NutritionApiIntegrationTest {
                                 + "\"fat\":5,\"source\":\"photo\",\"confidence\":\"low\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.source").value("photo"))
-                .andExpect(jsonPath("$.confidence").value("low"));
+                .andExpect(jsonPath("$.confidence").value("low"))
+                .andExpect(jsonPath("$.image").doesNotExist());
+
+        // Kleines Vorschaubild: nur JPEG, nur bei Foto-Einträgen, kommt im Tagebuch als data:-URL zurück
+        String thumb = java.util.Base64.getEncoder().encodeToString(
+                new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10});
+        mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"description\":\"Salad\",\"kcal\":200,\"source\":\"photo\",\"thumbnail\":\"data:image/jpeg;base64,"
+                                + thumb + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.image").value("data:image/jpeg;base64," + thumb));
+        assertThat(db.sql("SELECT vorschau FROM mahlzeit_eintrag WHERE beschreibung = 'Salad'").query(byte[].class)
+                .single()).isEqualTo(java.util.Base64.getDecoder().decode(thumb));
+        mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"description\":\"Soup\",\"kcal\":100,\"source\":\"manual\",\"thumbnail\":\"" + thumb + "\"}"))
+                .andExpect(jsonPath("$.image").doesNotExist());
+        String png = java.util.Base64.getEncoder().encodeToString(
+                new byte[] {(byte) 0x89, 'P', 'N', 'G', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10});
+        mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"description\":\"Soup\",\"kcal\":100,\"source\":\"photo\",\"thumbnail\":\"" + png + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("The preview image is invalid."));
         // "plan" darf ein Client nicht selbst setzen
         mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"description\":\"x\",\"kcal\":1,\"source\":\"plan\"}"))

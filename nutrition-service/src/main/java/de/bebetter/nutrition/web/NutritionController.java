@@ -32,7 +32,7 @@ public class NutritionController {
 
     /** source: manual (Standard) oder photo (geprüfte Fotoschätzung, dann mit confidence) */
     public record ManualEntry(String description, Integer kcal, Integer protein, Integer carbs, Integer fat,
-                              String source, String confidence) {
+                              String source, String confidence, String thumbnail) {
     }
 
     private final NutritionService service;
@@ -122,7 +122,7 @@ public class NutritionController {
                 orZero(body.protein()), orZero(body.carbs()), orZero(body.fat()));
         EntrySource source = body != null && "photo".equals(body.source()) ? EntrySource.PHOTO : EntrySource.MANUAL;
         return service.addEntry(userId(jwt), body == null ? null : body.description(), macros, source,
-                body == null ? null : body.confidence());
+                body == null ? null : body.confidence(), body == null ? null : body.thumbnail());
     }
 
     @DeleteMapping("/log/{entryId}")

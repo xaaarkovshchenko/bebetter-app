@@ -172,13 +172,19 @@ public class NutritionStore {
     // --- Tagebuch ---
 
     public long addEntry(long userId, LocalDate day, EntrySource source, String description, Macros m,
-                         String confidence, OffsetDateTime at) {
+                         String confidence, OffsetDateTime at, byte[] thumbnail, String imageUrl) {
         return db.sql("""
                 INSERT INTO mahlzeit_eintrag (nutzer_id, datum, quelle, beschreibung, kcal, protein_g,
-                                              kohlenhydrate_g, fett_g, ki_sicherheit, erstellt_am)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                                              kohlenhydrate_g, fett_g, ki_sicherheit, erstellt_am, vorschau, bild_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
                 """).params(userId, day, source.code(), description, m.kcal(), m.proteinG(), m.carbsG(),
-                m.fatG(), confidence, at).query(Long.class).single();
+                m.fatG(), confidence, at, thumbnail, imageUrl).query(Long.class).single();
+    }
+
+    static String image(byte[] thumbnail, String imageUrl) {
+        if (thumbnail != null && thumbnail.length > 0)
+            return "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(thumbnail);
+        return imageUrl;
     }
 
     public List<LogEntry> entries(long userId, LocalDate day) {
@@ -188,7 +194,7 @@ public class NutritionStore {
                         EntrySource.fromCode(rs.getString("quelle")), rs.getString("beschreibung"),
                         new Macros(rs.getInt("kcal"), rs.getInt("protein_g"), rs.getInt("kohlenhydrate_g"),
                                 rs.getInt("fett_g")),
-                        rs.getString("ki_sicherheit")))
+                        rs.getString("ki_sicherheit"), image(rs.getBytes("vorschau"), rs.getString("bild_url"))))
                 .list();
     }
 

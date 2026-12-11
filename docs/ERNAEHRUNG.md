@@ -8,7 +8,8 @@ Der Nutzer fotografiert alles, was er isst („Snap your meal“). Der Browser v
 1024 px, der Dienst prüft das Format (JPEG, PNG, WebP, max. 5 MB) und schickt es an die KI. Die Schätzung
 (Gericht, Bestandteile mit Gramm, kcal, Makros, Sicherheit low/medium/high) wird **nicht gespeichert**: Der Nutzer
 wählt die Portion (½ bis 1½) oder ändert die Zahlen, erst „Add to diary“ legt den Eintrag an. Das Foto selbst
-wird nirgends gespeichert. Ist kein Essen zu sehen, kommt eine Fehlermeldung. Die Tagesbilanz oben zeigt
+wird nirgends gespeichert. Nur ein kleines Vorschaubild (im Browser auf 200 px verkleinert, JPEG, höchstens 40 KB)
+wird mit dem Tagebucheintrag gespeichert (Spalte `vorschau`, V4) und mit ihm gelöscht. Ist kein Essen zu sehen, kommt eine Fehlermeldung. Die Tagesbilanz oben zeigt
 gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschlag weiter unten.
 
 ## Ablauf
@@ -30,7 +31,8 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
    max. 1,5 MB), in der Tabelle `gericht_bild` gespeichert und über `GET /nutrition/images/{id}` ausgeliefert.
    Ein Gericht kostet also nur einmal eine Pixabay-Anfrage; ohne Treffer wird 24 h nicht erneut gefragt.
    Ohne Key gibt es keine Bilder.
-6. Tagebuch: Einträge aus Foto, manuell oder aus „Meal ideas“ („I ate this“), jeweils mit Symbol.
+6. Tagebuch: Einträge aus Foto, manuell oder aus „Meal ideas“ („I ate this“). Foto-Einträge zeigen ihr
+   Vorschaubild, Einträge aus Meal ideas das Beispielfoto der Idee (`bild_url`), sonst ein Symbol.
 
 ## KI-Schnittstelle
 `NutritionAi` (austauschbar). Auswahl über `AI_PROVIDER`:
@@ -46,7 +48,7 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
   Bilder versteht: `GROQ_MODEL` (Standard `meta-llama/llama-4-scout-17b-16e-instruct,meta-llama/llama-4-maverick-17b-128e-instruct`);
   ein Modell mit 404/400 wird übersprungen. „Kein Essen auf dem Foto“ ist eine gültige Antwort und löst keinen
   Wechsel aus. Weil Fotos dann auch an Groq gehen können, nennt der Hinweis beide Anbieter (Hinweis-Version 2:
-  bestehende Nutzer stimmen einmal neu zu).
+  bestehende Nutzer stimmen einmal neu zu). Hinweis-Version 3 nennt das gespeicherte Vorschaubild.
 - `fake`: feste Rezepte und eine feste Demo-Fotoschätzung, ohne Internet und ohne Key
 
 Die Antwort von Gemini wird geprüft: Zahlen werden begrenzt, kcal muss grob zu den Makros passen
