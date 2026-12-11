@@ -23,6 +23,7 @@ export default defineConfig({
       '/marks': api,
       '/records': api,
       '/favorites': api,
+      '/catalog': api,
       '/simulation': api,
     },
   },

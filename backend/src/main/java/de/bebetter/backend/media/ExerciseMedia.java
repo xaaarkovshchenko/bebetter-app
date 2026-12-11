@@ -48,6 +48,7 @@ public class ExerciseMedia {
     private final RestClient client;
     private final boolean enabled;
     private final Map<String, String> gifs = new ConcurrentHashMap<>();
+    private final Map<String, List<String>> instructions = new ConcurrentHashMap<>();
     private volatile boolean storedChecked;
     private volatile boolean loaded;
 
@@ -68,6 +69,12 @@ public class ExerciseMedia {
         return exerciseId == null ? null : gifs.get(exerciseId);
     }
 
+    /** Ausführungsschritte einer Katalogübung (leer, wenn unbekannt). */
+    public List<String> instructions(String exerciseId) {
+        if (!loaded) reload();
+        return exerciseId == null ? List.of() : instructions.getOrDefault(exerciseId, List.of());
+    }
+
     /**
      * Lädt alle gespeicherten Adressen in den Speicher. Über ein eigenes Flag statt
      * "Map ist leer": sonst blieben nach einem Lauf, der nur einzelne Übungen neu findet,
@@ -75,8 +82,11 @@ public class ExerciseMedia {
      */
     private synchronized void reload() {
         if (loaded) return;
-        jdbc.query("select uebung_id, gif_url from uebung_medien where gif_url is not null",
-                rs -> { gifs.put(rs.getString(1), rs.getString(2)); });
+        jdbc.query("select uebung_id, gif_url, anleitung from uebung_medien where gif_url is not null",
+                rs -> {
+                    gifs.put(rs.getString(1), rs.getString(2));
+                    putInstructions(rs.getString(1), rs.getString(3));
+                });
         loaded = true;
     }
 
@@ -98,7 +108,10 @@ public class ExerciseMedia {
                 where m.uebung_id is null
                    or (m.gif_url is null and m.geprueft_am < now() - interval '7 days')
                 order by u.id""");
-        if (open.isEmpty()) return;
+        List<Map<String, Object>> withoutSteps = jdbc.queryForList("""
+                select uebung_id, exercisedb_id from uebung_medien
+                where gif_url is not null and exercisedb_id is not null and anleitung is null""");
+        if (open.isEmpty() && withoutSteps.isEmpty()) return;
         JsonNode catalog;
         try {
             catalog = loadCatalog();
@@ -113,6 +126,14 @@ public class ExerciseMedia {
             return;
         }
         log.info("ExerciseDB catalog loaded: {} exercises.", catalog.size());
+        Map<String, JsonNode> byExternalId = new java.util.HashMap<>();
+        catalog.forEach(n -> byExternalId.put(n.path("exerciseId").asText(), n));
+        for (var row : withoutSteps) {
+            String id = (String) row.get("uebung_id");
+            String steps = steps(byExternalId.get((String) row.get("exercisedb_id")));
+            jdbc.update("update uebung_medien set anleitung = ? where uebung_id = ?", steps, id);
+            putInstructions(id, steps);
+        }
         int found = 0;
         for (var row : open) {
             String id = (String) row.get("id");
@@ -128,10 +149,12 @@ public class ExerciseMedia {
                 }
             }
             String gif = best == null ? null : best.path("gifUrl").asText(null);
-            save(id, best == null ? null : best.path("exerciseId").asText(null), gif);
+            save(id, best == null ? null : best.path("exerciseId").asText(null), gif,
+                    best == null ? null : steps(best));
             if (gif != null) found++;
         }
-        log.info("Exercise images: {} of {} looked up with a match.", found, open.size());
+        if (!open.isEmpty())
+            log.info("Exercise images: {} of {} looked up with a match.", found, open.size());
     }
 
     /**
@@ -224,14 +247,32 @@ public class ExerciseMedia {
         }
     }
 
-    private void save(String id, String externalId, String gif) {
+    private void save(String id, String externalId, String gif, String steps) {
         jdbc.update("""
-                insert into uebung_medien (uebung_id, exercisedb_id, gif_url, geprueft_am)
-                values (?, ?, ?, ?)
+                insert into uebung_medien (uebung_id, exercisedb_id, gif_url, geprueft_am, anleitung)
+                values (?, ?, ?, ?, ?)
                 on conflict (uebung_id) do update set exercisedb_id = excluded.exercisedb_id,
-                    gif_url = excluded.gif_url, geprueft_am = excluded.geprueft_am""",
-                id, externalId, gif, LocalDateTime.now());
+                    gif_url = excluded.gif_url, geprueft_am = excluded.geprueft_am,
+                    anleitung = excluded.anleitung""",
+                id, externalId, gif, LocalDateTime.now(), steps);
         if (gif != null) gifs.put(id, gif);
+        putInstructions(id, steps);
+    }
+
+    /** Schritte als Text mit Zeilenumbrüchen; "" wenn ExerciseDB keine liefert. */
+    static String steps(JsonNode item) {
+        if (item == null) return "";
+        List<String> lines = new ArrayList<>();
+        item.path("instructions").forEach(n -> {
+            String line = n.asText("").replaceFirst("^Step:\\s*\\d+\\s*", "").trim();
+            if (!line.isEmpty()) lines.add(line);
+        });
+        return String.join("\n", lines);
+    }
+
+    private void putInstructions(String id, String steps) {
+        if (steps == null || steps.isBlank()) return;
+        instructions.put(id, List.of(steps.split("\n")));
     }
 
     /** Bester Treffer: größte Wortüberdeckung, Geräte-Wörter des Suchbegriffs müssen vorkommen. */

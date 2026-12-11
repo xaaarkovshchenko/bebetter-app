@@ -8,6 +8,8 @@ import de.bebetter.backend.dto.PlanResponse;
 import de.bebetter.backend.dto.RecordResponse;
 import de.bebetter.backend.dto.SwapRequest;
 import de.bebetter.backend.service.PlanGenerator;
+import de.bebetter.backend.dto.CatalogItem;
+import de.bebetter.backend.service.CatalogService;
 import de.bebetter.backend.service.FavoriteService;
 import de.bebetter.backend.service.PlanService;
 import de.bebetter.backend.service.RecordService;
@@ -31,11 +33,13 @@ public class PlanController {
     private final WeekChangeService weekChange;
     private final RecordService records;
     private final FavoriteService favorites;
+    private final CatalogService catalog;
 
     public PlanController(PlanGenerator generator, PlanService plans,
                           WeekChangeService weekChange, RecordService records,
-                          FavoriteService favorites) {
+                          FavoriteService favorites, CatalogService catalog) {
         this.favorites = favorites;
+        this.catalog = catalog;
         this.generator = generator;
         this.plans = plans;
         this.weekChange = weekChange;
@@ -93,5 +97,19 @@ public class PlanController {
     public MessageResponse removeFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable String exerciseId) {
         favorites.remove(Long.valueOf(jwt.getSubject()), exerciseId);
         return new MessageResponse("Favorite removed.");
+    }
+
+    /** Übungskatalog mit persönlichen Angaben. */
+    @GetMapping("/catalog")
+    public List<CatalogItem> catalog(@AuthenticationPrincipal Jwt jwt) {
+        return catalog.list(Long.valueOf(jwt.getSubject()));
+    }
+
+    /** Übung ins heutige Training übernehmen (ersetzt eine offene Übung derselben Muskelgruppe). */
+    @PostMapping("/catalog/{exerciseId}/use-today")
+    public MessageResponse useToday(@AuthenticationPrincipal Jwt jwt, @PathVariable String exerciseId) {
+        var replaced = catalog.useToday(Long.valueOf(jwt.getSubject()), exerciseId);
+        return new MessageResponse("Added to today's training"
+                + (replaced.name() == null ? "." : " instead of " + replaced.name() + "."));
     }
 }

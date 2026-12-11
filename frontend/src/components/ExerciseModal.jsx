@@ -2,6 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Dumbbell, Target, User, X } from 'lucide-react';
 import { muscleGroupName } from '../utils/planSummary.js';
 
+// Ausführungsschritte aus ExerciseDB (englisch)
+export function Instructions({ steps }) {
+  if (!steps?.length) return null;
+  return (
+    <section className="modal-instructions">
+      <h3>How to do it</h3>
+      <ol>{steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+    </section>
+  );
+}
+
 // KI-Log Nr. 27
 // Natives dialog: Schließen per Button oder Escape
 export default function ExerciseModal({ exercise, close }) {
@@ -42,6 +53,7 @@ export default function ExerciseModal({ exercise, close }) {
               onError={() => setBroken(true)} />
           : <p>No image available.</p>}
       </div>
+      <Instructions steps={exercise.instructions} />
       <div className="modal-foot">
         <button type="button" className="btn-primary" onClick={close}>Close</button>
       </div>

@@ -545,6 +545,52 @@ class TrainingIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Exercise is not a valid alternative."));
     }
 
+    // ---- Katalog ----
+
+    JsonNode catalogItem(String id) throws Exception {
+        var list = json.readTree(mvc.perform(get("/catalog").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(catalog.all().size(), list.size());
+        for (var item : list) if (item.get("exerciseId").asText().equals(id)) return item;
+        throw new AssertionError("missing " + id);
+    }
+
+    @Test void catalogShowsPersonalDataAndTodaysSlot() throws Exception {
+        var goblet = catalogItem("goblet_squat");
+        assertEquals("quads", goblet.get("muscleGroup").asText());
+        assertTrue(goblet.get("fits").asBoolean());
+        assertTrue(goblet.get("weight").isNumber());
+        assertEquals("leg_press", goblet.get("today").get("exerciseId").asText());
+        assertFalse(goblet.get("inToday").asBoolean());
+        assertTrue(goblet.get("instructions").isArray());
+
+        var bench = catalogItem("dumbbell_bench_press");
+        assertTrue(bench.get("inToday").asBoolean());
+        assertTrue(bench.get("today").isNull());
+        // Fortgeschrittenen-Übung passt nicht zu einem Anfängerprofil: kein Vorschlag, kein Tausch
+        var barbell = catalogItem("barbell_bench_press");
+        assertFalse(barbell.get("fits").asBoolean());
+        assertTrue(barbell.get("weight").isNull());
+        assertTrue(barbell.get("today").isNull());
+    }
+
+    @Test void useTodayReplacesOpenExerciseOfSameMuscleGroup() throws Exception {
+        mvc.perform(post("/catalog/goblet_squat/use-today").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Added to today's training instead of Leg Press."));
+        assertEquals("goblet_squat", exerciseOf(0, 2).get("exerciseId").asText());
+        assertTrue(catalogItem("goblet_squat").get("inToday").asBoolean());
+
+        mvc.perform(post("/catalog/goblet_squat/use-today").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Exercise is already in today's training."));
+        // Übung mit Eintrag wird nicht ersetzt
+        mark(session, planExercise(0, 2), true, 10, 12);
+        mvc.perform(post("/catalog/leg_extension/use-today").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Today's training has no open exercise of this muscle group."));
+        day(monday.plusDays(1));
+        mvc.perform(post("/catalog/leg_extension/use-today").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("There is no training today."));
+    }
+
     // ---- Lieblingsübungen ----
 
     @Test void favoriteIsShownInPlanAndListedFirstInAlternatives() throws Exception {

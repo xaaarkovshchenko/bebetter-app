@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from 'react';
+import { CalendarPlus, Dumbbell, Target, Trophy, User, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+import { putIntoToday } from '../api/plan.js';
+import { loadText, muscleGroupName, resultText } from '../utils/planSummary.js';
+import { EQUIPMENT_LABELS } from '../utils/catalogFilter.js';
+import { Instructions } from './ExerciseModal.jsx';
+import FavoriteButton from './FavoriteButton.jsx';
+
+// Details einer Katalogübung: GIF, Anleitung, persönlicher Vorschlag, Tausch ins heutige Training
+export default function CatalogModal({ item, close, onChanged }) {
+  const dialog = useRef(null);
+  const { authorized } = useAuth();
+  const [broken, setBroken] = useState(false);
+  const [message, setMessage] = useState('');
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    const el = dialog.current;
+    const opener = document.activeElement;
+    if (!el.open) el.showModal();
+    return () => {
+      if (el.open) el.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, []);
+
+  async function addToToday() {
+    setPending(true);
+    setMessage('');
+    try {
+      const data = await putIntoToday(authorized, item.exerciseId);
+      setMessage(data.message);
+      await onChanged?.();
+    } catch (e) {
+      setMessage(e.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const hasImage = item.imageUrl && !broken;
+  return (
+    <dialog ref={dialog} className="exercise-modal" onCancel={close} aria-labelledby="catalog-title">
+      <div className="modal-head">
+        <h2 id="catalog-title">{item.name}</h2>
+        <div className="modal-head-actions">
+          <FavoriteButton exerciseId={item.exerciseId} favorite={item.favorite} label={item.name}
+            onChanged={onChanged} className="favorite-star--inline" />
+          <button type="button" className="icon-button" onClick={close} aria-label="Close">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <ul className="modal-facts catalog-facts">
+        <li><User size={20} aria-hidden="true" /><span>Muscle group:</span> {muscleGroupName(item.muscleGroup)}</li>
+        <li><Dumbbell size={20} aria-hidden="true" className="icon-dumbbell" /><span>Equipment:</span> {EQUIPMENT_LABELS[item.equipment] || item.equipment}
+          {item.advancedOnly && ' · advanced'}</li>
+        <li><Target size={20} aria-hidden="true" /><span>Your suggestion:</span> {item.fits
+          ? `${item.repTarget} reps · ${loadText(item.weight, item.loadType) || 'Bodyweight'}`
+          : 'not for your equipment or level'}</li>
+        {item.best && (
+          <li><Trophy size={20} aria-hidden="true" /><span>Best:</span> {resultText(item.best, item.loadType)}
+            {item.last && ` · last ${resultText(item.last, item.loadType)}`}</li>
+        )}
+      </ul>
+      <div className={`modal-media${hasImage ? '' : ' is-empty'}`}>
+        {hasImage
+          ? <img src={item.imageUrl} alt={item.name} onError={() => setBroken(true)} />
+          : <p>No image available.</p>}
+      </div>
+      <Instructions steps={item.instructions} />
+      {message && <p role="status" className="mark-message">{message}</p>}
+      <div className="modal-foot">
+        {item.inToday && <p className="catalog-today-note">Already in today's training.</p>}
+        {item.today && (
+          <button type="button" className="btn-primary" onClick={addToToday} disabled={pending}>
+            <CalendarPlus size={16} aria-hidden="true" />
+            {` Use today instead of ${item.today.name || 'the current exercise'}`}
+          </button>
+        )}
+        <button type="button" className="btn-secondary" onClick={close}>Close</button>
+      </div>
+    </dialog>
+  );
+}

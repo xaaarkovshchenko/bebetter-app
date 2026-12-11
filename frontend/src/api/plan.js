@@ -18,3 +18,7 @@ export const addFavorite = (authorized, exerciseId) =>
   authorized(`/favorites/${encodeURIComponent(exerciseId)}`, { method: 'PUT' });
 export const removeFavorite = (authorized, exerciseId) =>
   authorized(`/favorites/${encodeURIComponent(exerciseId)}`, { method: 'DELETE' });
+
+export const loadCatalog = authorized => authorized('/catalog', { list: true, timeout: 30000 });
+export const putIntoToday = (authorized, exerciseId) =>
+  authorized(`/catalog/${encodeURIComponent(exerciseId)}/use-today`, { method: 'POST', timeout: 30000 });

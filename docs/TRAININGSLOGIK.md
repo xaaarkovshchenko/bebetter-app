@@ -17,6 +17,15 @@ Stand: Dezember 2026. Ersetzt die ExerciseDB-Anbindung und die 5-%-Regel aus der
   in `uebung_medien`. Ohne Netz oder bei Rate-Limit läuft alles ohne Bilder weiter.
 - Abschalten: `exercise-media.enabled=false`; andere Adresse: `EXERCISE_MEDIA_URL`.
 
+## Übungskatalog-Seite
+- Seite „Catalog“: alle Übungen nach Muskelgruppe, mit Suche und Filtern (Muskelgruppe, Gerät, Level,
+  nur Favoriten, passt zu meiner Ausstattung). Endpunkt `GET /catalog`.
+- Details: GIF, Ausführungsanleitung (Schritte aus ExerciseDB, Spalte `uebung_medien.anleitung`, V13),
+  persönlicher Vorschlag, Bestleistung, Stern.
+- „Use today instead of …“ (`POST /catalog/{id}/use-today`): ersetzt im heutigen Training die erste
+  Übung derselben Muskelgruppe ohne Eintrag. Nur für Übungen, die zu Ausstattung und Level passen
+  (gleiche Regeln wie der Alternative-Button).
+
 ## Wochenaufbau
 - 3 Ganzkörper-Einheiten A/B/C, jede Muskelgruppe ≥ 2× pro Woche (Schoenfeld et al. 2016; ACSM).
 - Anfänger 5, Fortgeschrittene 6 Übungen pro Einheit (`WeekTemplate`, technisch 4–7 möglich).
