@@ -7,12 +7,13 @@ import java.math.BigDecimal;
 /** Mögliche Alternative mit dem Vorschlag, den sie im Plan bekäme. */
 public record AlternativeResponse(String exerciseId, String name, String muscleGroup,
                                   String equipment, String loadType, BigDecimal weight,
-                                  int repTarget, ResultDto best) {
+                                  int repTarget, ResultDto best, String imageUrl) {
 
-    public static AlternativeResponse of(PlanGenerator.Planned p, ExerciseResult best) {
+    public static AlternativeResponse of(PlanGenerator.Planned p, ExerciseResult best,
+                                         String imageUrl) {
         var e = p.entry();
         return new AlternativeResponse(e.id(), e.name(), e.muscleGroup(),
                 e.equipment().name().toLowerCase(), e.loadType().name(), p.weight(),
-                p.repTarget(), ResultDto.of(best));
+                p.repTarget(), ResultDto.of(best), imageUrl);
     }
 }

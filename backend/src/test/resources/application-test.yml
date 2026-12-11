@@ -8,3 +8,6 @@ JWT_SECRET: test-only-secret-at-least-thirty-two-bytes-long
 training:
   week-change-cron: "-"
 
+
+exercise-media:
+  enabled: false

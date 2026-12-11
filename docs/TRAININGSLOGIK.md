@@ -10,6 +10,13 @@ Stand: Dezember 2026. Ersetzt die ExerciseDB-Anbindung und die 5-%-Regel aus der
   Knie-Liegestütz → Liegestütz → Decline → Archer).
 - Profil hat zusätzlich die Ausstattung: Fitnessstudio, Zuhause (Kurzhanteln/Kettlebell) oder nur Körpergewicht.
 
+## Übungs-GIFs
+- Bilder kommen aus der freien ExerciseDB V1 (oss.exercisedb.dev, nicht kommerziell, Quellenangabe im Footer).
+- Je Übung steht in `uebung.medien_suche` (V9) ein Suchbegriff. Das Backend sucht kurz nach dem Start
+  und danach stündlich fehlende Bilder (eine Anfrage pro Übung, 0,7 s Abstand) und speichert den Treffer
+  in `uebung_medien`. Ohne Netz oder bei Rate-Limit läuft alles ohne Bilder weiter.
+- Abschalten: `exercise-media.enabled=false`; andere Adresse: `EXERCISE_MEDIA_URL`.
+
 ## Wochenaufbau
 - 3 Ganzkörper-Einheiten A/B/C, jede Muskelgruppe ≥ 2× pro Woche (Schoenfeld et al. 2016; ACSM).
 - Anfänger 5, Fortgeschrittene 6 Übungen pro Einheit (`WeekTemplate`, technisch 4–7 möglich).
@@ -46,5 +53,5 @@ Trainingsseite eine Woche vorspulen oder zur echten Woche zurückkehren (Zeitver
 
 ## Offen / nächste Schritte
 - Vorschlag Anfänger → Fortgeschritten (≥ 12 Wochen + ≥ 24 Trainings und in 4 Wochen < 50 % gesteigert).
-- Lieblingsübungen, eigene verfügbare Gewichte zu Hause, Übungsbilder.
+- Lieblingsübungen, eigene verfügbare Gewichte zu Hause.
 - KI-Ernährung (Gemini) als eigener Service.

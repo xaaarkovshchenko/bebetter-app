@@ -2,6 +2,7 @@ package de.bebetter.backend.service;
 
 import de.bebetter.backend.catalog.CatalogEntry;
 import de.bebetter.backend.catalog.ExerciseCatalog;
+import de.bebetter.backend.media.ExerciseMedia;
 import de.bebetter.backend.domain.ExerciseResult;
 import de.bebetter.backend.domain.ExerciseStanding;
 import de.bebetter.backend.domain.PlanExercise;
@@ -39,11 +40,13 @@ public class PlanService {
     private final ExerciseCatalog catalog;
     private final PlanGenerator generator;
     private final UserTime userTime;
+    private final ExerciseMedia media;
 
     public PlanService(TrainingPlanRepository plans, PlanExerciseRepository planExercises,
                        ProfileRepository profiles, UserRepository users,
                        ExerciseResultRepository results, ResultService resultService,
-                       ExerciseCatalog catalog, PlanGenerator generator, UserTime userTime) {
+                       ExerciseCatalog catalog, PlanGenerator generator, UserTime userTime,
+                       ExerciseMedia media) {
         this.plans = plans;
         this.planExercises = planExercises;
         this.profiles = profiles;
@@ -53,6 +56,7 @@ public class PlanService {
         this.catalog = catalog;
         this.generator = generator;
         this.userTime = userTime;
+        this.media = media;
     }
 
     /**
@@ -117,7 +121,8 @@ public class PlanService {
             if (inSession.contains(root.id())) continue;
             var planned = generator.plan(root, profile, standings, e.getSession().getDate());
             var best = standings.get(planned.entry().id());
-            list.add(AlternativeResponse.of(planned, best == null ? null : best.getBest()));
+            list.add(AlternativeResponse.of(planned, best == null ? null : best.getBest(),
+                    media.gifUrl(planned.entry().id())));
         }
         return list;
     }
@@ -173,7 +178,7 @@ public class PlanService {
                 x == null ? null : x.name(), e.getBodyPart(),
                 x == null ? null : x.muscleGroup(),
                 x == null ? null : x.equipment().name().toLowerCase(),
-                null, e.getSets(), e.getReps(), e.getRepTarget(),
+                x == null ? null : media.gifUrl(x.id()), e.getSets(), e.getReps(), e.getRepTarget(),
                 e.getWeightKg(), e.isBodyweight(),
                 x == null ? (e.isBodyweight() ? "BODYWEIGHT" : "TOTAL") : x.loadType().name(),
                 MarkResponse.of(e.getMark(), result), ResultDto.of(result),

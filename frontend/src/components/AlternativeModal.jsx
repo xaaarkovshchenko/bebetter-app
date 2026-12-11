@@ -60,6 +60,9 @@ export default function AlternativeModal({ exercise, close }) {
         <ul className="alternative-list">
           {list.map(a => (
             <li key={a.exerciseId}>
+              {a.imageUrl
+                ? <img className="alternative-thumb" src={a.imageUrl} alt="" loading="lazy" />
+                : <span className="alternative-thumb" aria-hidden="true" />}
               <div>
                 <strong>{a.name}</strong>
                 <span className="exercise-meta">
