@@ -43,7 +43,19 @@ class GeminiNutritionAiTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        ai = new GeminiNutritionAi(builder, "https://gemini.test", "secret-key", "test-model", json);
+        ai = new GeminiNutritionAi(builder, "https://gemini.test", "secret-key", "test-model", json, sleeps::add);
+    }
+
+    private final List<Long> sleeps = new java.util.ArrayList<>();
+
+    private void expectModelList(String... names) throws Exception {
+        List<java.util.Map<String, Object>> models = new java.util.ArrayList<>();
+        for (String n : names) models.add(java.util.Map.of("name", "models/" + n,
+                "supportedGenerationMethods", List.of("generateContent", "countTokens")));
+        models.add(java.util.Map.of("name", "models/embedding-001", "supportedGenerationMethods", List.of("embedContent")));
+        server.expect(requestTo("https://gemini.test/v1beta/models?pageSize=1000")).andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess(json.writeValueAsString(java.util.Map.of("models", models)),
+                        MediaType.APPLICATION_JSON));
     }
 
     private String wrap(String answerJson) throws Exception {
@@ -52,7 +64,11 @@ class GeminiNutritionAiTest {
     }
 
     private void expectAnswer(String answerJson) throws Exception {
-        server.expect(requestTo(URL)).andExpect(method(HttpMethod.POST))
+        expectAnswer(URL, answerJson);
+    }
+
+    private void expectAnswer(String url, String answerJson) throws Exception {
+        server.expect(requestTo(url)).andExpect(method(HttpMethod.POST))
                 .andExpect(header("x-goog-api-key", "secret-key"))
                 .andExpect(request -> sentBody.set(((MockClientHttpRequest) request).getBodyAsString()))
                 .andRespond(withSuccess(wrap(answerJson), MediaType.APPLICATION_JSON));
@@ -60,6 +76,7 @@ class GeminiNutritionAiTest {
 
     @Test
     void photoSendsImageWithRulesAndSchemaAndReadsEstimate() throws Exception {
+        expectModelList("test-model");
         expectAnswer("""
                 {"isFood":true,"dish":"Chicken curry with rice","confidence":"medium","note":"Sauce amount unclear.",
                  "items":[{"name":"Rice","grams":200,"kcal":260,"protein":5,"carbs":56,"fat":1},
@@ -81,6 +98,7 @@ class GeminiNutritionAiTest {
 
     @Test
     void photoWithoutFoodIsRejected() throws Exception {
+        expectModelList("test-model");
         expectAnswer("{\"isFood\":false}");
         assertThatThrownBy(() -> ai.estimatePhoto(new byte[] {1, 2, 3}, "image/png"))
                 .isInstanceOf(NotFoodException.class);
@@ -88,7 +106,8 @@ class GeminiNutritionAiTest {
 
     @Test
     void rateLimitAndBrokenAnswersBecomeAiUnavailable() throws Exception {
-        server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        expectModelList("test-model");
+        for (int i = 0; i < 3; i++) server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
         assertThatThrownBy(() -> ai.estimatePhoto(new byte[] {1}, "image/png"))
                 .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.rateLimited()).isTrue());
 
@@ -100,6 +119,7 @@ class GeminiNutritionAiTest {
 
     @Test
     void planUsesOnlyTargetsAndPreferences() throws Exception {
+        expectModelList("test-model");
         expectAnswer("""
                 {"refused":false,"meals":[
                  {"name":"Oat porridge","preparation":"Cook oats.","ingredients":[{"name":"Oats","grams":80}],
@@ -122,10 +142,63 @@ class GeminiNutritionAiTest {
 
     @Test
     void refusedPlanIsNotUsed() throws Exception {
+        expectModelList("test-model");
         expectAnswer("{\"refused\":true}");
         MealPlanRequest request = new MealPlanRequest(new Macros(600, 0, 0, 0),
                 List.of(new MealPlanRequest.SlotTarget(MealSlot.BREAKFAST, new Macros(600, 0, 0, 0))),
                 "health", Diet.OMNIVORE, EnumSet.noneOf(Allergen.class), List.of(), 0);
         assertThatThrownBy(() -> ai.planMeals(request)).isInstanceOf(AiUnavailableException.class);
+    }
+
+    @Test
+    void retriesOverloadedModelWithBackoff() throws Exception {
+        expectModelList("test-model");
+        server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        expectAnswer("{\"isFood\":true,\"dish\":\"Apple\",\"confidence\":\"high\",\"items\":["
+                + "{\"name\":\"Apple\",\"grams\":150,\"kcal\":78,\"protein\":0,\"carbs\":21,\"fat\":0}]}");
+
+        assertThat(ai.estimatePhoto(new byte[] {1}, "image/jpeg").dish()).isEqualTo("Apple");
+        assertThat(sleeps).containsExactly(1000L, 3000L);
+        server.verify();
+    }
+
+    @Test
+    void fallsBackToAnotherFlashModelWhenModelIsMissingOrOverloaded() throws Exception {
+        // test-model fehlt in der Liste; gefunden werden zwei Flash-Modelle, Bild-/TTS-Modelle werden übersprungen
+        expectModelList("gemini-9-flash", "gemini-flash-latest", "gemini-9-flash-image", "gemini-9-pro");
+        String latest = "https://gemini.test/v1beta/models/gemini-flash-latest:generateContent";
+        String nine = "https://gemini.test/v1beta/models/gemini-9-flash:generateContent";
+        for (int i = 0; i < 3; i++) server.expect(requestTo(latest)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        expectAnswer(nine, "{\"isFood\":false}");
+
+        assertThatThrownBy(() -> ai.estimatePhoto(new byte[] {1}, "image/png")).isInstanceOf(NotFoodException.class);
+        assertThat(ai.modelName()).isEqualTo("gemini-9-flash");
+        server.verify();
+    }
+
+    @Test
+    void allModelsOverloadedGivesOverloadedReason() throws Exception {
+        expectModelList("test-model");
+        for (int i = 0; i < 3; i++) server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        assertThatThrownBy(() -> ai.estimatePhoto(new byte[] {1}, "image/png"))
+                .isInstanceOfSatisfying(AiUnavailableException.class,
+                        e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.OVERLOADED));
+    }
+
+    @Test
+    void missingModelIsSkippedImmediately() throws Exception {
+        GeminiNutritionAi two;
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer s2 = MockRestServiceServer.bindTo(builder).build();
+        two = new GeminiNutritionAi(builder, "https://gemini.test", "k", "gone-model, other-latest", json, ms -> { });
+        s2.expect(requestTo("https://gemini.test/v1beta/models?pageSize=1000"))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+        s2.expect(requestTo("https://gemini.test/v1beta/models/gone-model:generateContent"))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+        s2.expect(requestTo("https://gemini.test/v1beta/models/other-latest:generateContent"))
+                .andRespond(withSuccess(wrap("{\"isFood\":false}"), MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> two.estimatePhoto(new byte[] {1}, "image/png")).isInstanceOf(NotFoodException.class);
+        s2.verify();
     }
 }

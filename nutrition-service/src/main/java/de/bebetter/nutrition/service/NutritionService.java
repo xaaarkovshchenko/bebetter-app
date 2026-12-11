@@ -160,10 +160,15 @@ public class NutritionService {
     }
 
     private static ApiException aiDown(AiUnavailableException e) {
-        return e.rateLimited()
-                ? new ApiException(HttpStatus.TOO_MANY_REQUESTS,
-                        "The AI's free limit is reached for now. Please try again in a few minutes.")
-                : new ApiException(HttpStatus.BAD_GATEWAY, "The AI is not available right now. Please try again.");
+        return switch (e.reason()) {
+            case RATE_LIMITED -> new ApiException(HttpStatus.TOO_MANY_REQUESTS,
+                    "The AI's free limit is reached for now. Please try again in a few minutes. "
+                            + "This try was not counted.");
+            case OVERLOADED -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "The AI is very busy right now. Please try again in a minute. This try was not counted.");
+            case OTHER -> new ApiException(HttpStatus.BAD_GATEWAY,
+                    "The AI is not available right now. Please try again. This try was not counted.");
+        };
     }
 
     public LogEntry markEaten(long userId, long planId, long mealId) {

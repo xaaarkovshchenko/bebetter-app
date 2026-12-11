@@ -29,8 +29,12 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
 ## KI-Schnittstelle
 `NutritionAi` (austauschbar). Auswahl über `AI_PROVIDER`:
 - `auto` (Standard): Gemini, wenn `GEMINI_API_KEY` gesetzt ist, sonst `fake`
-- `gemini`: `GeminiNutritionAi`, REST `generateContent` mit festem JSON-Schema; Modell über `GEMINI_MODEL`
-  (Standard `gemini-flash-latest`, folgt automatisch dem aktuellen Flash-Modell)
+- `gemini`: `GeminiNutritionAi`, REST `generateContent` mit festem JSON-Schema. `GEMINI_MODEL` ist eine
+  Liste, durch Komma getrennt (Standard `gemini-flash-latest,gemini-flash-lite-latest`). Beim ersten Aufruf lädt
+  der Dienst die Modellliste des Keys und hängt verfügbare Flash-Modelle an (ohne Bild-, TTS-, Audio-Modelle),
+  höchstens 4. Bei 429/500/503/504 wartet er 1 s und 3 s und versucht es erneut, danach nimmt er das nächste
+  Modell; ein Modell mit 404 wird übersprungen. Höchstens 50 s je Anfrage. Ein gescheiterter Versuch zählt
+  nicht zum Tageslimit; der Nutzer sieht „very busy“ (Überlastung) oder „free limit reached“ (Limit).
 - `fake`: feste Rezepte und eine feste Demo-Fotoschätzung, ohne Internet und ohne Key
 
 Die Antwort von Gemini wird geprüft: Zahlen werden begrenzt, kcal muss grob zu den Makros passen
@@ -55,7 +59,7 @@ Anfrage, zählt sie nicht.
 | `FRONTEND_URL` | `http://localhost:5173` | CORS |
 | `AI_PROVIDER` | `auto` | KI-Anbieter (auto, gemini, fake) |
 | `GEMINI_API_KEY` | – | Key aus aistudio.google.com, nur lokal setzen, nie committen |
-| `GEMINI_MODEL` | `gemini-flash-latest` | Gemini-Modell |
+| `GEMINI_MODEL` | `gemini-flash-latest,gemini-flash-lite-latest` | bevorzugte Modelle, dahinter automatische Ersatzmodelle |
 | `NUTRITION_PORT` | `8081` | Port des Dienstes |
 
 ## Endpunkte (alle mit Bearer-Token, Rolle USER)

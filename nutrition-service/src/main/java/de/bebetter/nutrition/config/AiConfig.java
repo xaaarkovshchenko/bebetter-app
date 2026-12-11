@@ -26,7 +26,7 @@ public class AiConfig {
     @Bean
     NutritionAi nutritionAi(NutritionProperties props, RestClient.Builder builder, ObjectMapper json,
                             @Value("${GEMINI_API_KEY:}") String apiKey,
-                            @Value("${GEMINI_MODEL:gemini-flash-latest}") String model,
+                            @Value("${GEMINI_MODEL:gemini-flash-latest,gemini-flash-lite-latest}") String model,
                             @Value("${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}") String baseUrl) {
         String provider = props.aiProvider() == null ? "auto" : props.aiProvider().trim().toLowerCase();
         boolean hasKey = apiKey != null && !apiKey.isBlank();
@@ -40,7 +40,7 @@ public class AiConfig {
                 if (!hasKey) throw new IllegalStateException("AI_PROVIDER=gemini needs GEMINI_API_KEY");
                 SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
                 factory.setConnectTimeout(Duration.ofSeconds(5));
-                factory.setReadTimeout(Duration.ofSeconds(45));
+                factory.setReadTimeout(Duration.ofSeconds(25));
                 log.info("AI provider: gemini ({})", model);
                 yield new GeminiNutritionAi(builder.clone().requestFactory(factory), baseUrl, apiKey.trim(),
                         model.trim(), json);

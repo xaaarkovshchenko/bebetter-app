@@ -1,16 +1,26 @@
 package de.bebetter.nutrition.ai;
 
-// Der KI-Anbieter ist nicht erreichbar, überlastet oder hat ungültig geantwortet
+// Der KI-Anbieter ist nicht erreichbar, überlastet, am Limit oder hat ungültig geantwortet
 public class AiUnavailableException extends RuntimeException {
 
-    private final boolean rateLimited;
+    public enum Reason { RATE_LIMITED, OVERLOADED, OTHER }
+
+    private final Reason reason;
+
+    public AiUnavailableException(String message, Reason reason) {
+        super(message);
+        this.reason = reason;
+    }
 
     public AiUnavailableException(String message, boolean rateLimited) {
-        super(message);
-        this.rateLimited = rateLimited;
+        this(message, rateLimited ? Reason.RATE_LIMITED : Reason.OTHER);
+    }
+
+    public Reason reason() {
+        return reason;
     }
 
     public boolean rateLimited() {
-        return rateLimited;
+        return reason == Reason.RATE_LIMITED;
     }
 }
