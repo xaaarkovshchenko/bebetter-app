@@ -1,23 +1,17 @@
-// Eingabe nach einer Übung: bestes Satzergebnis (Gewicht und Wiederholungen aus demselben Satz),
-// „Vorgabe geschafft“ und „Obergrenze in allen Sätzen erreicht“.
-// Werte außerhalb des Vorgabebereichs sind erlaubt (z. B. 6 Wiederholungen bei 8–12).
+// Eingabe nach einer Übung: nur Gewicht und erreichte Wiederholungen.
+// „Ziel erreicht“ leitet der Server aus den Wiederholungen ab (keine Häkchen).
+// Werte unter oder über dem Ziel sind erlaubt (z. B. 6 Wiederholungen bei Ziel 10).
 
 export const REPS_MIN = 1;
 export const REPS_MAX = 200;
 export const WEIGHT_MAX = 500;
-
-/** Obere Grenze des Wiederholungsbereichs, z. B. "8-12" → 12. */
-export function upperReps(range) {
-  const parts = String(range ?? '').split('-').map(Number);
-  return Number.isFinite(parts[1]) ? parts[1] : null;
-}
 
 /** Prüft die Formularwerte. Liefert ein Objekt Feld → Meldung (leer = gültig). */
 export function resultErrors(form, exercise) {
   const errors = {};
   const repsText = String(form.reps ?? '').trim();
   if (!/^\d+$/.test(repsText)) {
-    errors.reps = 'Please enter the repetitions of your best set.';
+    errors.reps = 'Please enter your repetitions.';
   } else {
     const reps = Number(repsText);
     if (reps < REPS_MIN || reps > REPS_MAX) errors.reps = 'Allowed are 1 to 200 repetitions.';
@@ -38,9 +32,8 @@ export function resultPayload(sessionId, exercise, form) {
   const body = {
     sessionId,
     planExerciseId: exercise.planExerciseId,
-    done: Boolean(form.done),
+    done: true,
     reps: Number(String(form.reps).trim()),
-    allSetsTopRange: Boolean(form.allSets),
   };
   if (!exercise.bodyweight) body.weight = Number(String(form.weight).trim().replace(',', '.'));
   return body;
@@ -58,7 +51,5 @@ export function initialResultForm(exercise) {
   return {
     weight: r?.weight ?? exercise.weight ?? '',
     reps: r?.reps ?? exercise.repTarget ?? '',
-    done: r ? r.targetMet : (exercise.mark?.done ?? true),
-    allSets: r?.allSetsTopRange ?? false,
   };
 }

@@ -67,10 +67,8 @@ export default function SessionPage() {
             <aside className="notice">
               <span className="notice-icon"><Info size={20} aria-hidden="true" /></span>
               <div>
-                <p>After each exercise, enter your best set of today: the weight and the
-                  repetitions from that same set. Results below the target range count too.</p>
-                <p>Tick "all sets" only if you reached the top of the range in every set with clean
-                  form. Only then the weight goes up next week.</p>
+                <p>After each exercise, enter the weight and the repetitions you managed. The app
+                  works out the next weight from your repetitions.</p>
                 <p>Corrections are possible from the training day until Sunday of this week.</p>
                 {!session.available && <p className="notice-strong">This session cannot be edited right now.</p>}
               </div>

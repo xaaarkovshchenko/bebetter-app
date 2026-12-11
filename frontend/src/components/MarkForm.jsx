@@ -3,11 +3,10 @@ import { Check, Save } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { saveMark } from '../api/marks.js';
-import {
-  initialResultForm, resultErrors, resultPayload, upperReps,
-} from '../utils/markValidation.js';
+import { initialResultForm, resultErrors, resultPayload } from '../utils/markValidation.js';
 
-// Eingabe nach der Übung: bestes Satzergebnis, Vorgabe geschafft, Obergrenze in allen Sätzen.
+// Eingabe nach der Übung: nur Gewicht und erreichte Wiederholungen.
+// „Ziel erreicht“ und das nächste Gewicht berechnet der Server aus den Wiederholungen.
 export default function MarkForm({ sessionId, exercise, available }) {
   const { authorized } = useAuth();
   const { refresh } = usePlan();
@@ -15,7 +14,6 @@ export default function MarkForm({ sessionId, exercise, available }) {
   const [errors, setErrors] = useState({});
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
-  const upper = upperReps(exercise.reps);
   const id = `ex-${exercise.planExerciseId}`;
 
   const change = (name, value) => setForm(f => ({ ...f, [name]: value }));
@@ -45,7 +43,7 @@ export default function MarkForm({ sessionId, exercise, available }) {
   return (
     <form className="result-form" onSubmit={submit} noValidate>
       <fieldset disabled={pending || !available}>
-        <legend className="result-legend">Your best set today</legend>
+        <legend className="result-legend">Your result today</legend>
         <div className="result-inputs">
           {!exercise.bodyweight && (
             <label htmlFor={`${id}-weight`}>
@@ -65,17 +63,6 @@ export default function MarkForm({ sessionId, exercise, available }) {
         </div>
         {(errors.weight || errors.reps) && (
           <p role="alert" className="mark-message">{errors.weight || errors.reps}</p>
-        )}
-        <label className="result-check">
-          <input type="checkbox" checked={form.done} onChange={e => change('done', e.target.checked)} />
-          I reached today's target
-        </label>
-        {upper && (
-          <label className="result-check">
-            <input type="checkbox" checked={form.allSets}
-              onChange={e => change('allSets', e.target.checked)} />
-            {upper} clean reps in all {exercise.sets} sets with this {exercise.bodyweight ? 'variant' : 'weight'}
-          </label>
         )}
         <button type="submit" className={`mark-toggle${exercise.result ? ' is-done' : ''}`}>
           <span className="mark-check" aria-hidden="true">

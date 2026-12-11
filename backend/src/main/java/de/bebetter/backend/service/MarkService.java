@@ -7,6 +7,7 @@ import de.bebetter.backend.domain.ExerciseMark;
 import de.bebetter.backend.domain.ExerciseResult;
 import de.bebetter.backend.dto.MarkRequest;
 import de.bebetter.backend.dto.MarkResponse;
+import de.bebetter.backend.rules.RepScheme;
 import de.bebetter.backend.repository.ExerciseResultRepository;
 import de.bebetter.backend.repository.PlanExerciseRepository;
 import de.bebetter.backend.repository.ProfileRepository;
@@ -55,11 +56,11 @@ public class MarkService {
     public MarkResponse save(Long userId, MarkRequest r) {
         if (r == null || r.sessionId() == null || r.sessionId() < 1
                 || r.planExerciseId() == null || r.planExerciseId() < 1
-                || r.done() == null)
+                || (r.done() == null && r.reps() == null))
             throw new ApiException("Invalid training values.");
 
         // Dieselbe Profilsperre wie Planerstellung/Wochenwechsel: parallele Anfragen warten
-        profiles.findForPlan(userId)
+        var profile = profiles.findForPlan(userId)
                 .orElseThrow(() -> new ApiException("Profile not found."));
 
         // Fremde oder nicht passende Übung -> dieselbe Meldung wie unbekannte
@@ -75,17 +76,25 @@ public class MarkService {
                 .orElse(exercise.isBodyweight() ? LoadType.BODYWEIGHT : LoadType.TOTAL);
         BigDecimal weight = validate(r, type);
 
+        // Mit Wiederholungen gilt die Übung als erledigt; „Ziel erreicht“ leitet die App selbst ab
+        // (keine Häkchen mehr): Wiederholungen ≥ Wiederholungsziel dieses Trainings.
+        RepScheme scheme = RepScheme.of(profile.getGoal());
+        int target = exercise.getRepTarget() != null ? exercise.getRepTarget() : scheme.target();
+        boolean done = r.reps() != null || r.done();
+        boolean targetMet = r.reps() != null && r.reps() >= target;
+        boolean jump = r.reps() != null && r.reps() >= scheme.jump();
+
         if (exercise.getMark() == null) {
-            exercise.setMark(new ExerciseMark(today, r.done(), null, 0, false, time.now()));
+            exercise.setMark(new ExerciseMark(today, done, null, 0, false, time.now()));
         } else {
-            exercise.getMark().update(today, r.done(), null, 0); // gleiche ID
+            exercise.getMark().update(today, done, null, 0); // gleiche ID
         }
         exercises.flush();
 
         ExerciseResult result;
         if (r.reps() != null) {
             result = resultService.save(userId, exercise, session.getDate(), weight, r.reps(),
-                    r.done(), Boolean.TRUE.equals(r.allSetsTopRange()));
+                    targetMet, jump);
         } else {
             result = results.findByPlanExerciseId(exercise.getId()).orElse(null);
         }

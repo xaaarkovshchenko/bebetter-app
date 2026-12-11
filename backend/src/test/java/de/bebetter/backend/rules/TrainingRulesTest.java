@@ -44,8 +44,8 @@ class TrainingRulesTest {
     static final StartWeight.Person MAN = new StartWeight.Person(25, Gender.MALE, 180,
             new BigDecimal("80"), FitnessLevel.BEGINNER, Goal.MUSCLE_GAIN);
 
-    static Progression.Last last(String kg, int reps, boolean all) {
-        return new Progression.Last(kg == null ? null : new BigDecimal(kg), reps, all, DAY);
+    static Progression.Last last(String kg, int reps) {
+        return new Progression.Last(kg == null ? null : new BigDecimal(kg), reps, DAY);
     }
 
     static Progression.Suggestion next(CatalogEntry e, Goal goal, Progression.Last last) {
@@ -56,131 +56,99 @@ class TrainingRulesTest {
         assertEquals(0, new BigDecimal(expected).compareTo(actual), expected + " != " + actual);
     }
 
-    // ---- Sätze und Wiederholungen ----
+    // ---- Sätze und feste Wiederholungszahl ----
 
     @Test void repSchemePerGoal() {
-        assertEquals(new RepScheme(3, 8, 12), RepScheme.of(Goal.MUSCLE_GAIN));
-        assertEquals(new RepScheme(3, 12, 15), RepScheme.of(Goal.FAT_LOSS));
-        assertEquals(new RepScheme(2, 12, 15), RepScheme.of(Goal.HEALTH));
+        assertEquals(new RepScheme(3, 10), RepScheme.of(Goal.MUSCLE_GAIN));
+        assertEquals(new RepScheme(3, 15), RepScheme.of(Goal.FAT_LOSS));
+        assertEquals(new RepScheme(2, 15), RepScheme.of(Goal.HEALTH));
+        assertEquals(8, RepScheme.of(Goal.MUSCLE_GAIN).keep());
+        assertEquals(12, RepScheme.of(Goal.MUSCLE_GAIN).jump());
+        assertEquals(12, RepScheme.of(Goal.FAT_LOSS).keep());
+        assertEquals(18, RepScheme.of(Goal.FAT_LOSS).jump());
     }
 
-    // ---- Muskelaufbau: Beispiele aus Abschnitt 7 (1-kg-Schritte) ----
+    // ---- Muskelaufbau 3 × 10: Gewicht aus erreichten Wiederholungen (1-kg-Schritte) ----
 
     @ParameterizedTest
-    @CsvSource({"10,11", "25,27", "40,42"})
-    void muscleGainFivePercentRoundedUpToWholeKg(String from, String to) {
-        var s = next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last(from, 12, true));
+    @CsvSource({
+            "20,12,22",   // 12+: × 1,075 = 21,5 → aufgerundet 22
+            "40,14,43",
+            "10,12,11",
+            "20,11,21",   // 10–11: eine Stufe hoch
+            "20,10,21",
+            "20,9,20",    // 8–9: gleich
+            "20,8,20",
+            "20,7,19",    // unter 8: eine Stufe leichter
+            "1,5,1"})     // keine niedrigere Stufe
+    void muscleGainWeightFromReps(String from, int reps, String to) {
+        var s = next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last(from, reps));
         assertKg(to, s.weight());
-        assertEquals(8, s.repTarget());
-    }
-
-    @Test void muscleGainRoundsUpToNextAvailablePlateStep() {
-        // 20 kg + 5 % = 21 kg → nächste verfügbare Stufe 22,5 kg (Abschnitt 9)
-        var s = next(weighted(PLATES), Goal.MUSCLE_GAIN, last("20", 12, true));
-        assertKg("22.5", s.weight());
-    }
-
-    @Test void muscleGainBiggerJumpOnlyAfterTopInAllSets() {
-        var s = next(weighted(PLATES), Goal.MUSCLE_GAIN, last("20", 12, false));
-        assertKg("20", s.weight());
-        assertEquals(12, s.repTarget());
-    }
-
-    @Test void muscleGainNoHigherStepKeepsWeight() {
-        var s = next(weighted(PLATES), Goal.MUSCLE_GAIN, last("30", 12, true));
-        assertKg("30", s.weight());
-        assertEquals(12, s.repTarget());
-    }
-
-    @Test void muscleGainInsideRangeAddsRepetition() {
-        var s = next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last("20", 9, false));
-        assertKg("20", s.weight());
         assertEquals(10, s.repTarget());
     }
 
-    @Test void muscleGainBelowRangeOneStepDownFromActualWeight() {
-        var s = next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last("20", 6, false));
-        assertKg("19", s.weight());
-        assertEquals(8, s.repTarget());
+    @Test void muscleGainRoundsUpToNextAvailablePlateStep() {
+        assertKg("22.5", next(weighted(PLATES), Goal.MUSCLE_GAIN, last("20", 12)).weight());
+        assertKg("27.5", next(weighted(PLATES), Goal.MUSCLE_GAIN, last("25", 10)).weight());
+        assertKg("30", next(weighted(PLATES), Goal.MUSCLE_GAIN, last("30", 12)).weight()); // keine höhere Stufe
     }
 
-    @Test void baseIsActualWeightEvenIfTargetWasMissed() {
-        // Vorgabe war z. B. 25 kg, tatsächlich 22 kg × 10 → Grundlage 22 kg
-        var s = next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last("22", 10, false));
-        assertKg("22", s.weight());
-        assertEquals(11, s.repTarget());
-    }
-
-    // ---- Fettabbau / Gesundheit: Abschnitt 8 ----
+    // ---- Fettabbau 3 × 15 / Gesundheit 2 × 15: Grenzen 18 / 15 / 12 ----
 
     @ParameterizedTest
     @CsvSource({"FAT_LOSS", "HEALTH"})
     void enduranceProgression(Goal goal) {
-        var keep = next(weighted(PLATES), goal, last("25", 13, false));
-        assertKg("25", keep.weight());
-        assertEquals(14, keep.repTarget());
-
-        var capped = next(weighted(PLATES), goal, last("25", 14, false));
-        assertEquals(15, capped.repTarget());
-
-        var confirm = next(weighted(PLATES), goal, last("25", 15, false));
-        assertKg("25", confirm.weight());
-        assertEquals(15, confirm.repTarget());
-
-        var up = next(weighted(PLATES), goal, last("25", 15, true));
-        assertKg("27.5", up.weight());
-        assertEquals(12, up.repTarget());
-
-        var down = next(weighted(PLATES), goal, last("25", 10, false));
-        assertKg("22.5", down.weight());
-        assertEquals(12, down.repTarget());
-
-        var lowest = next(weighted(PLATES), goal, last("20", 8, false));
-        assertKg("20", lowest.weight());
-        assertEquals(12, lowest.repTarget());
+        assertKg("27.5", next(weighted(PLATES), goal, last("25", 18)).weight());
+        assertKg("27.5", next(weighted(PLATES), goal, last("25", 15)).weight());
+        assertKg("25", next(weighted(PLATES), goal, last("25", 13)).weight());
+        assertKg("25", next(weighted(PLATES), goal, last("25", 12)).weight());
+        assertKg("22.5", next(weighted(PLATES), goal, last("25", 11)).weight());
+        assertKg("20", next(weighted(PLATES), goal, last("20", 8)).weight());
+        assertEquals(15, next(weighted(PLATES), goal, last("25", 13)).repTarget());
     }
 
     // ---- Lange Pause ----
 
     @Test void longPauseReducesByAboutTenPercent() {
-        var s = Progression.next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last("40", 12, true),
+        var s = Progression.next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last("40", 12),
                 DAY.plusDays(21), MAN);
         assertKg("36", s.weight());
-        assertEquals(8, s.repTarget());
+        assertEquals(10, s.repTarget());
     }
 
     @Test void shortBreakDoesNotReduce() {
-        var s = Progression.next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last("40", 10, false),
+        var s = Progression.next(weighted(ONE_KG), Goal.MUSCLE_GAIN, last("40", 9),
                 DAY.plusDays(20), MAN);
         assertKg("40", s.weight());
     }
 
-    // ---- Körpergewicht: Abschnitt 10 ----
+    // ---- Körpergewicht ----
 
     @Test void bodyweightRepsAndVariants() {
         var e = bodyweight("easier", "harder");
-        assertEquals(10, next(e, Goal.MUSCLE_GAIN, last(null, 9, false)).repTarget());
-        assertEquals(12, next(e, Goal.MUSCLE_GAIN, last(null, 13, false)).repTarget());
-        assertNull(next(e, Goal.MUSCLE_GAIN, last(null, 9, false)).weight());
+        assertEquals(10, next(e, Goal.MUSCLE_GAIN, last(null, 9)).repTarget());
+        assertEquals(11, next(e, Goal.MUSCLE_GAIN, last(null, 10)).repTarget());
+        assertEquals(14, next(e, Goal.MUSCLE_GAIN, last(null, 13)).repTarget());
+        assertEquals(20, next(e, Goal.MUSCLE_GAIN, last(null, 25)).repTarget());
+        assertNull(next(e, Goal.MUSCLE_GAIN, last(null, 9)).weight());
         assertEquals(Progression.VariantMove.HARDER,
-                Progression.variantMove(e, Goal.MUSCLE_GAIN, last(null, 12, true)));
+                Progression.variantMove(e, Goal.MUSCLE_GAIN, last(null, 12)));
         assertEquals(Progression.VariantMove.STAY,
-                Progression.variantMove(e, Goal.MUSCLE_GAIN, last(null, 12, false)));
+                Progression.variantMove(e, Goal.MUSCLE_GAIN, last(null, 11)));
         assertEquals(Progression.VariantMove.EASIER,
-                Progression.variantMove(e, Goal.MUSCLE_GAIN, last(null, 5, false)));
+                Progression.variantMove(e, Goal.MUSCLE_GAIN, last(null, 7)));
         assertEquals(Progression.VariantMove.STAY,
-                Progression.variantMove(bodyweight(null, null), Goal.MUSCLE_GAIN, last(null, 5, false)));
+                Progression.variantMove(bodyweight(null, null), Goal.MUSCLE_GAIN, last(null, 5)));
     }
 
     // ---- Unterstützte Übungen: mehr Gewicht = mehr Hilfe ----
 
     @Test void assistedProgressionReducesSupport() {
-        var less = next(assisted(), Goal.MUSCLE_GAIN, last("40", 12, true));
-        assertKg("35", less.weight());   // 40 × 0,95 = 38 → abgerundet 35
-        var more = next(assisted(), Goal.MUSCLE_GAIN, last("40", 6, false));
-        assertKg("40", more.weight());   // keine höhere Stufe
-        var moreHelp = next(assisted(), Goal.MUSCLE_GAIN, last("30", 6, false));
-        assertKg("35", moreHelp.weight());
+        assertKg("35", next(assisted(), Goal.MUSCLE_GAIN, last("40", 12)).weight()); // 40 × 0,925 = 37 → 35
+        assertKg("35", next(assisted(), Goal.MUSCLE_GAIN, last("40", 10)).weight()); // eine Stufe weniger Hilfe
+        assertKg("40", next(assisted(), Goal.MUSCLE_GAIN, last("40", 9)).weight());
+        assertKg("40", next(assisted(), Goal.MUSCLE_GAIN, last("40", 6)).weight());  // keine höhere Stufe
+        assertKg("35", next(assisted(), Goal.MUSCLE_GAIN, last("30", 6)).weight());
     }
 
     // ---- Bestleistung: Abschnitt 6 ----

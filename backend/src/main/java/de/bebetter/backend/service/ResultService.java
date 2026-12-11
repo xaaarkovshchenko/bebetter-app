@@ -114,8 +114,7 @@ public class ResultService {
     public static Progression.Last last(ExerciseStanding s) {
         if (s == null) return null;
         var r = s.getLast();
-        return new Progression.Last(r.getWeightKg(), r.getReps(), r.isAllSetsTop(),
-                r.getTrainingDate());
+        return new Progression.Last(r.getWeightKg(), r.getReps(), r.getTrainingDate());
     }
 
     private static Performance.Result view(ExerciseResult r) {

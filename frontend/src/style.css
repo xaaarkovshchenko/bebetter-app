@@ -1128,8 +1128,6 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
 .result-inputs label { display: grid; gap: var(--space-1); font-size: 0.85rem; color: var(--color-muted); }
 .result-inputs input { width: 9rem; min-height: 44px; }
 .result-inputs input[aria-invalid="true"] { border-color: var(--color-error); }
-.result-check { display: flex; align-items: center; gap: var(--space-2); font-size: 0.9rem; }
-.result-check input { width: 18px; height: 18px; accent-color: var(--color-accent); }
 .result-form .mark-toggle { justify-self: start; }
 .exercise-best { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.9rem; color: var(--color-accent); }
 .exercise-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }

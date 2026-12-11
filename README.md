@@ -61,7 +61,7 @@ Zwei Apps (Backend mit PostgreSQL, Frontend), Monorepo-Buildpack + heroku/java b
 Details: docs/RELEASE.md, Ergebnisse: docs/RELEASE-PROTOKOLL.md.
 
 ## Umfang und Grenzen
-Trainingslogik v2 (eigener Übungskatalog, Doppelprogression, Bestleistungen, Alternativen,
+Trainingslogik v2 (eigener Übungskatalog, Gewichtssteigerung aus erreichten Wiederholungen, Bestleistungen, Alternativen,
 Wochen-Simulation für freigegebene Nutzer): siehe [docs/TRAININGSLOGIK.md](docs/TRAININGSLOGIK.md).
 Die Sprint-Dokumente unter `docs/` beschreiben den Stand der Uni-Abgabe (noch mit ExerciseDB).
 
