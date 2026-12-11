@@ -49,6 +49,7 @@ public class ExerciseMedia {
     private final boolean enabled;
     private final Map<String, String> gifs = new ConcurrentHashMap<>();
     private volatile boolean storedChecked;
+    private volatile boolean loaded;
 
     public ExerciseMedia(JdbcTemplate jdbc, RestClient.Builder builder,
                          @Value("${EXERCISE_MEDIA_URL:https://oss.exercisedb.dev/api/v1}") String baseUrl,
@@ -63,13 +64,20 @@ public class ExerciseMedia {
 
     /** GIF-Adresse einer Katalogübung oder null. */
     public String gifUrl(String exerciseId) {
-        if (gifs.isEmpty()) reload();
+        if (!loaded) reload();
         return exerciseId == null ? null : gifs.get(exerciseId);
     }
 
-    private void reload() {
+    /**
+     * Lädt alle gespeicherten Adressen in den Speicher. Über ein eigenes Flag statt
+     * "Map ist leer": sonst blieben nach einem Lauf, der nur einzelne Übungen neu findet,
+     * alle früher gespeicherten GIFs unsichtbar.
+     */
+    private synchronized void reload() {
+        if (loaded) return;
         jdbc.query("select uebung_id, gif_url from uebung_medien where gif_url is not null",
                 rs -> { gifs.put(rs.getString(1), rs.getString(2)); });
+        loaded = true;
     }
 
     /**
@@ -79,6 +87,7 @@ public class ExerciseMedia {
     @Scheduled(initialDelay = 5_000, fixedDelay = 600_000)
     public void fetchMissing() {
         if (!enabled) return;
+        reload();
         if (!storedChecked) {
             dropUnreachable();
             storedChecked = true;
