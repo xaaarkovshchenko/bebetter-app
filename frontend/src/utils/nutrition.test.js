@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { answerText, dislikesError, parseManualEntry, percent, toAnswers, usageText, EMPTY_ANSWERS } from './nutrition.js';
+import { photoEntry, scaleMacros, answerText, dislikesError, parseManualEntry, percent, toAnswers, usageText, EMPTY_ANSWERS } from './nutrition.js';
 
 test('answerText zeigt die Antworten lesbar', () => {
   const a = { ...EMPTY_ANSWERS, diet: 'vegan', allergies: ['gluten', 'tree_nuts'], mealsPerDay: 4 };
@@ -45,4 +45,17 @@ test('parseManualEntry prüft Beschreibung und Zahlen', () => {
   assert.ok(bad.errors.description);
   assert.ok(bad.errors.kcal);
   assert.ok(bad.errors.protein);
+});
+
+test('scaleMacros rechnet die Portion um', () => {
+  assert.deepEqual(scaleMacros({ kcal: 500, proteinG: 30, carbsG: 61, fatG: 15 }, 0.5),
+    { kcal: 250, proteinG: 15, carbsG: 31, fatG: 8 });
+});
+
+test('photoEntry baut den Tagebucheintrag', () => {
+  const e = { dish: 'Curry', total: { kcal: 600, proteinG: 30, carbsG: 70, fatG: 20 }, confidence: 'medium' };
+  assert.deepEqual(photoEntry(e, 1.5),
+    { description: 'Curry', kcal: 900, protein: 45, carbs: 105, fat: 30, source: 'photo', confidence: 'medium' });
+  assert.equal(photoEntry({ ...e, dish: '' }, 1, { kcal: 1, proteinG: 2, carbsG: 3, fatG: 4 }).description,
+    'Meal from photo');
 });

@@ -3,6 +3,14 @@
 Eigener Microservice im Ordner `nutrition-service/` (Spring Boot 3.5, Java 21, Port 8081) mit eigener
 Datenbank `bebetter_nutrition` (Container `nutrition-db`, Port 5434). Das Haupt-Backend bleibt unverändert.
 
+## Kern: Foto-Tagebuch
+Der Nutzer fotografiert alles, was er isst („Snap your meal“). Der Browser verkleinert das Foto auf höchstens
+1024 px, der Dienst prüft das Format (JPEG, PNG, WebP, max. 5 MB) und schickt es an die KI. Die Schätzung
+(Gericht, Bestandteile mit Gramm, kcal, Makros, Sicherheit low/medium/high) wird **nicht gespeichert**: Der Nutzer
+wählt die Portion (½ bis 1½) oder ändert die Zahlen, erst „Add to diary“ legt den Eintrag an. Das Foto selbst
+wird nirgends gespeichert. Ist kein Essen zu sehen, kommt eine Fehlermeldung. Die Tagesbilanz oben zeigt
+gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschlag weiter unten.
+
 ## Ablauf
 1. Beim ersten Besuch von `/nutrition` startet der Assistent selbst und stellt vorbereitete Fragen:
    einmaliger Hinweis zur Datennutzung durch Google Gemini (Free Tier) → Ernährungsform → Unverträglichkeiten →
@@ -16,12 +24,17 @@ Datenbank `bebetter_nutrition` (Container `nutrition-db`, Port 5434). Das Haupt-
    - Protein 2,0 / 1,8 / 1,6 g je kg (bei BMI über 27 zählt das Gewicht bei BMI 27), Fett 25 %, Rest Kohlenhydrate
 4. Die KI schlägt nur Gerichte für die vorgegebenen Mahlzeit-Ziele vor. Weicht die Summe mehr als 10 % vom
    Tagesziel ab, wird die Antwort verworfen.
-5. Tagebuch: „I ate this“ übernimmt eine Plan-Mahlzeit, eigene Einträge sind manuell möglich.
+5. Tagebuch: Einträge aus Foto, manuell oder aus „Meal ideas“ („I ate this“), jeweils mit Symbol.
 
 ## KI-Schnittstelle
 `NutritionAi` (austauschbar). Auswahl über `AI_PROVIDER`:
-- `fake` (Standard): feste Rezepte, auf die Ziele skaliert, ohne Internet und ohne Key
-- `gemini`: folgt im nächsten PR (`GEMINI_API_KEY`, `GEMINI_MODEL`)
+- `auto` (Standard): Gemini, wenn `GEMINI_API_KEY` gesetzt ist, sonst `fake`
+- `gemini`: `GeminiNutritionAi`, REST `generateContent` mit festem JSON-Schema; Modell über `GEMINI_MODEL`
+  (Standard `gemini-flash-latest`, folgt automatisch dem aktuellen Flash-Modell)
+- `fake`: feste Rezepte und eine feste Demo-Fotoschätzung, ohne Internet und ohne Key
+
+Die Antwort von Gemini wird geprüft: Zahlen werden begrenzt, kcal muss grob zu den Makros passen
+(4/4/9 kcal je g, sonst zählen die Makros), ein Plan muss ±10 % zum Tagesziel passen.
 
 Regeln für echte KI-Anbieter (`AiRules`): nur Fitness- und Ernährungsthemen, sonst keine Antwort; keine
 Auskunft über andere Nutzer, App-Interna oder Sicherheit. An die KI gehen nur Ziele und Antworten des
@@ -29,8 +42,8 @@ angemeldeten Nutzers, nie Name, E-Mail oder IDs. Freitext (Abneigungen) prüft `
 Lebensmittelnamen, typische Umlenkungsversuche („ignore“, „prompt“, „password“ …) werden abgelehnt.
 
 ## Tageslimits
-Pro Nutzer und Tag (Europe/Berlin): `NUTRITION_PLANS_PER_DAY` (Standard 5), `NUTRITION_PHOTOS_PER_DAY`
-(Standard 20, ab Foto-PR). Die Seite zeigt, wie viele Anfragen heute noch übrig sind. Scheitert eine
+Pro Nutzer und Tag (Europe/Berlin): `NUTRITION_PHOTOS_PER_DAY` (Standard 20) und `NUTRITION_PLANS_PER_DAY`
+(Standard 5). Ist das Gemini-Kontingent selbst erschöpft (HTTP 429), sieht der Nutzer „try again in a few minutes“. Die Seite zeigt, wie viele Anfragen heute noch übrig sind. Scheitert eine
 Anfrage, zählt sie nicht.
 
 ## Umgebungsvariablen
@@ -40,13 +53,15 @@ Anfrage, zählt sie nicht.
 | `NUTRITION_DB_URL` | `jdbc:postgresql://localhost:5434/bebetter_nutrition` | eigene Datenbank |
 | `BACKEND_URL` | `http://localhost:8080` | Haupt-Backend für `/profile` |
 | `FRONTEND_URL` | `http://localhost:5173` | CORS |
-| `AI_PROVIDER` | `fake` | KI-Anbieter |
+| `AI_PROVIDER` | `auto` | KI-Anbieter (auto, gemini, fake) |
+| `GEMINI_API_KEY` | – | Key aus aistudio.google.com, nur lokal setzen, nie committen |
+| `GEMINI_MODEL` | `gemini-flash-latest` | Gemini-Modell |
 | `NUTRITION_PORT` | `8081` | Port des Dienstes |
 
 ## Endpunkte (alle mit Bearer-Token, Rolle USER)
 `GET /nutrition/status` · `POST /nutrition/consent` · `PUT /nutrition/preferences` · `GET /nutrition/targets` ·
-`GET /nutrition/today` · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
-`POST /nutrition/log` · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen)
+`GET /nutrition/today` · `POST /nutrition/photo` (multipart `image`, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
+`POST /nutrition/log` (`source` manual oder photo) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen)
 
 ## Bekannte Grenze
 Die Logout-Sperrliste liegt nur im Haupt-Backend. Ein ausgeloggtes Token bleibt im Ernährungsdienst bis zu

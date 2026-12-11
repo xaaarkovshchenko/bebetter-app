@@ -1319,3 +1319,50 @@ span.alternative-thumb { background: var(--color-border); }
   .chat-answer { max-width: 100%; }
   .option-card { flex: 1 1 100%; }
 }
+
+/* Ernährung: Foto-Tagebuch */
+.photo-capture { display: grid; gap: var(--space-3); }
+.snap-button { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5); color: var(--color-on-accent); background: var(--color-accent); border-radius: var(--radius-md); cursor: pointer; }
+.snap-button:hover { background: var(--color-accent-hover); }
+.snap-button span { display: grid; gap: 2px; }
+.snap-button strong { font-size: 1.25rem; }
+.snap-button small { font-size: 0.9rem; opacity: 0.85; }
+.snap-button.is-disabled { opacity: 0.5; cursor: not-allowed; }
+#meal-photo:focus-visible + .snap-button { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.photo-result { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: var(--space-5); align-items: start; }
+.photo-preview { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+.photo-body { display: grid; gap: var(--space-3); }
+.photo-body h3, .photo-body p { margin: 0; }
+.analysing { color: var(--color-muted); }
+.confidence { font-size: 0.9rem; font-weight: 600; }
+.confidence-high { color: var(--color-accent); }
+.confidence-medium { color: #ffd166; }
+.confidence-low { color: var(--color-error); }
+.photo-items { margin: 0; padding: 0; list-style: none; }
+.card .photo-items li { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; padding: 6px 0; border-bottom: 1px solid var(--color-border); font-size: 0.95rem; }
+.photo-items li span:last-child { color: var(--color-muted); white-space: nowrap; }
+.portion-label { font-weight: 600; }
+.photo-total { font-size: 1.05rem; }
+.photo-total strong { font-size: 1.3rem; }
+.photo-edit { display: grid; gap: var(--space-3); }
+.section-title { margin: 0; font-size: 1.25rem; }
+.diary-entry { justify-content: flex-start; }
+.diary-text { flex: 1; min-width: 0; }
+.source-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: var(--color-accent); background: var(--color-accent-tint); border-radius: 50%; }
+.manual-add > summary, .meal-ideas > summary { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; list-style: none; }
+.manual-add > summary::-webkit-details-marker, .meal-ideas > summary::-webkit-details-marker { display: none; }
+.manual-add > summary { color: var(--color-muted); font-weight: 600; }
+.manual-add[open] > summary { margin-bottom: var(--space-3); }
+.meal-ideas { padding: var(--space-4) var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.meal-ideas > summary span { display: grid; flex: 1; }
+.meal-ideas > summary small { color: var(--color-muted); font-size: 0.85rem; }
+.meal-ideas[open] > summary { margin-bottom: var(--space-4); }
+.meal-ideas[open] .summary-chevron { transform: rotate(180deg); }
+
+@media (max-width: 599px) {
+  .photo-result { grid-template-columns: 1fr; }
+  .photo-preview { max-height: 220px; aspect-ratio: auto; }
+  .snap-button { padding: var(--space-4); }
+}
+.nutrition .card + .card { margin-top: 0; }
+.card .photo-items { padding-left: 0; }

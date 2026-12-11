@@ -28,6 +28,14 @@ public class ErrorHandler {
         return ResponseEntity.badRequest().body(new ErrorResponse("Invalid input.", Map.of()));
     }
 
+    @ExceptionHandler({org.springframework.web.multipart.MaxUploadSizeExceededException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+            org.springframework.web.multipart.MultipartException.class})
+    ResponseEntity<ErrorResponse> upload(Exception e) {
+        return ResponseEntity.badRequest().body(new ErrorResponse(
+                "Please choose a photo (JPEG, PNG or WebP, max. 5 MB).", Map.of()));
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<ErrorResponse> notFound(NoResourceFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("Not found.", Map.of()));

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,6 +29,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -128,8 +130,40 @@ class NutritionApiIntegrationTest {
         mvc.perform(as(1, post("/nutrition/plans"))).andExpect(status().isCreated());
         mvc.perform(as(1, post("/nutrition/plans")))
                 .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.message").value("You have used all 2 AI plans for today. Try again tomorrow."));
+                .andExpect(jsonPath("$.message").value("You have used all 2 meal idea sets for today. Try again tomorrow."));
         mvc.perform(as(1, get("/nutrition/status"))).andExpect(jsonPath("$.usage.plansLeft").value(0));
+    }
+
+    @Test
+    void photoEstimateThenSaveToDiary() throws Exception {
+        MockMultipartFile jpeg = new MockMultipartFile("image", "meal.jpg", "image/jpeg",
+                new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+        MockMultipartFile text = new MockMultipartFile("image", "evil.jpg", "image/jpeg",
+                "not really an image at all".getBytes());
+
+        mvc.perform(as(1, multipart("/nutrition/photo").file(jpeg)))
+                .andExpect(status().isConflict());
+        mvc.perform(as(1, post("/nutrition/consent")));
+        mvc.perform(as(1, multipart("/nutrition/photo").file(text)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Please upload a JPEG, PNG or WebP photo."));
+        mvc.perform(as(1, multipart("/nutrition/photo").file(jpeg)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(3)))
+                .andExpect(jsonPath("$.total.kcal").value(475))
+                .andExpect(jsonPath("$.confidence").value("low"));
+        mvc.perform(as(1, get("/nutrition/status"))).andExpect(jsonPath("$.usage.photosLeft").value(19));
+
+        mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"description\":\"Pasta with tomato sauce\",\"kcal\":356,\"protein\":16,\"carbs\":65,"
+                                + "\"fat\":5,\"source\":\"photo\",\"confidence\":\"low\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.source").value("photo"))
+                .andExpect(jsonPath("$.confidence").value("low"));
+        // "plan" darf ein Client nicht selbst setzen
+        mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"x\",\"kcal\":1,\"source\":\"plan\"}"))
+                .andExpect(jsonPath("$.source").value("manual"));
     }
 
     @Test

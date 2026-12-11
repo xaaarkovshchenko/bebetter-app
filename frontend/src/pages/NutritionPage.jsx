@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, Pencil, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { Camera, Check, ChevronDown, Lightbulb, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import NutritionAssistant from '../components/NutritionAssistant.jsx';
+import PhotoCapture from '../components/PhotoCapture.jsx';
 import {
   addLogEntry, createPlan, deleteLogEntry, giveAiConsent, loadNutritionStatus, loadToday, markEaten,
   savePreferences,
@@ -93,7 +94,7 @@ function Header({ onEdit }) {
     <header className="training-header">
       <div>
         <h1 className="training-title">Nutrition</h1>
-        <p className="training-sub">Daily targets from your profile, meals suggested by AI.</p>
+        <p className="training-sub">Snap what you eat. The AI estimates calories and macros.</p>
       </div>
       {onEdit && (
         <button type="button" className="btn-secondary" onClick={onEdit}>
@@ -105,18 +106,19 @@ function Header({ onEdit }) {
 }
 
 function Day({ today, refresh, authorized }) {
-  const [tab, setTab] = useState('plan');
   return (
     <>
       <Targets today={today} />
-      <div className="records-sort" role="tablist" aria-label="Nutrition sections">
-        {[['plan', 'Plan'], ['diary', `Diary (${today.entries.length})`]].map(([key, label]) => (
-          <button key={key} type="button" role="tab" aria-selected={tab === key}
-            className={`sort-chip${tab === key ? ' is-active' : ''}`} onClick={() => setTab(key)}>{label}</button>
-        ))}
-      </div>
-      {tab === 'plan' && <PlanSection today={today} refresh={refresh} authorized={authorized} />}
-      {tab === 'diary' && <Diary today={today} refresh={refresh} authorized={authorized} />}
+      <PhotoCapture authorized={authorized} usage={today.usage} onSaved={refresh} />
+      <Diary today={today} refresh={refresh} authorized={authorized} />
+      <details className="meal-ideas">
+        <summary>
+          <Lightbulb size={18} aria-hidden="true" />
+          <span><strong>Meal ideas</strong><small>Suggestions that fit your targets. Optional.</small></span>
+          <ChevronDown size={18} aria-hidden="true" className="summary-chevron" />
+        </summary>
+        <PlanSection today={today} refresh={refresh} authorized={authorized} />
+      </details>
       <p className="nutrition-note">Estimates only, not medical advice. With health issues, ask a doctor or dietitian.</p>
     </>
   );
@@ -209,12 +211,12 @@ function PlanSection({ today, refresh, authorized }) {
       <div className="plan-actions">
         <button type="button" className="btn-primary" disabled={busy || plansLeft === 0} onClick={generate}>
           {plan ? <RefreshCw size={16} aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
-          {busy ? ' Creating...' : plan ? ' New plan' : ' Create today\'s plan'}
+          {busy ? ' Creating...' : plan ? ' New ideas' : ' Get meal ideas'}
         </button>
-        <span className="usage" aria-live="polite">{usageText(plansLeft, plansPerDay, 'AI plans')}</span>
+        <span className="usage" aria-live="polite">{usageText(plansLeft, plansPerDay, 'idea sets')}</span>
       </div>
       {error && <p role="alert" className="form-errors">{error}</p>}
-      {!plan && <p className="detail-empty">No plan for today yet. The plan matches your calorie and protein targets.</p>}
+      {!plan && <p className="detail-empty">Ideas for a whole day that match your calorie and protein targets.</p>}
       {plan && (
         <>
           <p className="training-sub">Plan total: {macroLine(plan.total)}</p>
@@ -302,11 +304,13 @@ function Diary({ today, refresh, authorized }) {
 
   return (
     <section className="nutrition-diary" aria-label="Food diary">
-      {today.entries.length === 0 && <p className="detail-empty">Nothing logged today yet.</p>}
+      <h2 className="section-title">Today's diary</h2>
+      {today.entries.length === 0 && <p className="detail-empty">Nothing logged today yet. Snap your first meal above.</p>}
       <ul className="diary-list">
         {today.entries.map(entry => (
           <li key={entry.id} className="card diary-entry">
-            <div>
+            <SourceIcon source={entry.source} />
+            <div className="diary-text">
               <strong>{entry.description}</strong>
               <p className="training-sub">{macroLine(entry.macros)}</p>
             </div>
@@ -315,8 +319,9 @@ function Diary({ today, refresh, authorized }) {
           </li>
         ))}
       </ul>
+      <details className="manual-add">
+      <summary><Plus size={16} aria-hidden="true" /> Add food manually</summary>
       <form className="card diary-form" onSubmit={add} noValidate>
-        <h3>Add food manually</h3>
         {field('description', 'What did you eat?', { maxLength: 120, placeholder: 'e.g. Protein bar' })}
         <div className="diary-numbers">
           {field('kcal', 'kcal', { inputMode: 'numeric' })}
@@ -327,6 +332,20 @@ function Diary({ today, refresh, authorized }) {
         <button type="submit" className="btn-primary" disabled={busy}>Add to diary</button>
         {error && <p role="alert" className="form-errors">{error}</p>}
       </form>
+      </details>
     </section>
+  );
+}
+
+const SOURCE_ICONS = { photo: Camera, plan: Sparkles, manual: Pencil };
+const SOURCE_TEXT = { photo: 'From photo', plan: 'From meal ideas', manual: 'Added manually' };
+
+function SourceIcon({ source }) {
+  const Icon = SOURCE_ICONS[source] ?? Pencil;
+  return (
+    <span className="source-icon" title={SOURCE_TEXT[source]}>
+      <Icon size={18} aria-hidden="true" />
+      <span className="sr-only">{SOURCE_TEXT[source]}</span>
+    </span>
   );
 }

@@ -118,3 +118,28 @@ export function parseManualEntry(form) {
   }
   return Object.keys(errors).length ? { errors } : { value: { description, ...numbers } };
 }
+
+export const PORTIONS = [0.5, 0.75, 1, 1.25, 1.5];
+export const CONFIDENCE_TEXT = {
+  high: 'The AI is quite sure.',
+  medium: 'Rough estimate: check the portion.',
+  low: 'Uncertain: please check the numbers.',
+};
+
+export function portionLabel(factor) {
+  return { 0.5: '½', 0.75: '¾', 1: '1×', 1.25: '1¼', 1.5: '1½' }[factor] ?? `${factor}×`;
+}
+
+// Schätzung auf die gewählte Portion umrechnen (ganze Zahlen)
+export function scaleMacros(m, factor) {
+  const r = v => Math.round(v * factor);
+  return { kcal: r(m.kcal), proteinG: r(m.proteinG), carbsG: r(m.carbsG), fatG: r(m.fatG) };
+}
+
+// Tagebucheintrag aus einer geprüften Fotoschätzung
+export function photoEntry(estimate, factor, override) {
+  const m = override ?? scaleMacros(estimate.total, factor);
+  const name = (estimate.dish || 'Meal from photo').slice(0, 120);
+  return { description: name, kcal: m.kcal, protein: m.proteinG, carbs: m.carbsG, fat: m.fatG,
+    source: 'photo', confidence: estimate.confidence };
+}

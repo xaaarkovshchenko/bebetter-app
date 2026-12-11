@@ -1,13 +1,19 @@
 package de.bebetter.nutrition.web;
 
+import de.bebetter.nutrition.domain.EntrySource;
 import de.bebetter.nutrition.domain.LogEntry;
+import de.bebetter.nutrition.domain.PhotoEstimate;
 import de.bebetter.nutrition.domain.Macros;
 import de.bebetter.nutrition.domain.Plan;
 import de.bebetter.nutrition.domain.Preferences;
 import de.bebetter.nutrition.domain.Targets;
 import de.bebetter.nutrition.service.NutritionService;
 import java.util.Map;
+import java.io.IOException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,7 +30,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/nutrition")
 public class NutritionController {
 
-    public record ManualEntry(String description, Integer kcal, Integer protein, Integer carbs, Integer fat) {
+    /** source: manual (Standard) oder photo (geprüfte Fotoschätzung, dann mit confidence) */
+    public record ManualEntry(String description, Integer kcal, Integer protein, Integer carbs, Integer fat,
+                              String source, String confidence) {
     }
 
     private final NutritionService service;
@@ -77,6 +85,17 @@ public class NutritionController {
         return service.createPlan(userId(jwt), jwt.getTokenValue());
     }
 
+    @PostMapping(value = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public PhotoEstimate photo(@AuthenticationPrincipal Jwt jwt, @RequestPart("image") MultipartFile image) {
+        byte[] bytes;
+        try {
+            bytes = image.getBytes();
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose a photo.");
+        }
+        return service.estimatePhoto(userId(jwt), bytes, image.getContentType());
+    }
+
     @PostMapping("/plans/{planId}/meals/{mealId}/eaten")
     @ResponseStatus(HttpStatus.CREATED)
     public LogEntry eaten(@AuthenticationPrincipal Jwt jwt, @PathVariable long planId, @PathVariable long mealId) {
@@ -88,7 +107,9 @@ public class NutritionController {
     public LogEntry addEntry(@AuthenticationPrincipal Jwt jwt, @RequestBody ManualEntry body) {
         Macros macros = body == null || body.kcal() == null ? null : new Macros(body.kcal(),
                 orZero(body.protein()), orZero(body.carbs()), orZero(body.fat()));
-        return service.addManual(userId(jwt), body == null ? null : body.description(), macros);
+        EntrySource source = body != null && "photo".equals(body.source()) ? EntrySource.PHOTO : EntrySource.MANUAL;
+        return service.addEntry(userId(jwt), body == null ? null : body.description(), macros, source,
+                body == null ? null : body.confidence());
     }
 
     @DeleteMapping("/log/{entryId}")

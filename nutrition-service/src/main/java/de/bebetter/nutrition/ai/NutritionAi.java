@@ -1,6 +1,7 @@
 package de.bebetter.nutrition.ai;
 
 import de.bebetter.nutrition.domain.Meal;
+import de.bebetter.nutrition.domain.PhotoEstimate;
 import java.util.List;
 
 /**
@@ -14,4 +15,10 @@ public interface NutritionAi {
 
     /** Schlägt je Mahlzeit ein Gericht vor, das zu den vorgegebenen Zielen passt. */
     List<Meal> planMeals(MealPlanRequest request);
+
+    /**
+     * Schätzt Gericht, Portion, kcal und Makros auf einem Foto.
+     * Wirft NotFoodException, wenn auf dem Bild kein Essen zu sehen ist.
+     */
+    PhotoEstimate estimatePhoto(byte[] image, String mimeType);
 }

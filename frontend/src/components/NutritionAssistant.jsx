@@ -43,15 +43,16 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
     <section className="card assistant" aria-label="Nutrition assistant">
       <ol className="chat" aria-live="polite">
         <Bubble>
-          Hi! I'm your nutrition assistant. Before I can plan your meals, I need a few answers.
-          Your age, height, weight, goal and training days I already take from your profile.
+          Hi! I'm your nutrition assistant. Just take a photo of everything you eat and I'll estimate the
+          calories and macros. First I need a few answers to set your daily targets. Your age, height, weight,
+          goal and training days I already take from your profile.
         </Bubble>
 
         {!consented && (
           <Bubble>
-            <strong>One thing first:</strong> The meal plans and photo estimates are made with Google Gemini
+            <strong>One thing first:</strong> Photo estimates and meal ideas are made with Google Gemini
             (free tier). Google may use what is sent to improve its products. Only your answers here, your
-            body data and goal (and later your food photos) are sent; never your name or email.
+            body data, goal and your food photos are sent; never your name or email. Photos are not stored in BeBetter.
             <div className="chat-actions">
               <button type="button" className="btn-primary" disabled={busy} onClick={agree}>I understand and agree</button>
               <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>Not now</button>

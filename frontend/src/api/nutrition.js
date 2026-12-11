@@ -9,3 +9,9 @@ export const markEaten = (authorized, planId, mealId) =>
   authorized(`/nutrition/plans/${planId}/meals/${mealId}/eaten`, { method: 'POST' });
 export const addLogEntry = (authorized, body) => authorized('/nutrition/log', { method: 'POST', body });
 export const deleteLogEntry = (authorized, id) => authorized(`/nutrition/log/${id}`, { method: 'DELETE' });
+// Foto als multipart; die KI braucht je nach Bild einige Sekunden
+export function estimatePhoto(authorized, blob) {
+  const body = new FormData();
+  body.append('image', blob, 'meal.jpg');
+  return authorized('/nutrition/photo', { method: 'POST', body, timeout: 60000 });
+}

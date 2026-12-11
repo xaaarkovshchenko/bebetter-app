@@ -17,8 +17,8 @@ nutrition:
   # Haupt-Backend, von dem das Profil (Alter, Größe, Gewicht, Ziel, Trainingstage) gelesen wird
   backend-url: ${BACKEND_URL:http://localhost:8080}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
-  # KI-Anbieter: fake (feste Beispieldaten, ohne Key) oder gemini (ab PR 2)
-  ai-provider: ${AI_PROVIDER:fake}
+  # KI-Anbieter: auto (Gemini, wenn GEMINI_API_KEY gesetzt ist, sonst Platzhalter), gemini oder fake
+  ai-provider: ${AI_PROVIDER:auto}
   # Tageslimits pro Nutzer (Free Tier von Gemini ist begrenzt)
   plans-per-day: ${NUTRITION_PLANS_PER_DAY:5}
   photos-per-day: ${NUTRITION_PHOTOS_PER_DAY:20}

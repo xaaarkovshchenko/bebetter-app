@@ -1,6 +1,8 @@
 package de.bebetter.nutrition.service;
 
+import de.bebetter.nutrition.ai.AiUnavailableException;
 import de.bebetter.nutrition.ai.MealPlanRequest;
+import de.bebetter.nutrition.ai.NotFoodException;
 import de.bebetter.nutrition.ai.NoMealFitsException;
 import de.bebetter.nutrition.ai.NutritionAi;
 import de.bebetter.nutrition.config.NutritionProperties;
@@ -9,6 +11,7 @@ import de.bebetter.nutrition.domain.LogEntry;
 import de.bebetter.nutrition.domain.Macros;
 import de.bebetter.nutrition.domain.Meal;
 import de.bebetter.nutrition.domain.MealSlot;
+import de.bebetter.nutrition.domain.PhotoEstimate;
 import de.bebetter.nutrition.domain.Plan;
 import de.bebetter.nutrition.domain.Preferences;
 import de.bebetter.nutrition.domain.Targets;
@@ -118,7 +121,7 @@ public class NutritionService {
         LocalDate day = today();
         if (!store.tryUse(userId, day, USE_PLAN, props.plansPerDay()))
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
-                    "You have used all " + props.plansPerDay() + " AI plans for today. Try again tomorrow.");
+                    "You have used all " + props.plansPerDay() + " meal idea sets for today. Try again tomorrow.");
 
         MealPlanRequest request = new MealPlanRequest(targets.daily(), slots(targets.daily(), prefs.mealsPerDay()),
                 targets.goal(), prefs.diet(), prefs.allergies(), InputGuard.dislikes(prefs.dislikes()),
@@ -129,10 +132,38 @@ public class NutritionService {
         } catch (NoMealFitsException e) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
                     "No " + e.slot().code() + " fits your preferences. Please remove a dislike or allergy.");
+        } catch (AiUnavailableException e) {
+            throw aiDown(e);
         }
         check(meals, targets.daily());
         long id = store.savePlan(userId, day, targets.daily(), ai.modelName(), meals, OffsetDateTime.now(clock));
         return store.latestPlan(userId, day).filter(p -> p.id() == id).orElseThrow();
+    }
+
+    /** Schätzt ein Essensfoto. Gespeichert wird nichts; scheitert die KI, zählt die Anfrage nicht. */
+    @Transactional
+    public PhotoEstimate estimatePhoto(long userId, byte[] image, String contentType) {
+        requireConsent(userId);
+        String mime = PhotoCheck.mimeType(image, contentType);
+        if (!store.tryUse(userId, today(), USE_PHOTO, props.photosPerDay()))
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
+                    "You have used all " + props.photosPerDay() + " photo estimates for today. "
+                            + "You can still add food manually.");
+        try {
+            return ai.estimatePhoto(image, mime);
+        } catch (NotFoodException e) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "I couldn't recognize any food on this photo. Please try another one.");
+        } catch (AiUnavailableException e) {
+            throw aiDown(e);
+        }
+    }
+
+    private static ApiException aiDown(AiUnavailableException e) {
+        return e.rateLimited()
+                ? new ApiException(HttpStatus.TOO_MANY_REQUESTS,
+                        "The AI's free limit is reached for now. Please try again in a few minutes.")
+                : new ApiException(HttpStatus.BAD_GATEWAY, "The AI is not available right now. Please try again.");
     }
 
     public LogEntry markEaten(long userId, long planId, long mealId) {
@@ -145,6 +176,15 @@ public class NutritionService {
     }
 
     public LogEntry addManual(long userId, String description, Macros macros) {
+        return addEntry(userId, description, macros, EntrySource.MANUAL, null);
+    }
+
+    /** Eintrag von Hand oder aus einer geprüften Fotoschätzung (source photo + confidence). */
+    public LogEntry addEntry(long userId, String description, Macros macros, EntrySource source, String confidence) {
+        if (source == EntrySource.PLAN)
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid input.");
+        String conf = source == EntrySource.PHOTO && List.of("low", "medium", "high").contains(confidence)
+                ? confidence : null;
         String text = description == null ? "" : description.trim().replaceAll("\\s+", " ");
         if (text.isEmpty() || text.length() > 120)
             throw new ApiException(HttpStatus.BAD_REQUEST, "Please check your input.",
@@ -155,8 +195,8 @@ public class NutritionService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Please check your input.",
                     Map.of("kcal", "Enter realistic values (kcal 0–5000, grams 0–500)."));
         LocalDate day = today();
-        long id = store.addEntry(userId, day, EntrySource.MANUAL, text, macros, null, OffsetDateTime.now(clock));
-        return new LogEntry(id, day, EntrySource.MANUAL, text, macros, null);
+        long id = store.addEntry(userId, day, source, text, macros, conf, OffsetDateTime.now(clock));
+        return new LogEntry(id, day, source, text, macros, conf);
     }
 
     public void deleteEntry(long userId, long entryId) {

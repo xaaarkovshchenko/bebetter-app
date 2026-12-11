@@ -6,6 +6,7 @@ import de.bebetter.nutrition.domain.Ingredient;
 import de.bebetter.nutrition.domain.Macros;
 import de.bebetter.nutrition.domain.Meal;
 import de.bebetter.nutrition.domain.MealSlot;
+import de.bebetter.nutrition.domain.PhotoEstimate;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -151,6 +152,18 @@ public class FakeNutritionAi implements NutritionAi {
             position++;
         }
         return meals;
+    }
+
+    /** Ohne echte KI: immer dieselbe Beispielschätzung, deutlich als Demo gekennzeichnet. */
+    @Override
+    public PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
+        List<PhotoEstimate.Item> items = List.of(
+                new PhotoEstimate.Item("Wholegrain pasta, cooked", 250, new Macros(375, 15, 75, 3)),
+                new PhotoEstimate.Item("Tomato sauce", 150, new Macros(60, 2, 11, 1)),
+                new PhotoEstimate.Item("Parmesan", 10, new Macros(40, 4, 0, 3)));
+        Macros total = items.stream().map(PhotoEstimate.Item::macros).reduce(Macros.ZERO, Macros::plus);
+        return new PhotoEstimate("Pasta with tomato sauce (demo)", items, total, "low",
+                "Demo estimate: no AI key is set, so the photo was not analysed.");
     }
 
     private static boolean fits(Recipe recipe, MealPlanRequest request) {
