@@ -3,6 +3,7 @@ import { Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadRecords } from '../api/plan.js';
 import { muscleGroupName, resultText, shortDate } from '../utils/planSummary.js';
+import { RECORD_MODE, RECORD_MODE_TEXT, headlineRecord, otherRecord } from '../utils/recordMode.js';
 import { inCategory, matchesQuery, sortRecords } from '../utils/catalogFilter.js';
 import MuscleChips from '../components/MuscleChips.jsx';
 import SearchBar from '../components/SearchBar.jsx';
@@ -40,8 +41,7 @@ export default function RecordsPage() {
       <header className="training-header">
         <div>
           <h1 className="training-title">Personal bests</h1>
-          <p className="training-sub">Your best set per exercise, compared with
-            weight × (1 + reps ÷ 30). Bodyweight exercises: most repetitions.</p>
+          <p className="training-sub">{RECORD_MODE_TEXT[RECORD_MODE]}</p>
         </div>
       </header>
 
@@ -70,23 +70,43 @@ export default function RecordsPage() {
         <p className="detail-empty">No exercise matches these filters.</p>
       )}
       <ul className="records-grid">
-        {shown.map(r => (
-          <li key={r.exerciseId} className="record-card">
-            <StillImage url={r.imageUrl} />
-            <div className="record-body">
-              <span className="records-name">{r.name || r.exerciseId}</span>
-              <span className="catalog-meta">{muscleGroupName(r.muscleGroup)}
-                {' · '}{r.trainings === 1 ? '1 training' : `${r.trainings} trainings`}</span>
-              <span className="records-best">
-                <Trophy size={14} aria-hidden="true" /> {resultText(r.best, r.loadType)}
-                <small> · {shortDate(r.best.date)}</small>
-              </span>
-              <span className="records-last">Last: {resultText(r.last, r.loadType)}
-                {r.last?.date && <small> · {shortDate(r.last.date)}</small>}</span>
-            </div>
-          </li>
-        ))}
+        {shown.map(r => <RecordCard key={r.exerciseId} record={r} />)}
       </ul>
     </div>
+  );
+}
+
+// Eine Übung: Bild, großer Rekord (Gewicht betont), darunter Zusatzinfos
+function RecordCard({ record: r }) {
+  const main = headlineRecord(r);
+  const other = otherRecord(r);
+  const weighted = main?.weight != null && r.loadType !== 'BODYWEIGHT';
+  return (
+    <li className="record-card">
+      <StillImage url={r.imageUrl} />
+      <div className="record-body">
+        <span className="records-name">{r.name || r.exerciseId}</span>
+        <span className="catalog-meta">{muscleGroupName(r.muscleGroup)}
+          {' · '}{r.trainings === 1 ? '1 training' : `${r.trainings} trainings`}</span>
+        <div className="record-main" aria-label={`Record: ${resultText(main, r.loadType)}`}>
+          <Trophy size={20} aria-hidden="true" />
+          {weighted ? (
+            <>
+              <span className="record-weight">{Number(main.weight)}<small> kg</small></span>
+              <span className="record-reps">
+                {r.loadType === 'ASSISTED' && 'assistance '}× {main.reps}
+              </span>
+            </>
+          ) : (
+            <span className="record-weight">{main.reps}<small> reps</small></span>
+          )}
+          <span className="record-date">{shortDate(main.date)}</span>
+        </div>
+        {other && <span className="record-extra">{other.label}: {resultText(other.result, r.loadType)}
+          {' · '}{shortDate(other.result.date)}</span>}
+        <span className="records-last">Last: {resultText(r.last, r.loadType)}
+          {r.last?.date && <small> · {shortDate(r.last.date)}</small>}</span>
+      </div>
+    </li>
   );
 }

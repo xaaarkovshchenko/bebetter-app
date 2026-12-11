@@ -520,6 +520,12 @@ class TrainingIntegrationTest {
         var e = exerciseOf(1, 2);
         assertEquals(60.0, e.get("best").get("weight").asDouble());
         assertEquals(90.0, e.get("last").get("weight").asDouble());
+        // Schwerster Satz getrennt vom Vergleichswert: 90 kg
+        var records = json.readTree(mvc.perform(get("/records").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(60.0, records.get(0).get("best").get("weight").asDouble());
+        assertEquals(90.0, records.get(0).get("heaviest").get("weight").asDouble());
+        assertEquals(10, records.get(0).get("heaviest").get("reps").asInt());
     }
 
     // ---- Alternative ----

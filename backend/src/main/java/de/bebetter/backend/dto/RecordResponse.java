@@ -5,5 +5,5 @@ package de.bebetter.backend.dto;
  * trainings = wie oft ein Ergebnis für diese Übung eingetragen wurde.
  */
 public record RecordResponse(String exerciseId, String name, String muscleGroup,
-                             String loadType, ResultDto best, ResultDto last,
+                             String loadType, ResultDto best, ResultDto heaviest, ResultDto last,
                              String imageUrl, int trainings) {}

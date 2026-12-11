@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CircleCheck, RotateCcw, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadCatalog } from '../api/plan.js';
 import { muscleGroupName } from '../utils/planSummary.js';
@@ -70,32 +71,29 @@ export default function CatalogPage() {
           activeFilters={activeFilterCount(filter, PANEL_KEYS)} />
         {panel && (
           <div className="filter-panel">
-            <label>
-              <span>Equipment</span>
-              <select value={filter.equipment} onChange={e => set('equipment', e.target.value)}>
-                <option value="all">All equipment</option>
-                {Object.entries(EQUIPMENT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>Level</span>
-              <select value={filter.level} onChange={e => set('level', e.target.value)}>
-                <option value="all">All levels</option>
-                <option value="beginner">Beginner friendly</option>
-                <option value="advanced">Advanced only</option>
-              </select>
-            </label>
-            <label className="catalog-check">
-              <input type="checkbox" checked={filter.favoritesOnly}
-                onChange={e => set('favoritesOnly', e.target.checked)} /> Favorites only
-            </label>
-            <label className="catalog-check">
-              <input type="checkbox" checked={filter.fitsOnly}
-                onChange={e => set('fitsOnly', e.target.checked)} /> Fits my equipment
-            </label>
-            {activeFilterCount(filter) > 0 && (
-              <button type="button" className="link-action" onClick={() => setFilter(EMPTY_FILTER)}>
-                Reset filters
+            <OptionGroup label="Equipment" value={filter.equipment} onChange={v => set('equipment', v)}
+              options={[['all', 'All'], ...Object.entries(EQUIPMENT_LABELS)]} />
+            <OptionGroup label="Level" value={filter.level} onChange={v => set('level', v)}
+              options={[['all', 'All levels'], ['beginner', 'Beginner friendly'], ['advanced', 'Advanced only']]} />
+            <div className="option-group">
+              <span className="option-label">Show</span>
+              <div className="option-chips">
+                <button type="button" aria-pressed={filter.favoritesOnly}
+                  className={`option-chip${filter.favoritesOnly ? ' is-active' : ''}`}
+                  onClick={() => set('favoritesOnly', !filter.favoritesOnly)}>
+                  <Star size={16} aria-hidden="true" /> Favorites only
+                </button>
+                <button type="button" aria-pressed={filter.fitsOnly}
+                  className={`option-chip${filter.fitsOnly ? ' is-active' : ''}`}
+                  onClick={() => set('fitsOnly', !filter.fitsOnly)}>
+                  <CircleCheck size={16} aria-hidden="true" /> Fits my equipment
+                </button>
+              </div>
+            </div>
+            {activeFilterCount(filter, PANEL_KEYS) > 0 && (
+              <button type="button" className="filter-reset"
+                onClick={() => setFilter(f => ({ ...EMPTY_FILTER, category: f.category, query: f.query }))}>
+                <RotateCcw size={15} aria-hidden="true" /> Reset filters
               </button>
             )}
           </div>
@@ -120,6 +118,23 @@ export default function CatalogPage() {
         </section>
       ))}
       {selected && <CatalogModal item={selected} close={() => setSelected(null)} onChanged={reload} />}
+    </div>
+  );
+}
+
+// Auswahl als Chips (ersetzt native Selects im Filterfeld)
+function OptionGroup({ label, value, onChange, options }) {
+  return (
+    <div className="option-group" role="radiogroup" aria-label={label}>
+      <span className="option-label">{label}</span>
+      <div className="option-chips">
+        {options.map(([key, text]) => (
+          <button key={key} type="button" role="radio" aria-checked={value === key}
+            className={`option-chip${value === key ? ' is-active' : ''}`} onClick={() => onChange(key)}>
+            {text}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
