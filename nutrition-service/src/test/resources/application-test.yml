@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: ${NUTRITION_TEST_DB_URL:jdbc:postgresql://localhost:5434/bebetter_nutrition_test}
+    username: bebetter
+    password: bebetter
+JWT_SECRET: test-only-secret-at-least-thirty-two-bytes-long

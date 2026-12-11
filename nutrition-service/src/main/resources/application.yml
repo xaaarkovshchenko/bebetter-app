@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: bebetter-nutrition
+  datasource:
+    url: ${NUTRITION_DB_URL:jdbc:postgresql://localhost:5434/bebetter_nutrition}
+    username: ${NUTRITION_DB_USERNAME:bebetter}
+    password: ${NUTRITION_DB_PASSWORD:bebetter}
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 6MB
+
+server:
+  port: ${NUTRITION_PORT:8081}
+
+nutrition:
+  # Haupt-Backend, von dem das Profil (Alter, Größe, Gewicht, Ziel, Trainingstage) gelesen wird
+  backend-url: ${BACKEND_URL:http://localhost:8080}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # KI-Anbieter: fake (feste Beispieldaten, ohne Key) oder gemini (ab PR 2)
+  ai-provider: ${AI_PROVIDER:fake}
+  # Tageslimits pro Nutzer (Free Tier von Gemini ist begrenzt)
+  plans-per-day: ${NUTRITION_PLANS_PER_DAY:5}
+  photos-per-day: ${NUTRITION_PHOTOS_PER_DAY:20}
+  zone: Europe/Berlin

@@ -37,6 +37,14 @@ Frontend (zweites Terminal):
     npm ci
     npm run dev
 
+Ernährungsdienst (drittes Terminal, gleicher `JWT_SECRET` wie das Backend; Details in
+[docs/ERNAEHRUNG.md](docs/ERNAEHRUNG.md)):
+
+    mvn -f nutrition-service/pom.xml spring-boot:run
+
+Health: http://localhost:8081/nutrition/health. `docker compose up -d` startet dafür die zweite
+Datenbank `nutrition-db` (Port 5434).
+
 Browser: http://localhost:5173. Lokal bleibt `VITE_API_URL` leer (Vite-Proxy); die Admin-Übergabe
 nutzt dann http://localhost:8080. `FRONTEND_URL` ist lokal http://localhost:5173.
 
@@ -48,6 +56,7 @@ danach `ADMIN_BOOTSTRAP_ENABLED` und `ADMIN_PASSWORD` wieder entfernen.
 Testdatenbank `bebetter_test` (einmalig angelegt, siehe docs/SETUP.md).
 
     mvn -B -f backend/pom.xml clean verify
+    mvn -B -f nutrition-service/pom.xml clean verify
     cd frontend
     npm ci
     npm test
@@ -71,6 +80,6 @@ Admin-Session und Logout-Sperrliste liegen im Backendprozess (nach Neustart neu 
 [API](docs/API.md) · [Setup](docs/SETUP.md) · [Nutzerhandbuch](docs/NUTZERHANDBUCH.md) · 
 [Sprint-6-Abnahme](docs/SPRINT-6-abnahme.md) · 
 [Deployment und App-Adressen](docs/DEPLOYMENT.md) · [Release](docs/RELEASE.md) · 
-[Release-Protokoll](docs/RELEASE-PROTOKOLL.md) · [docs/KI-LOG.md](docs/KI-LOG.md)
+[Release-Protokoll](docs/RELEASE-PROTOKOLL.md) · [Ernährung](docs/ERNAEHRUNG.md) · [docs/KI-LOG.md](docs/KI-LOG.md)
 
 Secrets, Tokens, Passwörter und Datenbankadressen werden nie committed.

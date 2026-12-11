@@ -12,6 +12,7 @@ import './style.css';
 import ProfilePage from './pages/ProfilePage.jsx';
 import RecordsPage from './pages/RecordsPage.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
+import NutritionPage from './pages/NutritionPage.jsx';
 import { CalendarDays, Target, TrendingUp } from 'lucide-react';
 import AppNav, { Brand } from './components/AppNav.jsx';
 import heroImage from './assets/auth-hero.webp';
@@ -106,6 +107,7 @@ export default function App() {
               <Route path="/training" element={<RequireAuth><TrainingPage /></RequireAuth>} />
               <Route path="/records" element={<RequireAuth><RecordsPage /></RequireAuth>} />
               <Route path="/catalog" element={<RequireAuth><CatalogPage /></RequireAuth>} />
+              <Route path="/nutrition" element={<RequireAuth><NutritionPage /></RequireAuth>} />
               <Route path="/session/:id" element={<RequireAuth><SessionPage /></RequireAuth>} />
               <Route path="*" element={<p>Page not found.</p>} />
             </Routes>

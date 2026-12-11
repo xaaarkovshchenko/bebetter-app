@@ -1,0 +1,103 @@
+package de.bebetter.nutrition.web;
+
+import de.bebetter.nutrition.domain.LogEntry;
+import de.bebetter.nutrition.domain.Macros;
+import de.bebetter.nutrition.domain.Plan;
+import de.bebetter.nutrition.domain.Preferences;
+import de.bebetter.nutrition.domain.Targets;
+import de.bebetter.nutrition.service.NutritionService;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/nutrition")
+public class NutritionController {
+
+    public record ManualEntry(String description, Integer kcal, Integer protein, Integer carbs, Integer fat) {
+    }
+
+    private final NutritionService service;
+
+    public NutritionController(NutritionService service) {
+        this.service = service;
+    }
+
+    private static long userId(Jwt jwt) {
+        try {
+            return Long.parseLong(jwt.getSubject());
+        } catch (NumberFormatException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Token is wrong.");
+        }
+    }
+
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        return Map.of("status", "UP");
+    }
+
+    @GetMapping("/status")
+    public NutritionService.Status status(@AuthenticationPrincipal Jwt jwt) {
+        return service.status(userId(jwt));
+    }
+
+    @PostMapping("/consent")
+    public NutritionService.Status consent(@AuthenticationPrincipal Jwt jwt) {
+        return service.giveConsent(userId(jwt));
+    }
+
+    @PutMapping("/preferences")
+    public Preferences preferences(@AuthenticationPrincipal Jwt jwt, @RequestBody Preferences body) {
+        return service.savePreferences(userId(jwt), body);
+    }
+
+    @GetMapping("/targets")
+    public Targets targets(@AuthenticationPrincipal Jwt jwt) {
+        return service.targets(userId(jwt), jwt.getTokenValue());
+    }
+
+    @GetMapping("/today")
+    public NutritionService.Today today(@AuthenticationPrincipal Jwt jwt) {
+        return service.overview(userId(jwt), jwt.getTokenValue());
+    }
+
+    @PostMapping("/plans")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Plan createPlan(@AuthenticationPrincipal Jwt jwt) {
+        return service.createPlan(userId(jwt), jwt.getTokenValue());
+    }
+
+    @PostMapping("/plans/{planId}/meals/{mealId}/eaten")
+    @ResponseStatus(HttpStatus.CREATED)
+    public LogEntry eaten(@AuthenticationPrincipal Jwt jwt, @PathVariable long planId, @PathVariable long mealId) {
+        return service.markEaten(userId(jwt), planId, mealId);
+    }
+
+    @PostMapping("/log")
+    @ResponseStatus(HttpStatus.CREATED)
+    public LogEntry addEntry(@AuthenticationPrincipal Jwt jwt, @RequestBody ManualEntry body) {
+        Macros macros = body == null || body.kcal() == null ? null : new Macros(body.kcal(),
+                orZero(body.protein()), orZero(body.carbs()), orZero(body.fat()));
+        return service.addManual(userId(jwt), body == null ? null : body.description(), macros);
+    }
+
+    @DeleteMapping("/log/{entryId}")
+    public Map<String, String> deleteEntry(@AuthenticationPrincipal Jwt jwt, @PathVariable long entryId) {
+        service.deleteEntry(userId(jwt), entryId);
+        return Map.of("message", "Entry deleted.");
+    }
+
+    private static int orZero(Integer value) {
+        return value == null ? 0 : value;
+    }
+}

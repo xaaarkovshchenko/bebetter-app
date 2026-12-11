@@ -1,0 +1,11 @@
+// Ernährungsdienst (eigener Microservice, lokal über den Vite-Proxy /nutrition → Port 8081)
+export const loadNutritionStatus = authorized => authorized('/nutrition/status');
+export const giveAiConsent = authorized => authorized('/nutrition/consent', { method: 'POST' });
+export const savePreferences = (authorized, body) => authorized('/nutrition/preferences', { method: 'PUT', body });
+export const loadToday = authorized => authorized('/nutrition/today');
+// Ein Plan kann bei einer echten KI einige Sekunden dauern
+export const createPlan = authorized => authorized('/nutrition/plans', { method: 'POST', timeout: 60000 });
+export const markEaten = (authorized, planId, mealId) =>
+  authorized(`/nutrition/plans/${planId}/meals/${mealId}/eaten`, { method: 'POST' });
+export const addLogEntry = (authorized, body) => authorized('/nutrition/log', { method: 'POST', body });
+export const deleteLogEntry = (authorized, id) => authorized(`/nutrition/log/${id}`, { method: 'DELETE' });

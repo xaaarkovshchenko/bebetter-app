@@ -15,5 +15,24 @@ services:
       timeout: 5s
       retries: 10
 
+  # Eigene Datenbank des Ernährungsdienstes (Microservice: eigene Daten)
+  nutrition-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: bebetter_nutrition
+      POSTGRES_USER: bebetter
+      POSTGRES_PASSWORD: bebetter
+    ports:
+      - "5434:5432"
+    volumes:
+      - bebetter-nutrition-data:/var/lib/postgresql/data
+      - ./database/nutrition-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bebetter -d bebetter_nutrition"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   bebetter-db-data:
+  bebetter-nutrition-data:
