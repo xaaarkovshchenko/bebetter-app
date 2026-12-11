@@ -100,8 +100,8 @@ class PlanIntegrationTest {
             for (var e : s.get("exercises")) {
                 assertTrue(ids.add(e.get("exerciseId").asText()));
                 assertEquals(2, e.get("sets").asInt());          // Gesundheit: 2 Sätze
-                assertEquals("12-15", e.get("reps").asText());
-                assertEquals(12, e.get("repTarget").asInt());     // Start am unteren Rand
+                assertEquals("15", e.get("reps").asText());
+                assertEquals(15, e.get("repTarget").asInt());     // feste Wiederholungszahl
                 assertFalse(e.get("name").isNull());              // Name aus dem Katalog
 
                 if (e.get("bodyweight").asBoolean()) {

@@ -35,28 +35,42 @@ Stand: Dezember 2026. Ersetzt die ExerciseDB-Anbindung und die 5-%-Regel aus der
   Grundübung der Varianten-Kette). Im Alternative-Dialog stehen Lieblingsübungen zuerst.
 
 ## Sätze und Wiederholungen
+Feste Wiederholungszahl je Ziel (kein Bereich mehr):
+
 | Ziel | Sätze × Wdh. |
 |---|---|
-| Muskelaufbau | 3 × 8–12 |
-| Fettabbau | 3 × 12–15 |
-| Gesundheit | 2 × 12–15 |
+| Muskelaufbau | 3 × 10 |
+| Fettabbau | 3 × 15 |
+| Gesundheit | 2 × 15 |
 
 ## Startgewicht
 Startfaktor der Übung × effektive Körpermasse × Faktoren für Level, Geschlecht, Alter und Ziel,
 auf die nächste verfügbare Gewichtsstufe abgerundet. BMI über 25 zählt nur zur Hälfte, BMI unter 18,5 mit 0,9.
 
 ## Ergebnis eintragen
-Bester Satz als Gewicht + Wiederholungen aus demselben Satz, „erledigt“ und „alle Sätze am oberen Ende“.
+Nur Gewicht und erreichte Wiederholungen, keine Häkchen. Mit Ergebnis gilt die Übung als erledigt;
+„Ziel erreicht“ berechnet der Server selbst (Wiederholungen ≥ Wiederholungsziel).
 Gespeichert werden **letztes Ergebnis** und **Bestleistung** getrennt; die ganze Historie bleibt erhalten.
 Vergleichswert: Gewicht × (1 + Wdh./30), ungerundet; bei Gleichstand bleibt die alte Bestleistung.
 Körpergewicht: mehr Wiederholungen. Assistiert: weniger Unterstützung, dann mehr Wiederholungen.
 
-## Progression (Doppelprogression)
-- Oben in allen Sätzen erreicht → nächste Gewichtsstufe (Muskelaufbau ≈ +5 %), Wiederholungen wieder unten.
-- Im Bereich → gleiches Gewicht, eine Wiederholung mehr als Ziel.
-- Unter dem Bereich → eine Stufe leichter.
-- Verpasste Trainings → keine Steigerung; erst nach ≥ 3 Wochen Pause ca. −10 %.
-- Körpergewicht: am oberen Ende → schwerere Variante; deutlich darunter → leichtere Variante.
+## Progression (Gewicht aus erreichten Wiederholungen)
+Grenzen aus der Zielzahl Z: deutlich darüber = 1,2 × Z, darunter = 0,8 × Z
+(Muskelaufbau 12 / 10 / 8, Fettabbau und Gesundheit 18 / 15 / 12).
+
+| Erreichte Wdh. (Muskelaufbau) | Nächstes Gewicht |
+|---|---|
+| 12 oder mehr | deutlich steigern: × 1,075 (≈ +5–10 %), aufgerundet auf die nächste Stufe, mindestens eine Stufe |
+| 10–11 (Ziel erreicht) | eine Gewichtsstufe höher |
+| 8–9 | gleiches Gewicht |
+| unter 8 | eine Stufe leichter |
+
+- Das Wiederholungsziel bleibt immer die feste Zahl. Gibt es keine höhere Stufe, bleibt das Gewicht.
+- Assistierte Übungen spiegelbildlich (weniger Unterstützung = schwerer).
+- Verpasste Trainings → keine Änderung; erst nach ≥ 3 Wochen Pause ca. −10 %.
+- Körpergewicht: ab 12 (18) → schwerere Variante; unter 8 (12) → leichtere Variante;
+  sonst Ziel = erreichte Wdh. + 1 (höchstens doppelte Zielzahl).
+- Pläne, die vor dieser Änderung erstellt wurden, behalten ihre Werte bis zum nächsten Wochenwechsel.
 
 ## Wochen-Simulation
 Admin gibt einzelnen Konten unter „Accounts“ die Simulation frei. Diese Nutzer können auf der

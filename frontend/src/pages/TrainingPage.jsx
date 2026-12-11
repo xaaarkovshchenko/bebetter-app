@@ -111,11 +111,11 @@ export default function TrainingPage() {
               <ul>
                 <li>Three full-body sessions per week: 5 exercises for beginners, 6 for advanced. Chest and back are trained three times, legs, shoulders and core twice.</li>
                 <li>Exercises rotate every week and fit your goal, level and equipment. Use "Alternative" to swap an exercise for another one of the same muscle group.</li>
-                <li>Muscle gain: 3 sets of 8–12. Fat loss: 3 sets of 12–15. Health: 2 sets of 12–15.</li>
-                <li>After each exercise, enter the weight and repetitions of your best set. Tick "all sets" only if you reached the top of the range in every set.</li>
-                <li>Muscle gain: first add repetitions up to 12, then about +5 % weight (next available weight). Fat loss and health: add repetitions up to 15, then the next weight step.</li>
-                <li>Below the range, the next suggestion goes one weight step down. Missed sessions change nothing; after a break of 3 weeks or more you restart with about 10 % less.</li>
-                <li>Bodyweight exercises progress through repetitions and harder variants.</li>
+                <li>Muscle gain: 3 sets of 10. Fat loss: 3 sets of 15. Health: 2 sets of 15.</li>
+                <li>After each exercise, enter only the weight and the repetitions you managed.</li>
+                <li>Your repetitions set the next weight (muscle gain, for 15-rep goals 18 / 15 / 12): 12 or more → about +5 to 10 %; 10–11 → one weight step up; 8–9 → same weight again; under 8 → one step down.</li>
+                <li>Missed sessions change nothing; after a break of 3 weeks or more you restart with about 10 % less.</li>
+                <li>Bodyweight exercises: 12 or more (18) → harder variant, under 8 (12) → easier variant, otherwise one more repetition.</li>
                 <li>Changes to your profile apply from the next Monday.</li>
               </ul>
             </div>

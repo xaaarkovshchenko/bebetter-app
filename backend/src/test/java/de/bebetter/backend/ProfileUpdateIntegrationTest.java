@@ -36,7 +36,7 @@ class ProfileUpdateIntegrationTest extends Sprint5Support {
         for (var s : next.get("sessions")) {
             for (var e : s.get("exercises")) {
                 assertEquals(3, e.get("sets").asInt());
-                assertEquals("8-12", e.get("reps").asText());
+                assertEquals("10", e.get("reps").asText());
                 assertTrue(e.get("mark").isNull());
             }
         }

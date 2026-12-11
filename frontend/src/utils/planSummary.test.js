@@ -205,6 +205,7 @@ test('exerciseTarget: Kurzhantel pro Hand, Gerät ohne Zusatz, Gewicht als Zahl'
     assert.deepEqual(exerciseTarget({ ...base, weight: 11.0, equipment: 'dumbbell' }),
         { name: 'dumbbell bench press', scheme: '3 × 8–12', load: '11 kg per hand' });
     assert.equal(exerciseTarget({ ...base, weight: '4.5', equipment: 'dumbbell' }).load, '4.5 kg per hand');
+    assert.equal(exerciseTarget({ ...base, repTarget: 8 }).scheme, '3 × 8 reps');
     assert.equal(exerciseTarget({ ...base, weight: 25, equipment: 'leverage machine' }).load, '25 kg');
     assert.equal(exerciseTarget({ ...base, weight: 25, equipment: null }).load, '25 kg');
 });
@@ -255,7 +256,7 @@ test('exerciseTarget: neues Format mit Wiederholungsziel und Lastart', () => {
     const e = { exerciseId: 'leg_press', name: 'Leg Press', sets: 3, reps: '8-12', repTarget: 10,
         weight: 60, bodyweight: false, loadType: 'TOTAL' };
     assert.deepEqual(exerciseTarget(e),
-        { name: 'Leg Press', scheme: '3 × 10 reps (range 8–12)', load: '60 kg' });
+        { name: 'Leg Press', scheme: '3 × 10 reps', load: '60 kg' });
     assert.equal(loadText(12, 'PER_HAND'), '12 kg per hand');
     assert.equal(loadText(30, 'ASSISTED'), '30 kg assistance');
     assert.equal(loadText(null, 'BODYWEIGHT'), 'Bodyweight');

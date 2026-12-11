@@ -149,7 +149,7 @@ export function exerciseTarget(exercise) {
   return {
     name: exercise.name || `Exercise ${exercise.exerciseId}`,
     scheme: exercise.repTarget
-      ? `${exercise.sets} × ${exercise.repTarget} reps (range ${range})`
+      ? `${exercise.sets} × ${exercise.repTarget} reps`
       : `${exercise.sets} × ${range}`,
     load,
   };
