@@ -8,15 +8,18 @@ import de.bebetter.backend.dto.PlanResponse;
 import de.bebetter.backend.dto.RecordResponse;
 import de.bebetter.backend.dto.SwapRequest;
 import de.bebetter.backend.service.PlanGenerator;
+import de.bebetter.backend.service.FavoriteService;
 import de.bebetter.backend.service.PlanService;
 import de.bebetter.backend.service.RecordService;
 import de.bebetter.backend.service.WeekChangeService;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,9 +30,12 @@ public class PlanController {
     private final PlanService plans;
     private final WeekChangeService weekChange;
     private final RecordService records;
+    private final FavoriteService favorites;
 
     public PlanController(PlanGenerator generator, PlanService plans,
-                          WeekChangeService weekChange, RecordService records) {
+                          WeekChangeService weekChange, RecordService records,
+                          FavoriteService favorites) {
+        this.favorites = favorites;
         this.generator = generator;
         this.plans = plans;
         this.weekChange = weekChange;
@@ -69,5 +75,23 @@ public class PlanController {
     @GetMapping("/records")
     public List<RecordResponse> records(@AuthenticationPrincipal Jwt jwt) {
         return records.list(Long.valueOf(jwt.getSubject()));
+    }
+
+    /** Lieblingsübungen (IDs der Grundübungen). */
+    @GetMapping("/favorites")
+    public List<String> favorites(@AuthenticationPrincipal Jwt jwt) {
+        return favorites.list(Long.valueOf(jwt.getSubject()));
+    }
+
+    @PutMapping("/favorites/{exerciseId}")
+    public MessageResponse addFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable String exerciseId) {
+        favorites.add(Long.valueOf(jwt.getSubject()), exerciseId);
+        return new MessageResponse("Favorite saved.");
+    }
+
+    @DeleteMapping("/favorites/{exerciseId}")
+    public MessageResponse removeFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable String exerciseId) {
+        favorites.remove(Long.valueOf(jwt.getSubject()), exerciseId);
+        return new MessageResponse("Favorite removed.");
     }
 }

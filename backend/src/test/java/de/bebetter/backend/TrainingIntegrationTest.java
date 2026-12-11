@@ -545,6 +545,39 @@ class TrainingIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Exercise is not a valid alternative."));
     }
 
+    // ---- Lieblingsübungen ----
+
+    @Test void favoriteIsShownInPlanAndListedFirstInAlternatives() throws Exception {
+        long e = planExercise(0, 2);   // leg_press (quads)
+        var before = json.readTree(mvc.perform(get("/plans/exercises/" + e + "/alternatives")
+                        .header("Authorization", "Bearer " + token))
+                .andReturn().getResponse().getContentAsString());
+        assertTrue(before.size() > 1);
+        String last = before.get(before.size() - 1).get("exerciseId").asText();
+        mvc.perform(put("/favorites/" + last).header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Favorite saved."));
+        mvc.perform(put("/favorites/leg_press").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mvc.perform(put("/favorites/leg_press").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());   // doppelt ist kein Fehler
+
+        assertTrue(exerciseOf(0, 2).get("favorite").asBoolean());
+        var after = json.readTree(mvc.perform(get("/plans/exercises/" + e + "/alternatives")
+                        .header("Authorization", "Bearer " + token))
+                .andReturn().getResponse().getContentAsString());
+        assertEquals(last, after.get(0).get("exerciseId").asText());
+        assertTrue(after.get(0).get("favorite").asBoolean());
+        assertFalse(after.get(1).get("favorite").asBoolean());
+
+        mvc.perform(get("/favorites").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(delete("/favorites/leg_press").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Favorite removed."));
+        assertFalse(exerciseOf(0, 2).get("favorite").asBoolean());
+        mvc.perform(put("/favorites/unknown_exercise").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Exercise not found."));
+    }
+
     @Test void swapIsRejectedAfterAResultWasEntered() throws Exception {
         mark(session, exercise, true, 4, 10);
         mvc.perform(post("/plans/exercises/" + exercise + "/swap").header("Authorization", "Bearer " + token)

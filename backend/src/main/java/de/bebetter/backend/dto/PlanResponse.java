@@ -25,7 +25,7 @@ public record PlanResponse(Long planId, LocalDate weekStart, LocalDate weekEnd,
                            int sets, String reps, Integer repTarget, BigDecimal weight,
                            boolean bodyweight, String loadType, MarkResponse mark,
                            ResultDto result, ResultDto last, ResultDto best,
-                           boolean swappable) {}
+                           boolean swappable, boolean favorite) {}
 
     /** allowed = vom Admin freigeschaltet; offsetDays = simulierte Tage in der Zukunft. */
     public record Simulation(boolean allowed, int offsetDays) {}

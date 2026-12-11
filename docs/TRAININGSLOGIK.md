@@ -22,6 +22,8 @@ Stand: Dezember 2026. Ersetzt die ExerciseDB-Anbindung und die 5-%-Regel aus der
 - Anfänger 5, Fortgeschrittene 6 Übungen pro Einheit (`WeekTemplate`, technisch 4–7 möglich).
 - Übungsauswahl pro Woche zufällig, aber reproduzierbar (Seed aus Nutzer und Woche).
 - Button „Alternative“: andere Übung derselben Muskelgruppe, solange noch nichts eingetragen ist.
+- Stern oben links auf der Übungskarte: Lieblingsübung (Tabelle `lieblingsuebung`, V10; gespeichert wird die
+  Grundübung der Varianten-Kette). Im Alternative-Dialog stehen Lieblingsübungen zuerst.
 
 ## Sätze und Wiederholungen
 | Ziel | Sätze × Wdh. |
@@ -53,5 +55,5 @@ Trainingsseite eine Woche vorspulen oder zur echten Woche zurückkehren (Zeitver
 
 ## Offen / nächste Schritte
 - Vorschlag Anfänger → Fortgeschritten (≥ 12 Wochen + ≥ 24 Trainings und in 4 Wochen < 50 % gesteigert).
-- Lieblingsübungen, eigene verfügbare Gewichte zu Hause.
+- Eigene verfügbare Gewichte zu Hause.
 - KI-Ernährung (Gemini) als eigener Service.

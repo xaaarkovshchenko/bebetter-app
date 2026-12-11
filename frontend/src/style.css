@@ -1156,3 +1156,11 @@ span.alternative-thumb { background: var(--color-border); }
 @container exercises (min-width: 760px) {
     .result-form { justify-self: end; max-width: 360px; }
 }
+
+/* Lieblingsübung: Stern oben links auf der Übungskarte */
+.exercise-row { position: relative; }
+.favorite-star { position: absolute; top: var(--space-2); left: var(--space-2); z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-faint); cursor: pointer; }
+.favorite-star:hover, .favorite-star:focus-visible { color: #f5c518; }
+.favorite-star.is-favorite { color: #f5c518; border-color: #f5c518; }
+.favorite-star:disabled { opacity: 0.6; cursor: progress; }
+.alternative-favorite { color: #f5c518; margin-right: 4px; vertical-align: -2px; }

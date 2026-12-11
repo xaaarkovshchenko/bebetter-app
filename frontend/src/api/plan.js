@@ -13,3 +13,8 @@ export const simulateNextWeek = authorized =>
   authorized('/simulation/next-week', { method: 'POST', timeout: 30000 });
 export const resetSimulation = authorized =>
   authorized('/simulation/reset', { method: 'POST', timeout: 30000 });
+
+export const addFavorite = (authorized, exerciseId) =>
+  authorized(`/favorites/${encodeURIComponent(exerciseId)}`, { method: 'PUT' });
+export const removeFavorite = (authorized, exerciseId) =>
+  authorized(`/favorites/${encodeURIComponent(exerciseId)}`, { method: 'DELETE' });

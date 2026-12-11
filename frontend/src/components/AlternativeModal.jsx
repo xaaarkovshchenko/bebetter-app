@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Repeat, X } from 'lucide-react';
+import { Repeat, Star, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { loadAlternatives, swapExercise } from '../api/plan.js';
@@ -64,7 +64,10 @@ export default function AlternativeModal({ exercise, close }) {
                 ? <img className="alternative-thumb" src={a.imageUrl} alt="" loading="lazy" />
                 : <span className="alternative-thumb" aria-hidden="true" />}
               <div>
-                <strong>{a.name}</strong>
+                <strong>
+                  {a.favorite && <Star size={14} aria-label="Favorite" className="alternative-favorite" fill="currentColor" />}
+                  {a.name}
+                </strong>
                 <span className="exercise-meta">
                   {a.repTarget} reps · {loadText(a.weight, a.loadType)}
                   {a.best && ` · Best ${resultText(a.best, a.loadType)}`}

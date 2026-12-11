@@ -41,12 +41,13 @@ public class PlanService {
     private final PlanGenerator generator;
     private final UserTime userTime;
     private final ExerciseMedia media;
+    private final FavoriteService favorites;
 
     public PlanService(TrainingPlanRepository plans, PlanExerciseRepository planExercises,
                        ProfileRepository profiles, UserRepository users,
                        ExerciseResultRepository results, ResultService resultService,
                        ExerciseCatalog catalog, PlanGenerator generator, UserTime userTime,
-                       ExerciseMedia media) {
+                       ExerciseMedia media, FavoriteService favorites) {
         this.plans = plans;
         this.planExercises = planExercises;
         this.profiles = profiles;
@@ -57,6 +58,7 @@ public class PlanService {
         this.generator = generator;
         this.userTime = userTime;
         this.media = media;
+        this.favorites = favorites;
     }
 
     /**
@@ -84,6 +86,7 @@ public class PlanService {
         Map<Long, ExerciseResult> byPlanExercise = new HashMap<>();
         results.findByPlanExerciseIdIn(ids).forEach(r -> byPlanExercise.put(r.getPlanExerciseId(), r));
         Map<String, ExerciseStanding> standings = resultService.standings(userId);
+        var favoriteRoots = favorites.roots(userId);
 
         boolean allKnown = true;
         List<PlanResponse.Session> sessions = new ArrayList<>();
@@ -94,7 +97,8 @@ public class PlanService {
                 var entry = catalog.find(e.getExerciseId());
                 if (entry.isEmpty()) allKnown = false;
                 exercises.add(exercise(e, entry, byPlanExercise.get(e.getId()),
-                        standings.get(e.getExerciseId()), editable));
+                        standings.get(e.getExerciseId()), editable,
+                        entry.isPresent() && favorites.isFavorite(favoriteRoots, e.getExerciseId())));
             }
             sessions.add(new PlanResponse.Session(s.getId(), s.getLabel(), s.getDate(),
                     status(s), editable, s.isCarried(), exercises));
@@ -117,13 +121,16 @@ public class PlanService {
                         .map(CatalogEntry::id).orElse(x.getExerciseId()))
                 .toList();
         List<AlternativeResponse> list = new ArrayList<>();
+        var favoriteRoots = favorites.roots(userId);
         for (CatalogEntry root : generator.candidates(e.getBodyPart(), profile)) {
             if (inSession.contains(root.id())) continue;
             var planned = generator.plan(root, profile, standings, e.getSession().getDate());
             var best = standings.get(planned.entry().id());
             list.add(AlternativeResponse.of(planned, best == null ? null : best.getBest(),
-                    media.gifUrl(planned.entry().id())));
+                    media.gifUrl(planned.entry().id()), favoriteRoots.contains(root.id())));
         }
+        // Lieblingsübungen zuerst, sonst Reihenfolge des Katalogs beibehalten (stabile Sortierung)
+        list.sort(java.util.Comparator.comparing(a -> !a.favorite()));
         return list;
     }
 
@@ -171,7 +178,7 @@ public class PlanService {
 
     private PlanResponse.Exercise exercise(PlanExercise e, Optional<CatalogEntry> entry,
                                            ExerciseResult result, ExerciseStanding standing,
-                                           boolean editable) {
+                                           boolean editable, boolean favorite) {
         var x = entry.orElse(null);
         boolean swappable = editable && x != null && e.getMark() == null && result == null;
         return new PlanResponse.Exercise(e.getId(), e.getExerciseId(),
@@ -184,6 +191,6 @@ public class PlanService {
                 MarkResponse.of(e.getMark(), result), ResultDto.of(result),
                 standing == null ? null : ResultDto.of(standing.getLast()),
                 standing == null ? null : ResultDto.of(standing.getBest()),
-                swappable);
+                swappable, favorite);
     }
 }
