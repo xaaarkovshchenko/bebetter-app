@@ -1,6 +1,8 @@
 package de.bebetter.backend.media;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -9,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,10 +31,13 @@ import org.springframework.web.client.RestClient;
 public class ExerciseMedia {
 
     private static final Logger log = LoggerFactory.getLogger(ExerciseMedia.class);
-    private static final long GAP_MILLIS = 700;
+    private static final long GAP_MILLIS = 300;
     private static final Set<String> EQUIPMENT_WORDS =
             Set.of("barbell", "dumbbell", "cable", "lever", "kettlebell", "sled", "band", "smith");
     static final double MIN_SCORE = 0.4;
+    private static final int PAGE_SIZE = 25;
+    private static final long RATE_LIMIT_PAUSE_MILLIS = 30_000;
+    private static final int MAX_PAGES = 200;
 
     private final JdbcTemplate jdbc;
     private final RestClient client;
@@ -60,8 +66,11 @@ public class ExerciseMedia {
                 rs -> { gifs.put(rs.getString(1), rs.getString(2)); });
     }
 
-    /** Kurz nach dem Start und danach stündlich: fehlende Übungen nachschlagen. */
-    @Scheduled(initialDelay = 5_000, fixedDelay = 3_600_000)
+    /**
+     * Kurz nach dem Start und danach alle 10 Minuten: fehlende Übungen nachschlagen. Ein Lauf
+     * ohne offene Übungen kostet nur eine Datenbankabfrage.
+     */
+    @Scheduled(initialDelay = 5_000, fixedDelay = 600_000)
     public void fetchMissing() {
         if (!enabled) return;
         List<Map<String, Object>> open = jdbc.queryForList("""
@@ -70,32 +79,82 @@ public class ExerciseMedia {
                 where m.uebung_id is null
                    or (m.gif_url is null and m.geprueft_am < now() - interval '7 days')
                 order by u.id""");
+        if (open.isEmpty()) return;
+        JsonNode catalog;
+        try {
+            catalog = loadCatalog();
+        } catch (HttpClientErrorException.TooManyRequests ex) {
+            log.info("ExerciseDB rate limit reached, exercise images follow later.");
+            return;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return;
+        } catch (RuntimeException ex) {
+            log.info("Exercise images not loaded ({}). Retrying in 10 minutes.", ex.getMessage());
+            return;
+        }
+        log.info("ExerciseDB catalog loaded: {} exercises.", catalog.size());
         int found = 0;
         for (var row : open) {
             String id = (String) row.get("id");
-            String term = (String) row.get("begriff");
+            JsonNode best = best((String) row.get("begriff"), catalog);
+            String gif = best == null ? null : best.path("gifUrl").asText(null);
+            save(id, best == null ? null : best.path("exerciseId").asText(null), gif);
+            if (gif != null) found++;
+        }
+        log.info("Exercise images: {} of {} looked up with a match.", found, open.size());
+    }
+
+    /**
+     * Lädt die komplette Übungsliste seitenweise (25 je Seite) und gleicht lokal ab. Die
+     * Suchschnittstelle der freien ExerciseDB bricht nach wenigen Aufrufen mit 503 ab,
+     * die einfache Liste nicht.
+     */
+    private JsonNode loadCatalog() throws InterruptedException {
+        ArrayNode all = JsonNodeFactory.instance.arrayNode();
+        String cursor = null;
+        for (int page = 0; page < MAX_PAGES; page++) {
+            String next = cursor;
+            JsonNode body = withRetry(() -> client.get()
+                    .uri(u -> {
+                        u.path("/exercises").queryParam("limit", PAGE_SIZE);
+                        if (next != null) u.queryParam("after", next);
+                        return u.build();
+                    })
+                    .retrieve().body(JsonNode.class));
+            if (body == null) break;
+            log.debug("ExerciseDB page {} loaded.", page + 1);
+            body.path("data").forEach(all::add);
+            JsonNode meta = body.path("meta");
+            if (!meta.path("hasNextPage").asBoolean(false)) break;
+            String following = meta.path("nextCursor").asText(null);
+            if (following == null || following.equals(cursor)) break;
+            cursor = following;
+        }
+        return all;
+    }
+
+    /**
+     * Wiederholt einen Aufruf: bei 503/Netzfehler bis zu dreimal kurz danach, beim Rate-Limit
+     * (429) bis zu fünfmal nach einer längeren Pause. Läuft im Hintergrund, blockiert also nichts.
+     */
+    private JsonNode withRetry(Supplier<JsonNode> call) throws InterruptedException {
+        int errors = 0;
+        int limits = 0;
+        Thread.sleep(GAP_MILLIS);
+        while (true) {
             try {
-                Thread.sleep(GAP_MILLIS);
-                JsonNode body = client.get()
-                        .uri(u -> u.path("/exercises/search").queryParam("search", term)
-                                .queryParam("threshold", 0.4).build())
-                        .retrieve().body(JsonNode.class);
-                JsonNode best = best(term, body == null ? null : body.get("data"));
-                String gif = best == null ? null : best.path("gifUrl").asText(null);
-                save(id, best == null ? null : best.path("exerciseId").asText(null), gif);
-                if (gif != null) found++;
+                return call.get();
             } catch (HttpClientErrorException.TooManyRequests ex) {
-                log.info("ExerciseDB rate limit reached, remaining exercise images follow later.");
-                break;
-            } catch (InterruptedException ex) {
-                Thread.currentThread().interrupt();
-                return;
+                if (++limits > 5) throw ex;
+                Thread.sleep(RATE_LIMIT_PAUSE_MILLIS);
+            } catch (HttpClientErrorException ex) {
+                throw ex;
             } catch (RuntimeException ex) {
-                log.info("Exercise images not loaded ({}). Retrying later.", ex.getMessage());
-                break;
+                if (++errors >= 3) throw ex;
+                Thread.sleep(GAP_MILLIS * 3L * errors);
             }
         }
-        if (!open.isEmpty()) log.info("Exercise images: {} of {} looked up with a match.", found, open.size());
     }
 
     private void save(String id, String externalId, String gif) {
