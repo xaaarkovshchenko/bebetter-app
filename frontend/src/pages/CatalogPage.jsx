@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Dumbbell, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadCatalog } from '../api/plan.js';
 import { MUSCLE_GROUPS, muscleGroupName } from '../utils/planSummary.js';
@@ -8,19 +8,15 @@ import {
 } from '../utils/catalogFilter.js';
 import CatalogModal from '../components/CatalogModal.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
+import StillImage from '../components/StillImage.jsx';
 
 function CatalogCard({ item, open, reload }) {
-  const [broken, setBroken] = useState(false);
   return (
     <li className={`catalog-card${item.fits ? '' : ' is-unavailable'}`}>
       <FavoriteButton exerciseId={item.exerciseId} favorite={item.favorite} label={item.name}
         onChanged={reload} />
       <button type="button" className="catalog-open" onClick={() => open(item)}>
-        <span className="catalog-media">
-          {item.imageUrl && !broken
-            ? <img src={item.imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} />
-            : <Dumbbell size={28} aria-hidden="true" className="icon-dumbbell" />}
-        </span>
+        <StillImage url={item.imageUrl} />
         <span className="catalog-name">{item.name}</span>
         <span className="catalog-meta">
           {EQUIPMENT_LABELS[item.equipment] || item.equipment}
