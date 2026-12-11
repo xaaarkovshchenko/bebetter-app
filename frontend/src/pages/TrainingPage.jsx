@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
-import { Info, RefreshCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { FastForward, Info, RefreshCw, RotateCcw } from 'lucide-react';
 import { usePlan } from '../context/PlanContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { resetSimulation, simulateNextWeek } from '../api/plan.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import SessionCard from '../components/SessionCard.jsx';
 import { shortDate } from '../utils/planSummary.js';
@@ -8,8 +10,25 @@ import { shortDate } from '../utils/planSummary.js';
 // KI-Log Nr. 13, 16
 export default function TrainingPage() {
   const { plan, busy, error, refresh } = usePlan();
+  const { authorized } = useAuth();
+  const [simBusy, setSimBusy] = useState(false);
+  const [simMessage, setSimMessage] = useState('');
   // Fehler werden über "error" angezeigt; hier nur abfangen
   const reload = () => refresh().catch(() => {});
+
+  // Wochensimulation (nur mit Admin-Freigabe): nächste Woche bzw. zurück zur echten Woche
+  async function simulate(action) {
+    setSimBusy(true);
+    setSimMessage('');
+    try {
+      await action(authorized);
+      await refresh(true);
+    } catch (e) {
+      setSimMessage(e.message);
+    } finally {
+      setSimBusy(false);
+    }
+  }
 
   useEffect(() => { refresh().catch(() => {}); }, [refresh]);
 
@@ -42,12 +61,38 @@ export default function TrainingPage() {
 
       {plan && (
         <>
+          {plan.simulation?.allowed && (
+            <aside className="notice simulation-panel">
+              <span className="notice-icon"><FastForward size={20} aria-hidden="true" /></span>
+              <div>
+                <h2>Week simulation</h2>
+                <p>{plan.simulation.offsetDays > 0
+                  ? `You are ${plan.simulation.offsetDays / 7} week(s) ahead (simulated date ${plan.today}).`
+                  : 'You are in the real week.'} All sessions of the current week can be recorded.</p>
+                <div className="simulation-actions">
+                  <button type="button" className="btn-primary" disabled={simBusy || busy}
+                    onClick={() => simulate(simulateNextWeek)}>
+                    <FastForward size={16} aria-hidden="true" /> Next week
+                  </button>
+                  {plan.simulation.offsetDays > 0 && (
+                    <button type="button" className="refresh-button" disabled={simBusy || busy}
+                      onClick={() => simulate(resetSimulation)}>
+                      <RotateCcw size={16} aria-hidden="true" /> Back to real week
+                    </button>
+                  )}
+                </div>
+                <p className="hint">Back to real week deletes all simulated weeks and their results.</p>
+                {simMessage && <p role="alert" className="mark-message">{simMessage}</p>}
+              </div>
+            </aside>
+          )}
+
           {allCarried && (
             <aside className="notice">
               <span className="notice-icon"><RefreshCw size={20} aria-hidden="true" /></span>
               <div>
                 <h2>Last week had no recorded results</h2>
-                <p>All sessions were carried over unchanged.</p>
+                <p>Missed sessions do not lower your targets. Just continue where you left off.</p>
               </div>
             </aside>
           )}
@@ -62,15 +107,15 @@ export default function TrainingPage() {
               How your plan works
             </summary>
             <div className="plan-info-body">
-              <p>Start suggestions are technical model values, not measured strength values.</p>
+              <p>Start suggestions are estimates. After your first result, the app only uses what you actually did.</p>
               <ul>
-                <li>You train three sessions per week on your training days, with five exercises each.</li>
-                <li>Sets and repetitions depend on your goal: 2 sets for Health, otherwise 3 sets; 8–12 repetitions for Muscle gain, otherwise 12–15.</li>
-                <li>Training targets are calculated from your fitness level, body data, gender and age. Dumbbell weights are per hand.</li>
-                  {/* KI-Log Nr. 32 */}
-                  <li>Tick an exercise as done from the training day until Sunday; tick it again to undo. Future sessions can be viewed but not edited yet.</li>
-                  <li>If you mark at least 4 of 5 exercises of a session as done, its weights increase by 5% next week (rounded to 0.5 kg). Otherwise the targets stay the same.</li>
-                <li>At the end of a week, open exercises of partially recorded sessions count as not done. Sessions without any results are carried over.</li>
+                <li>Three full-body sessions per week: 5 exercises for beginners, 6 for advanced. Chest and back are trained three times, legs, shoulders and core twice.</li>
+                <li>Exercises rotate every week and fit your goal, level and equipment. Use "Alternative" to swap an exercise for another one of the same muscle group.</li>
+                <li>Muscle gain: 3 sets of 8–12. Fat loss: 3 sets of 12–15. Health: 2 sets of 12–15.</li>
+                <li>After each exercise, enter the weight and repetitions of your best set. Tick "all sets" only if you reached the top of the range in every set.</li>
+                <li>Muscle gain: first add repetitions up to 12, then about +5 % weight (next available weight). Fat loss and health: add repetitions up to 15, then the next weight step.</li>
+                <li>Below the range, the next suggestion goes one weight step down. Missed sessions change nothing; after a break of 3 weeks or more you restart with about 10 % less.</li>
+                <li>Bodyweight exercises progress through repetitions and harder variants.</li>
                 <li>Changes to your profile apply from the next Monday.</li>
               </ul>
             </div>

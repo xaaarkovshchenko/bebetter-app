@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    addDays, availability, exerciseTarget, markSummary, nextSession, sessionProgress, sessionState,
+    addDays, availability, exerciseTarget, loadText, markSummary, muscleGroupName, resultText, nextSession, sessionProgress, sessionState,
     shortDate, statusLabel, timing, weekDays, weekStats, weekdayName,
 } from './planSummary.js';
 
@@ -250,4 +250,26 @@ test('markSummary: automatische Markierung hat Vorrang', () => {
 test('markSummary: nur Done oder Not done, keine Istwerte', () => {
     assert.deepEqual(markSummary(mark(true)), { key: 'done', text: 'Done' });
     assert.deepEqual(markSummary(mark(false)), { key: 'failed', text: 'Not done' });
+});
+test('exerciseTarget: neues Format mit Wiederholungsziel und Lastart', () => {
+    const e = { exerciseId: 'leg_press', name: 'Leg Press', sets: 3, reps: '8-12', repTarget: 10,
+        weight: 60, bodyweight: false, loadType: 'TOTAL' };
+    assert.deepEqual(exerciseTarget(e),
+        { name: 'Leg Press', scheme: '3 × 10 reps (range 8–12)', load: '60 kg' });
+    assert.equal(loadText(12, 'PER_HAND'), '12 kg per hand');
+    assert.equal(loadText(30, 'ASSISTED'), '30 kg assistance');
+    assert.equal(loadText(null, 'BODYWEIGHT'), 'Bodyweight');
+});
+
+test('resultText: tatsächliche Leistung', () => {
+    assert.equal(resultText({ weight: 50, reps: 10 }, 'TOTAL'), '50 kg × 10');
+    assert.equal(resultText({ weight: null, reps: 14 }, 'BODYWEIGHT'), '14 reps');
+    assert.equal(resultText({ weight: 25, reps: 6 }, 'ASSISTED'), '25 kg assistance × 6');
+    assert.equal(resultText(null, 'TOTAL'), '');
+});
+
+test('muscleGroupName: bekannte Gruppen und Fallback', () => {
+    assert.equal(muscleGroupName('glutes_hamstrings'), 'Glutes & hamstrings');
+    assert.equal(muscleGroupName('constructor'), 'constructor');
+    assert.equal(muscleGroupName(null), 'Other');
 });

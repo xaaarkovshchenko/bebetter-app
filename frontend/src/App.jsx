@@ -10,24 +10,11 @@ import TrainingPage from './pages/TrainingPage.jsx';
 import SessionPage from './pages/SessionPage.jsx';
 import './style.css';
 import ProfilePage from './pages/ProfilePage.jsx';
+import RecordsPage from './pages/RecordsPage.jsx';
 import { CalendarDays, Target, TrendingUp } from 'lucide-react';
 import AppNav, { Brand } from './components/AppNav.jsx';
 import heroImage from './assets/auth-hero.webp';
 // KI-Log Nr. 9, 10, 11, 13, 17
-// Quellenhinweis der Übungsdaten (Attribution, bleibt sichtbar)
-function Attribution() {
-  return (
-    <footer className="app-footer">
-      <p>
-        Exercise data:{' '}
-        <a href="https://oss.exercisedb.dev/docs" target="_blank" rel="noreferrer">
-          ExerciseDB / AscendAPI
-        </a>
-      </p>
-    </footer>
-  );
-}
-
 // Angemeldet: App-Layout mit Navigation.
 // Gäste (Login, Registrierung): Bildbereich und Formular, ohne App-Tabs.
 function Shell({ children }) {
@@ -53,7 +40,6 @@ function Shell({ children }) {
         </section>
         <div className="auth-panel">
           <main className="auth-main">{children}</main>
-          <Attribution />
         </div>
       </div>
     );
@@ -64,7 +50,6 @@ function Shell({ children }) {
       <AppNav />
       <div className="app-content">
         <main className="app-main">{children}</main>
-        <Attribution />
       </div>
     </div>
   );
@@ -102,6 +87,7 @@ export default function App() {
               <Route path="/profile" element={<RequireAuth><ProfileRoute /></RequireAuth>} />
               <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
               <Route path="/training" element={<RequireAuth><TrainingPage /></RequireAuth>} />
+              <Route path="/records" element={<RequireAuth><RecordsPage /></RequireAuth>} />
               <Route path="/session/:id" element={<RequireAuth><SessionPage /></RequireAuth>} />
               <Route path="*" element={<p>Page not found.</p>} />
             </Routes>

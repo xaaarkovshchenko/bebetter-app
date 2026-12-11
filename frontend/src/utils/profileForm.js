@@ -9,5 +9,6 @@ export function profileForm(profile) {
     goal: profile.training.goal,
     fitnessLevel: profile.training.fitnessLevel,
     trainingDays: [...profile.training.trainingDays],
+    equipment: profile.training.equipment || 'gym',
   };
 }

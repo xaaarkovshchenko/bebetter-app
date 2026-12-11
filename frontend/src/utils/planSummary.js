@@ -128,21 +128,55 @@ export function availability(session, today) {
   return { open: false, text: 'Recording closed' };
 }
 
-// Anzeige einer Übung in der Trainingsübersicht: Name, Satzschema und Zielgewicht
+// Anzeige einer Übung in der Trainingsübersicht: Name, Satzschema und Zielgewicht.
+// loadType (neu): TOTAL, PER_HAND, ASSISTED, BODYWEIGHT. Ohne loadType gilt die alte Regel
+// (Kurzhantel = pro Hand).
+export function loadText(weight, loadType, equipment) {
+  const kg = Number(weight);
+  if (loadType === 'BODYWEIGHT') return 'Bodyweight';
+  if (weight == null || !Number.isFinite(kg)) return '';
+  if (loadType === 'PER_HAND') return `${kg} kg per hand`;
+  if (loadType === 'ASSISTED') return `${kg} kg assistance`;
+  if (!loadType && equipment === 'dumbbell') return `${kg} kg per hand`;
+  return `${kg} kg`;
+}
+
 export function exerciseTarget(exercise) {
-  const weight = Number(exercise.weight);
-  let load = '';
-  if (exercise.bodyweight) {
-    load = 'Bodyweight';
-  } else if (exercise.weight != null && Number.isFinite(weight)) {
-    load = `${weight} kg`;
-    if (exercise.equipment === 'dumbbell') load += ' per hand';
-  }
+  const range = String(exercise.reps).replace('-', '–');
+  const load = exercise.bodyweight
+    ? 'Bodyweight'
+    : loadText(exercise.weight, exercise.loadType, exercise.equipment);
   return {
     name: exercise.name || `Exercise ${exercise.exerciseId}`,
-    scheme: `${exercise.sets} × ${String(exercise.reps).replace('-', '–')}`,
+    scheme: exercise.repTarget
+      ? `${exercise.sets} × ${exercise.repTarget} reps (range ${range})`
+      : `${exercise.sets} × ${range}`,
     load,
   };
+}
+
+// Tatsächliche Leistung, z. B. "50 kg × 10" oder "12 reps"
+export function resultText(result, loadType) {
+  if (!result) return '';
+  if (result.weight == null || loadType === 'BODYWEIGHT') return `${result.reps} reps`;
+  const kg = Number(result.weight);
+  if (loadType === 'ASSISTED') return `${kg} kg assistance × ${result.reps}`;
+  return `${kg} kg × ${result.reps}`;
+}
+
+export const MUSCLE_GROUPS = {
+  quads: 'Legs (front)',
+  glutes_hamstrings: 'Glutes & hamstrings',
+  chest: 'Chest',
+  back: 'Back',
+  shoulders: 'Shoulders',
+  biceps: 'Biceps',
+  triceps: 'Triceps',
+  core: 'Core',
+};
+
+export function muscleGroupName(code) {
+  return Object.hasOwn(MUSCLE_GROUPS, code ?? '') ? MUSCLE_GROUPS[code] : (code || 'Other');
 }
 
 // Statustext für bekannte und unbekannte Statuswerte

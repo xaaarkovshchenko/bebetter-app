@@ -47,7 +47,7 @@ export default function SessionPage() {
                   <span><CalendarDays size={16} aria-hidden="true" />{dateText}</span>
                 )}
                 {session.carried && (
-                  <span><RefreshCw size={16} aria-hidden="true" />Carried over from last week (nothing was recorded).</span>
+                  <span><RefreshCw size={16} aria-hidden="true" />Last week this session was skipped.</span>
                 )}
               </p>
               <div className="detail-progress">
@@ -67,8 +67,10 @@ export default function SessionPage() {
             <aside className="notice">
               <span className="notice-icon"><Info size={20} aria-hidden="true" /></span>
               <div>
-                <p>One result and one pair of values per exercise.
-                  With several sets, enter the values of your last completed set.</p>
+                <p>After each exercise, enter your best set of today: the weight and the
+                  repetitions from that same set. Results below the target range count too.</p>
+                <p>Tick "all sets" only if you reached the top of the range in every set with clean
+                  form. Only then the weight goes up next week.</p>
                 <p>Corrections are possible from the training day until Sunday of this week.</p>
                 {!session.available && <p className="notice-strong">This session cannot be edited right now.</p>}
               </div>
