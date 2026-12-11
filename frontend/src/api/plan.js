@@ -3,11 +3,11 @@ export const loadPlan = authorized => authorized('/plans/current', { timeout: 30
 export const createPlan = authorized => authorized('/plans', { method: 'POST', timeout: 30000 });
 
 export const loadAlternatives = (authorized, planExerciseId) =>
-  authorized(`/plans/exercises/${planExerciseId}/alternatives`);
+  authorized(`/plans/exercises/${planExerciseId}/alternatives`, { list: true });
 export const swapExercise = (authorized, planExerciseId, exerciseId) =>
   authorized(`/plans/exercises/${planExerciseId}/swap`, { method: 'POST', body: { exerciseId } });
 
-export const loadRecords = authorized => authorized('/records');
+export const loadRecords = authorized => authorized('/records', { list: true });
 
 export const simulateNextWeek = authorized =>
   authorized('/simulation/next-week', { method: 'POST', timeout: 30000 });

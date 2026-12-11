@@ -11,7 +11,8 @@ export class ApiError extends Error {
 }
 
 // Wertet eine Serverantwort kontrolliert aus
-export function apiResponse(text, status, ok) {
+// list = true: die Antwort ist eine JSON-Liste (z. B. Alternativen, Bestleistungen)
+export function apiResponse(text, status, ok, list = false) {
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
   if (!ok) {
@@ -20,7 +21,7 @@ export function apiResponse(text, status, ok) {
       : `Backend responded with HTTP ${status}. Please try again later.`;
     throw new ApiError(message, status, data);
   }
-  if (!data || typeof data !== 'object' || Array.isArray(data))
+  if (list ? !Array.isArray(data) : (!data || typeof data !== 'object' || Array.isArray(data)))
     throw new ApiError('Backend did not return a valid JSON response. Please check the connection.',
       status, null);
   return data;

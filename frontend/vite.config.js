@@ -21,6 +21,8 @@ export default defineConfig({
       '/profile': api,
       '/plans': api,
       '/marks': api,
+      '/records': api,
+      '/simulation': api,
     },
   },
 });
