@@ -1168,10 +1168,6 @@ span.alternative-thumb { background: var(--color-border); }
 /* Übungskatalog */
 .btn-secondary { color: var(--color-text); background: transparent; border-color: var(--color-border); }
 .btn-secondary:hover { border-color: var(--color-muted); }
-.catalog-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); }
-.catalog-filters select { width: auto; min-width: 150px; }
-.catalog-search { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 220px; padding: 0 var(--space-3); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
-.catalog-search input { border: 0; background: transparent; padding-inline: 0; }
 .catalog-check { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.9rem; white-space: nowrap; }
 .catalog-check input { width: auto; }
 .catalog-count { margin: 0 0 var(--space-3); font-size: 0.85rem; color: var(--color-faint); }
@@ -1196,3 +1192,45 @@ span.alternative-thumb { background: var(--color-border); }
 .modal-foot .btn-primary { display: inline-flex; align-items: center; gap: var(--space-1); }
 .catalog-today-note { margin: 0 auto 0 0; font-size: 0.85rem; color: var(--color-muted); }
 .catalog-facts li { text-transform: none; }
+
+/* Suchleiste, Filter-Button und Muskel-Chips (Katalog, Bestleistungen) */
+.catalog-filters { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); padding: 0; background: none; border: 0; }
+.search-row { display: flex; gap: var(--space-3); }
+.search-field { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-height: 52px; padding: 0 var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); color: var(--color-muted); }
+.search-field:focus-within { border-color: var(--color-accent); }
+.search-field input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; font-size: 1rem; color: var(--color-text); outline: none; box-shadow: none; }
+.filter-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.filter-toggle.is-open { border-color: var(--color-accent); }
+.filter-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; font-size: 0.75rem; border-radius: 999px; color: var(--color-on-accent); background: var(--color-accent); }
+.filter-panel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.filter-panel label:not(.catalog-check) { display: grid; gap: 4px; font-size: 0.8rem; color: var(--color-muted); }
+.filter-panel select { min-width: 170px; }
+.muscle-chips { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.muscle-chips::-webkit-scrollbar { display: none; }
+.muscle-chip { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: 44px; padding: 0 var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); font-weight: 600; }
+.muscle-chip:hover { border-color: var(--color-muted); }
+.muscle-chip.is-active { color: var(--color-on-accent); background: var(--color-accent); border-color: var(--color-accent); }
+.muscle-chip small { font-weight: 500; opacity: 0.7; }
+.records-sort { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sort-chip { min-height: 34px; padding: 0 var(--space-3); font-size: 0.85rem; background: transparent; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); }
+.sort-chip.is-active { color: var(--color-text); border-color: var(--color-accent); }
+
+/* Bestleistungen als Karten mit Standbild */
+.records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3); padding: 0; margin: 0; list-style: none; }
+.record-card { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.record-card .catalog-media { width: 88px; height: 88px; border-radius: var(--radius-md); overflow: hidden; }
+.record-body { display: grid; gap: 3px; min-width: 0; }
+.record-body .catalog-meta { padding: 0; }
+
+@media (max-width: 599px) {
+  .search-row { align-items: stretch; gap: var(--space-2); }
+  .search-field { min-height: 48px; padding: 0 var(--space-3); }
+  .search-field input { font-size: 16px; }
+  .filter-toggle { flex: none; width: auto; min-height: 48px; height: 48px; padding: 0 var(--space-3); }
+  .filter-toggle .filter-label { display: none; }
+  .filter-panel { display: grid; grid-template-columns: 1fr; align-items: stretch; }
+  .filter-panel select { width: 100%; min-width: 0; }
+  .muscle-chips { margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); scroll-padding-inline: var(--space-4); }
+  .muscle-chip { min-height: 40px; padding: 0 var(--space-3); }
+  .records-grid { grid-template-columns: 1fr; }
+}

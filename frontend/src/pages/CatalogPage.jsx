@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadCatalog } from '../api/plan.js';
-import { MUSCLE_GROUPS, muscleGroupName } from '../utils/planSummary.js';
+import { muscleGroupName } from '../utils/planSummary.js';
 import {
-  EMPTY_FILTER, EQUIPMENT_LABELS, activeFilterCount, filterCatalog, groupByMuscle,
+  EMPTY_FILTER, EQUIPMENT_LABELS, PANEL_KEYS, activeFilterCount, filterCatalog, groupByMuscle,
 } from '../utils/catalogFilter.js';
 import CatalogModal from '../components/CatalogModal.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import StillImage from '../components/StillImage.jsx';
+import MuscleChips from '../components/MuscleChips.jsx';
+import SearchBar from '../components/SearchBar.jsx';
 
 function CatalogCard({ item, open, reload }) {
   return (
@@ -35,6 +36,7 @@ export default function CatalogPage() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState(EMPTY_FILTER);
   const [selected, setSelected] = useState(null);
+  const [panel, setPanel] = useState(false);
 
   const reload = useCallback(async () => {
     try {
@@ -61,38 +63,44 @@ export default function CatalogPage() {
         </div>
       </header>
 
-      <section className="panel catalog-filters" aria-label="Filters">
-        <label className="catalog-search">
-          <Search size={16} aria-hidden="true" />
-          <input type="search" placeholder="Search exercises" value={filter.query}
-            onChange={e => set('query', e.target.value)} aria-label="Search exercises" />
-        </label>
-        <select value={filter.group} onChange={e => set('group', e.target.value)} aria-label="Muscle group">
-          <option value="all">All muscle groups</option>
-          {Object.keys(MUSCLE_GROUPS).map(g => <option key={g} value={g}>{muscleGroupName(g)}</option>)}
-        </select>
-        <select value={filter.equipment} onChange={e => set('equipment', e.target.value)} aria-label="Equipment">
-          <option value="all">All equipment</option>
-          {Object.entries(EQUIPMENT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <select value={filter.level} onChange={e => set('level', e.target.value)} aria-label="Level">
-          <option value="all">All levels</option>
-          <option value="beginner">Beginner friendly</option>
-          <option value="advanced">Advanced only</option>
-        </select>
-        <label className="catalog-check">
-          <input type="checkbox" checked={filter.favoritesOnly}
-            onChange={e => set('favoritesOnly', e.target.checked)} /> Favorites
-        </label>
-        <label className="catalog-check">
-          <input type="checkbox" checked={filter.fitsOnly}
-            onChange={e => set('fitsOnly', e.target.checked)} /> Fits my equipment
-        </label>
-        {activeFilterCount(filter) > 0 && (
-          <button type="button" className="link-action" onClick={() => setFilter(EMPTY_FILTER)}>
-            Reset filters
-          </button>
+      <section className="catalog-filters" aria-label="Filters">
+        <SearchBar value={filter.query} onChange={v => set('query', v)}
+          placeholder="Search exercise (e.g. bench press, squat ...)"
+          filterOpen={panel} onToggleFilter={() => setPanel(o => !o)}
+          activeFilters={activeFilterCount(filter, PANEL_KEYS)} />
+        {panel && (
+          <div className="filter-panel">
+            <label>
+              <span>Equipment</span>
+              <select value={filter.equipment} onChange={e => set('equipment', e.target.value)}>
+                <option value="all">All equipment</option>
+                {Object.entries(EQUIPMENT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Level</span>
+              <select value={filter.level} onChange={e => set('level', e.target.value)}>
+                <option value="all">All levels</option>
+                <option value="beginner">Beginner friendly</option>
+                <option value="advanced">Advanced only</option>
+              </select>
+            </label>
+            <label className="catalog-check">
+              <input type="checkbox" checked={filter.favoritesOnly}
+                onChange={e => set('favoritesOnly', e.target.checked)} /> Favorites only
+            </label>
+            <label className="catalog-check">
+              <input type="checkbox" checked={filter.fitsOnly}
+                onChange={e => set('fitsOnly', e.target.checked)} /> Fits my equipment
+            </label>
+            {activeFilterCount(filter) > 0 && (
+              <button type="button" className="link-action" onClick={() => setFilter(EMPTY_FILTER)}>
+                Reset filters
+              </button>
+            )}
+          </div>
         )}
+        <MuscleChips value={filter.category} onChange={v => set('category', v)} />
       </section>
 
       {items === null && !error && <p role="status">Loading exercises...</p>}

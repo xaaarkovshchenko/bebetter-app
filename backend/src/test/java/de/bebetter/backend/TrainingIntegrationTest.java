@@ -510,6 +510,7 @@ class TrainingIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertEquals(1, records.size());
         assertEquals("Leg Press", records.get(0).get("name").asText());
+        assertEquals(2, records.get(0).get("trainings").asInt());   // zwei Trainings mit Ergebnis
     }
 
     @Test void equalComparisonValueKeepsEarlierBest() throws Exception {

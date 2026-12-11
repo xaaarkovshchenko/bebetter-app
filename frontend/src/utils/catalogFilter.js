@@ -8,9 +8,34 @@ export const EQUIPMENT_LABELS = {
   bodyweight: 'Bodyweight',
 };
 
+// Grobe Muskelbereiche für die Chips (Beine und Arme fassen zwei Gruppen zusammen)
+export const MUSCLE_CATEGORIES = [
+  { key: 'all', label: 'All', groups: null },
+  { key: 'chest', label: 'Chest', groups: ['chest'] },
+  { key: 'back', label: 'Back', groups: ['back'] },
+  { key: 'legs', label: 'Legs', groups: ['quads', 'glutes_hamstrings'] },
+  { key: 'shoulders', label: 'Shoulders', groups: ['shoulders'] },
+  { key: 'arms', label: 'Arms', groups: ['biceps', 'triceps'] },
+  { key: 'core', label: 'Core', groups: ['core'] },
+];
+
+export function inCategory(muscleGroup, category) {
+  const c = MUSCLE_CATEGORIES.find(x => x.key === category);
+  return !c || !c.groups || c.groups.includes(muscleGroup);
+}
+
 export const EMPTY_FILTER = {
-  query: '', group: 'all', equipment: 'all', level: 'all', favoritesOnly: false, fitsOnly: false,
+  query: '', category: 'all', equipment: 'all', level: 'all', favoritesOnly: false, fitsOnly: false,
 };
+
+// Filter im aufklappbaren Bereich (ohne Suche und Muskel-Chips)
+export const PANEL_KEYS = ['equipment', 'level', 'favoritesOnly', 'fitsOnly'];
+
+export function matchesQuery(name, query) {
+  const words = normalize(query).split(' ').filter(Boolean);
+  const text = normalize(name);
+  return words.every(w => text.includes(w));
+}
 
 function normalize(text) {
   return (text ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -18,11 +43,9 @@ function normalize(text) {
 
 // Alle Suchwörter müssen im Namen vorkommen ("db press" findet nichts, "bench press" schon)
 export function filterCatalog(items, filter = EMPTY_FILTER) {
-  const words = normalize(filter.query).split(' ').filter(Boolean);
   return (items ?? []).filter(item => {
-    const name = normalize(item.name);
-    if (words.some(w => !name.includes(w))) return false;
-    if (filter.group !== 'all' && item.muscleGroup !== filter.group) return false;
+    if (!matchesQuery(item.name, filter.query)) return false;
+    if (!inCategory(item.muscleGroup, filter.category)) return false;
     if (filter.equipment !== 'all' && item.equipment !== filter.equipment) return false;
     if (filter.level === 'beginner' && item.advancedOnly) return false;
     if (filter.level === 'advanced' && !item.advancedOnly) return false;
@@ -42,6 +65,17 @@ export function groupByMuscle(items) {
   return [...groups.entries()];
 }
 
-export function activeFilterCount(filter) {
-  return Object.entries(EMPTY_FILTER).filter(([k, v]) => filter[k] !== v).length;
+export function activeFilterCount(filter, keys = Object.keys(EMPTY_FILTER)) {
+  return keys.filter(k => filter[k] !== EMPTY_FILTER[k]).length;
+}
+
+// Bestleistungen sortieren: most (am häufigsten trainiert), recent (zuletzt trainiert), name
+export function sortRecords(records, sort = 'most') {
+  const list = [...(records ?? [])];
+  const byName = (a, b) => (a.name ?? a.exerciseId).localeCompare(b.name ?? b.exerciseId);
+  const lastDate = r => r.last?.date ?? '';
+  if (sort === 'name') return list.sort(byName);
+  if (sort === 'recent') return list.sort((a, b) => lastDate(b).localeCompare(lastDate(a)) || byName(a, b));
+  return list.sort((a, b) => (b.trainings ?? 0) - (a.trainings ?? 0)
+    || lastDate(b).localeCompare(lastDate(a)) || byName(a, b));
 }
