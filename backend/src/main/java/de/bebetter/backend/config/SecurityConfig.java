@@ -226,7 +226,7 @@ public class SecurityConfig {
                                 "/plans/**",
                                 "/marks",
                                 "/profile",
-                                "/records",
+                                "/records", "/records/progress",
                                 "/favorites", "/favorites/**",
                                 "/catalog", "/catalog/**",
                                 "/simulation/**")
