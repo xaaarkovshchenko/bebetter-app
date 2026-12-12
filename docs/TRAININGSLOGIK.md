@@ -80,3 +80,14 @@ Trainingsseite eine Woche vorspulen oder zur echten Woche zurückkehren (Zeitver
 - Vorschlag Anfänger → Fortgeschritten (≥ 12 Wochen + ≥ 24 Trainings und in 4 Wochen < 50 % gesteigert).
 - Eigene verfügbare Gewichte zu Hause.
 - KI-Ernährung (Gemini) als eigener Service.
+
+## Übungsstatistik und Kalorien (Schätzung)
+
+- Übungskarte: „Letztes Mal“ = letztes Ergebnis derselben Übung aus einem früheren Training (`previous` in `GET /plans/current`), grüner Pfeil bei Steigerung nach Gewicht × (1 + Wdh ÷ 30).
+- Diagramm-Knopf: `GET /records/history/{exerciseId}?weeks=12` mit Wert je Training, Bestleistung und kcal je Training.
+- Zusammenfassung nach dem Training: Übungen, Sätze, Volumen ≈ Sätze × Wdh × Gewicht des eingetragenen Satzes (pro Hand doppelt), neue Bestleistungen, kcal.
+- Startseite: `GET /records/calories?days=7` (Trainingsverbrauch je Tag) gegen gegessene kcal aus dem Ernährungsdienst.
+- Kalorien sind eine Schätzung (etwa ±20 %), denn die Übungsdaten enthalten keine Kalorien und die App misst keine Zeit:
+  kcal = MET × Körpergewicht (Profil) × Dauer. MET aus dem 2024 Adult Compendium of Physical Activities:
+  5,0 für Beine, Gesäß und Rücken (Code 02052), sonst 3,5 (Code 02054). Dauer je Satz: 3 s je Wiederholung + 90 s Pause.
+  Code: `backend/.../rules/CalorieEstimate.java`.
