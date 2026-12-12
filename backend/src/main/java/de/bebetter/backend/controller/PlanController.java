@@ -5,6 +5,7 @@ import de.bebetter.backend.dto.AlternativeResponse;
 import de.bebetter.backend.dto.MessageResponse;
 import de.bebetter.backend.dto.PlanCreatedResponse;
 import de.bebetter.backend.dto.PlanResponse;
+import de.bebetter.backend.dto.ProgressResponse;
 import de.bebetter.backend.dto.RecordResponse;
 import de.bebetter.backend.dto.SwapRequest;
 import de.bebetter.backend.service.PlanGenerator;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -79,6 +81,13 @@ public class PlanController {
     @GetMapping("/records")
     public List<RecordResponse> records(@AuthenticationPrincipal Jwt jwt) {
         return records.list(Long.valueOf(jwt.getSubject()));
+    }
+
+    /** Verlauf für die Startseite: Trainings je Woche, Serie, Kraftverlauf (nur lesen). */
+    @GetMapping("/records/progress")
+    public ProgressResponse progress(@AuthenticationPrincipal Jwt jwt,
+                                     @RequestParam(defaultValue = "12") int weeks) {
+        return records.progress(Long.valueOf(jwt.getSubject()), weeks);
     }
 
     /** Lieblingsübungen (IDs der Grundübungen). */

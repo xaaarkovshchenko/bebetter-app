@@ -532,6 +532,44 @@ class TrainingIntegrationTest {
         assertEquals(10, records.get(0).get("heaviest").get("reps").asInt());
     }
 
+    // ---- Verlauf für die Startseite ----
+
+    @Test void progressListsWeeksStreakAndStrength() throws Exception {
+        mark(session, planExercise(0, 2), true, 50, 10);        // Mo: leg_press 50 × 10 → 66,7
+        day(monday.plusDays(2));
+        mark(sessionId(1), planExercise(1, 2), true, 45, 12);   // Mi: leg_press 45 × 12 → 63,0
+        // Ein Ergebnis aus der Vorwoche (ohne Plan in dieser Woche), direkt gespeichert
+        jdbc.update("""
+                INSERT INTO trainingsergebnis (nutzer_id, uebung_id, plan_uebung_id, trainingsdatum, gewicht_kg,
+                    wiederholungen, vorgabe_geschafft, obergrenze_alle_saetze, erstellt_am, aktualisiert_am)
+                VALUES (?, 'leg_press', ?, ?, 40, 10, true, false, now(), now())""",
+                user, planExercise(2, 0), monday.minusWeeks(1));
+
+        var body = json.readTree(mvc.perform(get("/records/progress?weeks=4").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        var weeks = body.get("weeks");
+        assertEquals(4, weeks.size());
+        assertEquals(monday.toString(), weeks.get(3).get("weekStart").asText());
+        assertEquals(3, weeks.get(3).get("planned").asInt());
+        assertEquals(2, weeks.get(3).get("trained").asInt());   // Mo und Mi
+        assertEquals(0, weeks.get(2).get("planned").asInt());
+        assertEquals(1, weeks.get(2).get("trained").asInt());
+        assertEquals(0, body.get("streak").asInt());              // laufende Woche noch nicht voll
+
+        var strength = body.get("strength");
+        assertEquals(1, strength.size());                         // nur leg_press mit Gewicht in zwei Wochen
+        assertEquals("Leg Press", strength.get(0).get("name").asText());
+        var points = strength.get(0).get("points");
+        assertEquals(53.3, points.get(0).get("value").asDouble(), 0.001);
+        assertEquals(66.7, points.get(1).get("value").asDouble(), 0.001);   // bester Satz der Woche
+
+        // Grenzen: höchstens 26 Wochen
+        var many = json.readTree(mvc.perform(get("/records/progress?weeks=99").header("Authorization", "Bearer " + token))
+                .andReturn().getResponse().getContentAsString());
+        assertEquals(26, many.get("weeks").size());
+        mvc.perform(get("/records/progress")).andExpect(status().isBadRequest());   // ohne Token wie überall
+    }
+
     // ---- Alternative ----
 
     @Test void alternativesHaveSameMuscleGroupAndSwapRecalculates() throws Exception {

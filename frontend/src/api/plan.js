@@ -22,3 +22,6 @@ export const removeFavorite = (authorized, exerciseId) =>
 export const loadCatalog = authorized => authorized('/catalog', { list: true, timeout: 30000 });
 export const putIntoToday = (authorized, exerciseId) =>
   authorized(`/catalog/${encodeURIComponent(exerciseId)}/use-today`, { method: 'POST', timeout: 30000 });
+
+// Verlauf für die Startseite: Trainings je Woche, Serie, Kraftverlauf
+export const loadProgress = (authorized, weeks = 12) => authorized(`/records/progress?weeks=${weeks}`);

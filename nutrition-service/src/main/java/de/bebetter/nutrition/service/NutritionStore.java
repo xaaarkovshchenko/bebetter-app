@@ -187,6 +187,19 @@ public class NutritionStore {
         return imageUrl;
     }
 
+    /** Summen je Tag von from bis to (nur Tage mit Einträgen). */
+    public java.util.Map<LocalDate, Macros> dailyTotals(long userId, LocalDate from, LocalDate to) {
+        java.util.Map<LocalDate, Macros> totals = new java.util.TreeMap<>();
+        db.sql("""
+                SELECT datum, SUM(kcal) AS kcal, SUM(protein_g) AS p, SUM(kohlenhydrate_g) AS k, SUM(fett_g) AS f
+                FROM mahlzeit_eintrag WHERE nutzer_id = ? AND datum BETWEEN ? AND ? GROUP BY datum""")
+                .params(userId, from, to)
+                .query((rs, n) -> totals.put(rs.getObject("datum", LocalDate.class),
+                        new Macros(rs.getInt("kcal"), rs.getInt("p"), rs.getInt("k"), rs.getInt("f"))))
+                .list();
+        return totals;
+    }
+
     public List<LogEntry> entries(long userId, LocalDate day) {
         return db.sql("SELECT * FROM mahlzeit_eintrag WHERE nutzer_id = ? AND datum = ? ORDER BY erstellt_am, id")
                 .params(userId, day)

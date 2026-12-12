@@ -3,6 +3,9 @@ export const loadNutritionStatus = authorized => authorized('/nutrition/status')
 export const giveAiConsent = authorized => authorized('/nutrition/consent', { method: 'POST' });
 export const savePreferences = (authorized, body) => authorized('/nutrition/preferences', { method: 'PUT', body });
 export const loadToday = authorized => authorized('/nutrition/today');
+// Kalorien und Makros je Tag (Startseite)
+export const loadNutritionHistory = (authorized, days = 7) =>
+  authorized(`/nutrition/history?days=${days}`, { list: true });
 // Ein Plan kann bei einer echten KI einige Sekunden dauern
 export const createPlan = authorized => authorized('/nutrition/plans', { method: 'POST', timeout: 90000 });
 export const markEaten = (authorized, planId, mealId) =>

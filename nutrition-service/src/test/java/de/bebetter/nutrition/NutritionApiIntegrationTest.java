@@ -146,6 +146,39 @@ class NutritionApiIntegrationTest {
         mvc.perform(as(1, get("/nutrition/status"))).andExpect(jsonPath("$.usage.plansLeft").value(0));
     }
 
+    @Autowired java.time.Clock clock;
+
+    private void entry(long userId, java.time.LocalDate day, int kcal, int protein) {
+        db.sql("""
+                INSERT INTO mahlzeit_eintrag (nutzer_id, datum, quelle, beschreibung, kcal, protein_g,
+                    kohlenhydrate_g, fett_g, erstellt_am) VALUES (?, ?, 'manual', 'Test', ?, ?, 10, 5, now())""")
+                .params(userId, day, kcal, protein).update();
+    }
+
+    @Test
+    void historySumsEachDayAndFillsGaps() throws Exception {
+        var today = java.time.LocalDate.now(clock);
+        entry(1, today, 500, 30);
+        entry(1, today, 700, 40);
+        entry(1, today.minusDays(2), 1800, 90);
+        entry(1, today.minusDays(9), 999, 1);    // außerhalb von 7 Tagen
+        entry(2, today, 3000, 100);              // anderer Nutzer
+
+        mvc.perform(as(1, get("/nutrition/history")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(7)))
+                .andExpect(jsonPath("$[0].date").value(today.minusDays(6).toString()))
+                .andExpect(jsonPath("$[0].logged").value(false))
+                .andExpect(jsonPath("$[0].eaten.kcal").value(0))
+                .andExpect(jsonPath("$[4].eaten.kcal").value(1800))
+                .andExpect(jsonPath("$[6].date").value(today.toString()))
+                .andExpect(jsonPath("$[6].logged").value(true))
+                .andExpect(jsonPath("$[6].eaten.kcal").value(1200))
+                .andExpect(jsonPath("$[6].eaten.proteinG").value(70));
+        mvc.perform(as(1, get("/nutrition/history?days=99"))).andExpect(jsonPath("$", hasSize(31)));
+        mvc.perform(as(1, get("/nutrition/history?days=1"))).andExpect(jsonPath("$", hasSize(7)));
+    }
+
     @Test
     void photoEstimateThenSaveToDiary() throws Exception {
         MockMultipartFile jpeg = new MockMultipartFile("image", "meal.jpg", "image/jpeg",

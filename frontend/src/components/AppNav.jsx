@@ -1,14 +1,15 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, Dumbbell, House, LogOut, Salad, Trophy, User } from 'lucide-react';
+import { Apple, BookOpen, Dumbbell, House, LogOut, Trophy, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // Hauptbereiche der App
 const ITEMS = [
   { to: '/home', label: 'Home', icon: House },
   { to: '/training', label: 'Training', icon: Dumbbell, alsoActive: '/session/' },
-  { to: '/catalog', label: 'Catalog', icon: BookOpen },
+  { to: '/nutrition', label: 'Nutrition', icon: Apple },
+  // Auf dem Handy nur fünf Punkte in der Leiste; der Katalog steht dort oben in der Kopfleiste
+  { to: '/catalog', label: 'Catalog', icon: BookOpen, desktopOnly: true },
   { to: '/records', label: 'Bests', icon: Trophy },
-  { to: '/nutrition', label: 'Nutrition', icon: Salad },
   { to: '/profile', label: 'Profile', icon: User },
 ];
 
@@ -37,7 +38,8 @@ function NavLinks({ path }) {
     const Icon = item.icon;
     const active = isActive(item, path);
     return (
-      <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined}>
+      <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined}
+        className={item.desktopOnly ? 'nav-desktop-only' : undefined}>
         <Icon size={20} aria-hidden="true"
           className={Icon === Dumbbell ? 'icon-dumbbell' : undefined} />
         <span>{item.label}</span>
@@ -80,7 +82,13 @@ export default function AppNav() {
 
       <header className="mobile-bar">
         <Brand to="/home" compact />
-        {logoutButton}
+        <div className="mobile-bar-actions">
+          <Link to="/catalog" className="icon-button" aria-label="Catalog" title="Catalog"
+            aria-current={pathname.startsWith('/catalog') ? 'page' : undefined}>
+            <BookOpen size={20} aria-hidden="true" />
+          </Link>
+          {logoutButton}
+        </div>
       </header>
 
       <nav className="tab-bar" aria-label="Main">

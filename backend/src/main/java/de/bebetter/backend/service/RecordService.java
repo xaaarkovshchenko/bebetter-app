@@ -2,11 +2,20 @@ package de.bebetter.backend.service;
 
 import de.bebetter.backend.catalog.CatalogEntry;
 import de.bebetter.backend.catalog.ExerciseCatalog;
+import de.bebetter.backend.dto.ProgressResponse;
 import de.bebetter.backend.dto.RecordResponse;
 import de.bebetter.backend.dto.ResultDto;
 import de.bebetter.backend.media.ExerciseMedia;
 import de.bebetter.backend.repository.ExerciseStandingRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.TreeMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,13 +31,15 @@ public class RecordService {
     private final ExerciseCatalog catalog;
     private final ExerciseMedia media;
     private final JdbcTemplate jdbc;
+    private final UserTime time;
 
     public RecordService(ExerciseStandingRepository standings, ExerciseCatalog catalog,
-                         ExerciseMedia media, JdbcTemplate jdbc) {
+                         ExerciseMedia media, JdbcTemplate jdbc, UserTime time) {
         this.standings = standings;
         this.catalog = catalog;
         this.media = media;
         this.jdbc = jdbc;
+        this.time = time;
     }
 
     @Transactional(readOnly = true)
@@ -72,5 +83,74 @@ public class RecordService {
         double wb = b.weight() == null ? 0 : b.weight().doubleValue();
         if (wa != wb) return assisted ? wa < wb : wa > wb;
         return a.reps() > b.reps();
+    }
+
+    /** Wochenverlauf der letzten {@code weeks} Wochen inklusive der laufenden (2 bis 26). */
+    @Transactional(readOnly = true)
+    public ProgressResponse progress(Long userId, int weeks) {
+        int count = Math.max(2, Math.min(26, weeks));
+        LocalDate today = time.today(userId);
+        LocalDate current = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate first = current.minusWeeks(count - 1);
+        LocalDate end = current.plusDays(6);
+
+        Map<LocalDate, Integer> planned = new HashMap<>();
+        jdbc.query("""
+                select p.wochen_start, count(e.id) from trainingsplan p
+                join einheit e on e.plan_id = p.id
+                where p.nutzer_id = ? and p.wochen_start between ? and ?
+                group by p.wochen_start""",
+                rs -> { planned.put(rs.getDate(1).toLocalDate(), rs.getInt(2)); }, userId, first, current);
+
+        Map<LocalDate, java.util.Set<LocalDate>> days = new HashMap<>();
+        // je Übung und Woche der beste Wert nach Gewicht × (1 + Wdh ÷ 30)
+        Map<String, TreeMap<LocalDate, BigDecimal>> best = new LinkedHashMap<>();
+        Map<String, Integer> counts = new HashMap<>();
+        jdbc.query("""
+                select uebung_id, trainingsdatum, gewicht_kg, wiederholungen from trainingsergebnis
+                where nutzer_id = ? and trainingsdatum between ? and ?
+                order by trainingsdatum, id""", rs -> {
+            LocalDate date = rs.getDate(2).toLocalDate();
+            LocalDate week = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            days.computeIfAbsent(week, w -> new java.util.HashSet<>()).add(date);
+            String id = rs.getString(1);
+            BigDecimal kg = rs.getBigDecimal(3);
+            boolean weighted = kg != null && kg.signum() > 0 && catalog.find(id)
+                    .map(e -> e.loadType().name()).map(t -> !t.equals("ASSISTED") && !t.equals("BODYWEIGHT"))
+                    .orElse(false);
+            if (!weighted) return;
+            BigDecimal value = kg.multiply(BigDecimal.ONE.add(BigDecimal.valueOf(rs.getInt(4))
+                    .divide(BigDecimal.valueOf(30), 6, RoundingMode.HALF_UP))).setScale(1, RoundingMode.HALF_UP);
+            counts.merge(id, 1, Integer::sum);
+            best.computeIfAbsent(id, k -> new TreeMap<>()).merge(week, value, BigDecimal::max);
+        }, userId, first, end);
+
+        List<ProgressResponse.Week> list = new ArrayList<>();
+        for (LocalDate w = first; !w.isAfter(current); w = w.plusWeeks(1)) {
+            list.add(new ProgressResponse.Week(w, planned.getOrDefault(w, 0),
+                    days.getOrDefault(w, java.util.Set.of()).size()));
+        }
+
+        // Serie: von der letzten abgeschlossenen Woche rückwärts; die laufende zählt mit, wenn sie schon voll ist
+        int streak = 0;
+        for (int i = list.size() - 1; i >= 0; i--) {
+            var w = list.get(i);
+            boolean full = w.planned() > 0 && w.trained() >= w.planned();
+            if (i == list.size() - 1 && !full) continue;
+            if (!full) break;
+            streak++;
+        }
+
+        List<ProgressResponse.Strength> strength = best.entrySet().stream()
+                .filter(e -> e.getValue().size() >= 2)
+                .sorted(Comparator.comparing((Map.Entry<String, TreeMap<LocalDate, BigDecimal>> e) ->
+                        -counts.getOrDefault(e.getKey(), 0)).thenComparing(Map.Entry::getKey))
+                .limit(3)
+                .map(e -> new ProgressResponse.Strength(e.getKey(),
+                        catalog.find(e.getKey()).map(CatalogEntry::name).orElse(e.getKey()),
+                        e.getValue().entrySet().stream()
+                                .map(p -> new ProgressResponse.Point(p.getKey(), p.getValue())).toList()))
+                .toList();
+        return new ProgressResponse(today, list, streak, strength);
     }
 }
