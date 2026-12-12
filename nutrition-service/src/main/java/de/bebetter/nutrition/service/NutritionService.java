@@ -106,6 +106,24 @@ public class NutritionService {
         return calculator.calculate(profile, prefs.dailyActivity());
     }
 
+    /** Ein Tag des Verlaufs; Tage ohne Eintrag mit 0 kcal und logged = false. */
+    public record HistoryDay(LocalDate date, Macros eaten, boolean logged) {
+    }
+
+    /** Verlauf der letzten {@code days} Tage bis heute (7 bis 31), älteste zuerst. Nur lesen. */
+    public List<HistoryDay> history(long userId, int days) {
+        int count = Math.max(7, Math.min(31, days));
+        LocalDate to = today();
+        LocalDate from = to.minusDays(count - 1L);
+        var totals = store.dailyTotals(userId, from, to);
+        List<HistoryDay> list = new java.util.ArrayList<>();
+        for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
+            Macros m = totals.get(d);
+            list.add(new HistoryDay(d, m == null ? Macros.ZERO : m, m != null));
+        }
+        return list;
+    }
+
     public Today overview(long userId, String token) {
         LocalDate day = today();
         Targets targets = targets(userId, token);

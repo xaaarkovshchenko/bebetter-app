@@ -8,6 +8,7 @@ import de.bebetter.nutrition.domain.Plan;
 import de.bebetter.nutrition.domain.Preferences;
 import de.bebetter.nutrition.domain.Targets;
 import de.bebetter.nutrition.service.NutritionService;
+import java.util.List;
 import java.util.Map;
 import java.io.IOException;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -90,6 +92,13 @@ public class NutritionController {
     @GetMapping("/today")
     public NutritionService.Today today(@AuthenticationPrincipal Jwt jwt) {
         return service.overview(userId(jwt), jwt.getTokenValue());
+    }
+
+    /** Kalorien und Makros je Tag (Startseite), nur lesen. */
+    @GetMapping("/history")
+    public List<NutritionService.HistoryDay> history(@AuthenticationPrincipal Jwt jwt,
+                                                     @RequestParam(defaultValue = "7") int days) {
+        return service.history(userId(jwt), days);
     }
 
     @PostMapping("/plans")
