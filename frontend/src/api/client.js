@@ -6,15 +6,17 @@ const DEFAULT_TIMEOUT = 8000; // Kontoanfragen: 8 s; Plananfragen übergeben 60 
 
 export async function request(path, { method = 'GET', body, token, timeout = DEFAULT_TIMEOUT, list = false } = {}) {
   let response;
+  // FormData (z. B. Foto-Upload) schickt der Browser selbst als multipart, ohne JSON
+  const form = typeof FormData !== 'undefined' && body instanceof FormData;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers: {
         Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { body: form ? body : JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(timeout),
     });
   } catch (e) {

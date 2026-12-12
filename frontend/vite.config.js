@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const target = 'http://localhost:8080';
+// Ernährungsdienst (eigener Microservice)
+const nutritionTarget = 'http://localhost:8081';
 
 // API-Aufrufe ans Backend
 const api = {
@@ -25,6 +27,7 @@ export default defineConfig({
       '/favorites': api,
       '/catalog': api,
       '/simulation': api,
+      '/nutrition': { ...api, target: nutritionTarget },
     },
   },
 });
