@@ -1127,7 +1127,7 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
 .modal-facts li { display: flex; align-items: flex-start; gap: var(--space-3); text-transform: capitalize; }
 .modal-facts svg { flex: none; margin-top: 2px; color: var(--color-accent); }
 .modal-facts span { color: var(--color-muted); text-transform: none; }
-.modal-media { display: grid; place-items: center; margin: var(--space-4) var(--space-5) 0; overflow: hidden; background: #fff; border-radius: var(--radius-md); }
+.modal-media { flex: none; display: grid; place-items: center; margin: var(--space-4) var(--space-5) 0; overflow: hidden; background: #fff; border-radius: var(--radius-md); }
 .modal-media img { display: block; width: 100%; max-width: 360px; height: auto; margin: 0; border-radius: 0; }
 .modal-media.is-empty { min-height: 140px; color: var(--color-muted); background: var(--color-surface-raised); }
 .modal-foot { display: flex; justify-content: flex-end; padding: var(--space-4) var(--space-5) var(--space-5); }
