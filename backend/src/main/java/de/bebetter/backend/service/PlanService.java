@@ -17,7 +17,9 @@ import de.bebetter.backend.repository.PlanExerciseRepository;
 import de.bebetter.backend.repository.ProfileRepository;
 import de.bebetter.backend.repository.TrainingPlanRepository;
 import de.bebetter.backend.repository.UserRepository;
+import de.bebetter.backend.rules.CalorieEstimate;
 import de.bebetter.backend.web.ApiException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -87,6 +89,14 @@ public class PlanService {
         results.findByPlanExerciseIdIn(ids).forEach(r -> byPlanExercise.put(r.getPlanExerciseId(), r));
         Map<String, ExerciseStanding> standings = resultService.standings(userId);
         var favoriteRoots = favorites.roots(userId);
+        BigDecimal bodyKg = profiles.findById(userId).map(p -> p.getWeightKg()).orElse(null);
+        Map<String, List<ExerciseResult>> history = new HashMap<>();
+        var exerciseIds = plan.getSessions().stream().flatMap(s -> s.getExercises().stream())
+                .map(PlanExercise::getExerciseId).distinct().toList();
+        if (!exerciseIds.isEmpty()) {
+            results.findByUserIdAndExerciseIdInOrderByTrainingDateAscIdAsc(userId, exerciseIds)
+                    .forEach(r -> history.computeIfAbsent(r.getExerciseId(), k -> new ArrayList<>()).add(r));
+        }
 
         boolean allKnown = true;
         List<PlanResponse.Session> sessions = new ArrayList<>();
@@ -98,7 +108,8 @@ public class PlanService {
                 if (entry.isEmpty()) allKnown = false;
                 exercises.add(exercise(e, entry, byPlanExercise.get(e.getId()),
                         standings.get(e.getExerciseId()), editable,
-                        entry.isPresent() && favorites.isFavorite(favoriteRoots, e.getExerciseId())));
+                        entry.isPresent() && favorites.isFavorite(favoriteRoots, e.getExerciseId()),
+                        previous(history.get(e.getExerciseId()), e, s.getDate()), bodyKg));
             }
             sessions.add(new PlanResponse.Session(s.getId(), s.getLabel(), s.getDate(),
                     status(s), editable, s.isCarried(), exercises));
@@ -178,7 +189,8 @@ public class PlanService {
 
     private PlanResponse.Exercise exercise(PlanExercise e, Optional<CatalogEntry> entry,
                                            ExerciseResult result, ExerciseStanding standing,
-                                           boolean editable, boolean favorite) {
+                                           boolean editable, boolean favorite,
+                                           ExerciseResult previous, BigDecimal bodyKg) {
         var x = entry.orElse(null);
         boolean swappable = editable && x != null && e.getMark() == null && result == null;
         return new PlanResponse.Exercise(e.getId(), e.getExerciseId(),
@@ -191,6 +203,21 @@ public class PlanService {
                 MarkResponse.of(e.getMark(), result), ResultDto.of(result),
                 standing == null ? null : ResultDto.of(standing.getLast()),
                 standing == null ? null : ResultDto.of(standing.getBest()),
-                swappable, favorite, x == null ? List.of() : media.instructions(x.id()));
+                swappable, favorite, x == null ? List.of() : media.instructions(x.id()),
+                ResultDto.of(previous),
+                result == null ? null : CalorieEstimate.kcal(x == null ? e.getBodyPart() : x.muscleGroup(),
+                        e.getSets(), result.getReps(), bodyKg));
+    }
+
+    /** Letztes Ergebnis derselben Übung aus einem anderen Training, nicht nach diesem Trainingstag. */
+    static ExerciseResult previous(List<ExerciseResult> all, PlanExercise e, LocalDate sessionDate) {
+        if (all == null) return null;
+        ExerciseResult found = null;
+        for (ExerciseResult r : all) {
+            if (Objects.equals(r.getPlanExerciseId(), e.getId())) continue;
+            if (r.getTrainingDate() != null && r.getTrainingDate().isAfter(sessionDate)) continue;
+            found = r;
+        }
+        return found;
     }
 }

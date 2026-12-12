@@ -570,6 +570,48 @@ class TrainingIntegrationTest {
         mvc.perform(get("/records/progress")).andExpect(status().isBadRequest());   // ohne Token wie überall
     }
 
+    // ---- Übungsstatistik und Kalorien (Schätzung) ----
+
+    @Test void sessionShowsPreviousResultAndCalorieEstimate() throws Exception {
+        mark(session, planExercise(0, 2), true, 50, 10);        // Mo: leg_press 50 × 10
+        var monday0 = exerciseOf(0, 2);
+        assertTrue(monday0.get("previous").isNull());            // erstes Mal
+        // 5,0 MET × 78,5 kg × 2 × (10 × 3 s + 90 s) = 26 kcal
+        assertEquals(26, monday0.get("kcal").asInt());
+        day(monday.plusDays(2));
+        var before = exerciseOf(1, 2);
+        assertEquals(50.0, before.get("previous").get("weight").asDouble());
+        assertTrue(before.get("kcal").isNull());                  // noch kein Ergebnis
+        mark(sessionId(1), planExercise(1, 2), true, 45, 12);   // Mi: leg_press 45 × 12
+        var after = exerciseOf(1, 2);
+        assertEquals(10, after.get("previous").get("reps").asInt());   // Mo bleibt „Letztes Mal“
+        assertEquals(27, after.get("kcal").asInt());
+        assertTrue(exerciseOf(0, 2).get("previous").isNull());  // Mo sieht das spätere Mi-Ergebnis nicht
+
+        var history = json.readTree(mvc.perform(get("/records/history/leg_press?weeks=4")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals("Leg Press", history.get("name").asText());
+        assertEquals(2, history.get("trainings").asInt());
+        var points = history.get("points");
+        assertEquals(2, points.size());
+        assertEquals(66.7, points.get(0).get("value").asDouble(), 0.001);
+        assertEquals(2, points.get(0).get("sets").asInt());
+        assertEquals(26, points.get(0).get("kcal").asInt());
+        assertEquals(50.0, history.get("best").get("weight").asDouble());
+
+        var days = json.readTree(mvc.perform(get("/records/calories?days=7")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(7, days.size());
+        assertEquals(monday.plusDays(2).toString(), days.get(6).get("date").asText());
+        assertEquals(27, days.get(6).get("kcal").asInt());
+        assertEquals(26, days.get(4).get("kcal").asInt());
+        assertEquals(0, days.get(5).get("kcal").asInt());
+        assertEquals(1, days.get(4).get("exercises").asInt());
+        mvc.perform(get("/records/calories")).andExpect(status().isBadRequest());
+    }
+
     // ---- Alternative ----
 
     @Test void alternativesHaveSameMuscleGroupAndSwapRecalculates() throws Exception {

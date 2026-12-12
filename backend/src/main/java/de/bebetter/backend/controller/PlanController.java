@@ -5,6 +5,8 @@ import de.bebetter.backend.dto.AlternativeResponse;
 import de.bebetter.backend.dto.MessageResponse;
 import de.bebetter.backend.dto.PlanCreatedResponse;
 import de.bebetter.backend.dto.PlanResponse;
+import de.bebetter.backend.dto.CalorieDay;
+import de.bebetter.backend.dto.ExerciseHistoryResponse;
 import de.bebetter.backend.dto.ProgressResponse;
 import de.bebetter.backend.dto.RecordResponse;
 import de.bebetter.backend.dto.SwapRequest;
@@ -88,6 +90,20 @@ public class PlanController {
     public ProgressResponse progress(@AuthenticationPrincipal Jwt jwt,
                                      @RequestParam(defaultValue = "12") int weeks) {
         return records.progress(Long.valueOf(jwt.getSubject()), weeks);
+    }
+
+    /** Verlauf einer Übung für das Statistik-Fenster (nur lesen). */
+    @GetMapping("/records/history/{exerciseId}")
+    public ExerciseHistoryResponse history(@AuthenticationPrincipal Jwt jwt, @PathVariable String exerciseId,
+                                           @RequestParam(defaultValue = "12") int weeks) {
+        return records.history(Long.valueOf(jwt.getSubject()), exerciseId, weeks);
+    }
+
+    /** Geschätzter Trainingsverbrauch je Tag (MET-Schätzung, nur lesen). */
+    @GetMapping("/records/calories")
+    public List<CalorieDay> calories(@AuthenticationPrincipal Jwt jwt,
+                                     @RequestParam(defaultValue = "7") int days) {
+        return records.calories(Long.valueOf(jwt.getSubject()), days);
     }
 
     /** Lieblingsübungen (IDs der Grundübungen). */

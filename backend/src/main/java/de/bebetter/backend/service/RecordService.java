@@ -2,11 +2,14 @@ package de.bebetter.backend.service;
 
 import de.bebetter.backend.catalog.CatalogEntry;
 import de.bebetter.backend.catalog.ExerciseCatalog;
+import de.bebetter.backend.dto.CalorieDay;
+import de.bebetter.backend.dto.ExerciseHistoryResponse;
 import de.bebetter.backend.dto.ProgressResponse;
 import de.bebetter.backend.dto.RecordResponse;
 import de.bebetter.backend.dto.ResultDto;
 import de.bebetter.backend.media.ExerciseMedia;
 import de.bebetter.backend.repository.ExerciseStandingRepository;
+import de.bebetter.backend.rules.CalorieEstimate;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
@@ -152,5 +155,82 @@ public class RecordService {
                                 .map(p -> new ProgressResponse.Point(p.getKey(), p.getValue())).toList()))
                 .toList();
         return new ProgressResponse(today, list, streak, strength);
+    }
+
+    /** true bei Übungen, deren Fortschritt sich am Gewicht ablesen lässt. */
+    private boolean weighted(String exerciseId) {
+        return catalog.find(exerciseId).map(e -> e.loadType().name())
+                .map(t -> !t.equals("ASSISTED") && !t.equals("BODYWEIGHT")).orElse(false);
+    }
+
+    private BigDecimal bodyKg(Long userId) {
+        var list = jdbc.queryForList("select gewicht_kg from profil where nutzer_id = ?", BigDecimal.class, userId);
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    private String muscleGroup(String exerciseId) {
+        return catalog.find(exerciseId).map(CatalogEntry::muscleGroup).orElse(null);
+    }
+
+    /** Verlauf einer Übung der letzten {@code weeks} Wochen (1 bis 52) für das Statistik-Fenster. */
+    @Transactional(readOnly = true)
+    public ExerciseHistoryResponse history(Long userId, String exerciseId, int weeks) {
+        int count = Math.max(1, Math.min(52, weeks));
+        LocalDate today = time.today(userId);
+        LocalDate from = today.minusWeeks(count);
+        BigDecimal kg = bodyKg(userId);
+        boolean weighted = weighted(exerciseId);
+        String group = muscleGroup(exerciseId);
+        List<ExerciseHistoryResponse.Point> points = new ArrayList<>();
+        jdbc.query("""
+                select r.trainingsdatum, r.gewicht_kg, r.wiederholungen, p.saetze, r.vorgabe_geschafft
+                from trainingsergebnis r join plan_uebung p on p.id = r.plan_uebung_id
+                where r.nutzer_id = ? and r.uebung_id = ? and r.trainingsdatum between ? and ?
+                order by r.trainingsdatum, r.id""", rs -> {
+            BigDecimal w = rs.getBigDecimal(2);
+            int reps = rs.getInt(3);
+            int sets = rs.getInt(4);
+            BigDecimal value = weighted && w != null && w.signum() > 0
+                    ? w.multiply(BigDecimal.ONE.add(BigDecimal.valueOf(reps)
+                            .divide(BigDecimal.valueOf(30), 6, RoundingMode.HALF_UP))).setScale(1, RoundingMode.HALF_UP)
+                    : BigDecimal.valueOf(reps);
+            points.add(new ExerciseHistoryResponse.Point(rs.getDate(1).toLocalDate(), w, reps, sets, value,
+                    rs.getBoolean(5), CalorieEstimate.kcal(group, sets, reps, kg)));
+        }, userId, exerciseId, from, today);
+        Integer trainings = jdbc.queryForObject(
+                "select count(*) from trainingsergebnis where nutzer_id = ? and uebung_id = ?",
+                Integer.class, userId, exerciseId);
+        var standing = standings.findByUserId(userId).stream()
+                .filter(s -> s.getExerciseId().equals(exerciseId)).findFirst();
+        var entry = catalog.find(exerciseId);
+        return new ExerciseHistoryResponse(exerciseId, entry.map(CatalogEntry::name).orElse(null), group,
+                entry.map(e -> e.loadType().name()).orElse(null),
+                standing.map(s -> ResultDto.of(s.getBest())).orElse(null),
+                trainings == null ? 0 : trainings, points);
+    }
+
+    /** Geschätzter Trainingsverbrauch je Tag der letzten {@code days} Tage inklusive heute (1 bis 31). */
+    @Transactional(readOnly = true)
+    public List<CalorieDay> calories(Long userId, int days) {
+        int count = Math.max(1, Math.min(31, days));
+        LocalDate today = time.today(userId);
+        LocalDate first = today.minusDays(count - 1L);
+        BigDecimal kg = bodyKg(userId);
+        Map<LocalDate, int[]> sums = new HashMap<>(); // [kcal, Übungen]
+        jdbc.query("""
+                select r.trainingsdatum, r.uebung_id, r.wiederholungen, p.saetze
+                from trainingsergebnis r join plan_uebung p on p.id = r.plan_uebung_id
+                where r.nutzer_id = ? and r.trainingsdatum between ? and ?""", rs -> {
+            Integer kcal = CalorieEstimate.kcal(muscleGroup(rs.getString(2)), rs.getInt(4), rs.getInt(3), kg);
+            int[] sum = sums.computeIfAbsent(rs.getDate(1).toLocalDate(), d -> new int[2]);
+            sum[0] += kcal == null ? 0 : kcal;
+            sum[1]++;
+        }, userId, first, today);
+        List<CalorieDay> list = new ArrayList<>();
+        for (LocalDate d = first; !d.isAfter(today); d = d.plusDays(1)) {
+            int[] sum = sums.getOrDefault(d, new int[2]);
+            list.add(new CalorieDay(d, kg == null ? null : sum[0], sum[1]));
+        }
+        return list;
     }
 }

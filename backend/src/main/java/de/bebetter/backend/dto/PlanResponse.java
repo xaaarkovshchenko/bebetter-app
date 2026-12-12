@@ -19,6 +19,8 @@ public record PlanResponse(Long planId, LocalDate weekStart, LocalDate weekEnd,
      * reps = Wiederholungsbereich (z. B. "8-12"), repTarget = konkretes Ziel in diesem Training,
      * weight = vorgeschlagenes Gewicht (Bedeutung siehe loadType: TOTAL, PER_HAND, ASSISTED;
      * null bei BODYWEIGHT). result = Eintrag dieses Trainings, last/best = Stand der Übung.
+     * previous = letztes Ergebnis derselben Übung vor diesem Training („Letztes Mal“).
+     * kcal = geschätzter Verbrauch dieses Trainings (MET-Schätzung, nur mit Ergebnis und Körpergewicht).
      */
     public record Exercise(Long planExerciseId, String exerciseId, String name, String bodyPart,
                            String targetMuscle, String equipment, String imageUrl,
@@ -26,7 +28,8 @@ public record PlanResponse(Long planId, LocalDate weekStart, LocalDate weekEnd,
                            boolean bodyweight, String loadType, MarkResponse mark,
                            ResultDto result, ResultDto last, ResultDto best,
                            boolean swappable, boolean favorite,
-                           java.util.List<String> instructions) {}
+                           java.util.List<String> instructions,
+                           ResultDto previous, Integer kcal) {}
 
     /** allowed = vom Admin freigeschaltet; offsetDays = simulierte Tage in der Zukunft. */
     public record Simulation(boolean allowed, int offsetDays) {}

@@ -100,6 +100,10 @@ type PlanExercise {
   swappable: Boolean!
   favorite: Boolean!
   instructions: [String!]!
+  "Letztes Ergebnis derselben Übung vor diesem Training"
+  previous: ExerciseResult
+  "Geschätzter Verbrauch in kcal (MET-Schätzung), nur mit Ergebnis"
+  kcal: Int
 }
 
 # Bestes tatsächliches Satzergebnis eines Trainings
