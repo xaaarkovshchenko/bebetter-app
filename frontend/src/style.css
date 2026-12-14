@@ -1412,7 +1412,8 @@ span.alternative-thumb { background: var(--color-border); }
   .photo-result.is-analysing { align-items: center; }
 }
 .meal-card.has-image { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-4); align-items: start; }
-.meal-image { margin: 0; }
+.meal-image { margin: 0; position: relative; }
+.image-download { position: absolute; top: 8px; right: 8px; background: rgba(10, 14, 20, 0.7); }
 .meal-image img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
 .meal-image figcaption { margin-top: 4px; color: var(--color-faint); font-size: 0.75rem; }
 .meal-image figcaption a { color: inherit; }

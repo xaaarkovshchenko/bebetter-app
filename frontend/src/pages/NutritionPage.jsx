@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, ChevronDown, Lightbulb, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { Camera, Check, ChevronDown, Download, Lightbulb, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import NutritionAssistant from '../components/NutritionAssistant.jsx';
+import { fileSlug, saveImage } from '../utils/photo.js';
 import PhotoCapture from '../components/PhotoCapture.jsx';
 import PhotoCredit from '../components/PhotoCredit.jsx';
 import {
@@ -243,6 +244,9 @@ function MealCard({ meal, time, done, onEaten }) {
       {meal.image && (
         <figure className="meal-image">
           <img src={meal.image.url} alt={`Example: ${meal.name}`} loading="lazy" />
+          <button type="button" className="icon-button image-download" aria-label={`Download photo of ${meal.name}`}
+            onClick={() => saveImage(meal.image.url, `bebetter-${fileSlug(meal.name)}.jpg`)}>
+            <Download size={18} aria-hidden="true" /></button>
           <figcaption><PhotoCredit image={meal.image} /></figcaption>
         </figure>
       )}
@@ -329,6 +333,11 @@ function Diary({ today, refresh, authorized }) {
               <strong>{entry.description}</strong>
               <p className="training-sub">{macroLine(entry.macros)}</p>
             </div>
+            {entry.image && (
+              <button type="button" className="icon-button" aria-label={`Download photo of ${entry.description}`}
+                onClick={() => saveImage(entry.image, `bebetter-${fileSlug(entry.description)}.jpg`)}>
+                <Download size={18} aria-hidden="true" /></button>
+            )}
             <button type="button" className="icon-button" aria-label={`Delete ${entry.description}`}
               onClick={() => remove(entry.id)}><Trash2 size={18} aria-hidden="true" /></button>
           </li>
