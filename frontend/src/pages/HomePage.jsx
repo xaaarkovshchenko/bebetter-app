@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Apple, ArrowRight, BicepsFlexed, CalendarDays, Camera, Check, ChevronRight, Circle, CircleCheck, Clock,
-  Dumbbell, Flame, List, Play, Target, TrendingUp, Trophy, X,
+  Dumbbell, Flame, ImagePlus, List, Play, Target, Trash2, TrendingUp, Trophy, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
@@ -10,6 +10,9 @@ import { loadProfile } from '../api/profile.js';
 import { loadProgress, loadRecords } from '../api/plan.js';
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
+import PexelsPhoto from '../components/PexelsPhoto.jsx';
+import PhotoSearch from '../components/PhotoSearch.jsx';
+import { loadMotivationPhoto, saveMotivationPhoto } from '../utils/photos.js';
 import {
   nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName,
 } from '../utils/planSummary.js';
@@ -518,6 +521,56 @@ function Consistency({ state }) {
   );
 }
 
+// Motivationsbild (Pexels): vom Nutzer gesucht und gewählt, im Browser gespeichert.
+// Gesucht wird nur auf Knopfdruck; beim Öffnen der Startseite gibt es keinen Pexels-Aufruf.
+function MotivationPhoto({ userId }) {
+  const storage = typeof window === 'undefined' ? null : window.localStorage;
+  const [photo, setPhoto] = useState(() => loadMotivationPhoto(storage, userId));
+  const [picking, setPicking] = useState(false);
+
+  useEffect(() => { setPhoto(loadMotivationPhoto(storage, userId)); }, [userId]);
+
+  function choose(next) {
+    setPhoto(saveMotivationPhoto(storage, userId, next));
+    setPicking(false);
+  }
+
+  const toggle = (
+    <button type="button" className="motivation-action" onClick={() => setPicking(p => !p)} aria-expanded={picking}>
+      {picking ? <X size={16} aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
+      {picking ? 'Close' : photo ? 'Change photo' : 'Choose photo'}
+    </button>
+  );
+
+  return (
+    <section className={`dash-card motivation-card${photo ? ' has-photo' : ''}`} aria-labelledby="motivation-title">
+      {photo ? (
+        <div className="motivation-hero">
+          <PexelsPhoto photo={photo} size="large" className="motivation-photo" />
+          <div className="motivation-top">
+            <h2 id="motivation-title" className="motivation-label">My motivation</h2>
+            <div className="motivation-actions">
+              {toggle}
+              <button type="button" className="motivation-action icon-only" onClick={() => choose(null)}
+                aria-label="Remove photo"><Trash2 size={16} aria-hidden="true" /></button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="motivation-empty">
+          <CardTitle icon={ImagePlus} action={toggle}><span id="motivation-title">Motivation photo</span></CardTitle>
+          {!picking && <p className="dash-muted">Pick a photo that reminds you why you train. It stays on this device.</p>}
+        </div>
+      )}
+      {picking && (
+        <div className="motivation-picker">
+          <PhotoSearch initialQuery="fitness motivation" orientation="landscape" perPage={9} onSelect={choose} />
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function HomePage() {
   const { user, authorized } = useAuth();
   const { plan, busy, error, refresh } = usePlan();
@@ -579,6 +632,7 @@ export default function HomePage() {
         <ApiDownBanner missing={plan && !plan.exerciseDataAvailable} error={error} busy={busy} retry={reload} />
       </div>
 
+      <MotivationPhoto userId={user?.userId} />
       {plan && <NextTraining plan={plan} session={next} />}
       <NutritionToday state={nutrition} />
       {plan && <WeekCard plan={plan} days={days} stats={stats} />}
