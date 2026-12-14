@@ -89,7 +89,7 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
       )}
 
       {preview && (
-        <div className="photo-result">
+        <div className={`photo-result${busy === 'analyse' ? ' is-analysing' : ''}`}>
           <div className={`photo-frame${busy === 'analyse' ? ' is-scanning' : ''}`}>
             <img src={preview} alt="Your meal" className="photo-preview" />
             {busy === 'analyse' && <span className="scan-line" aria-hidden="true" />}

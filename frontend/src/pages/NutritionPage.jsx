@@ -4,6 +4,7 @@ import { Camera, Check, ChevronDown, Lightbulb, Pencil, Plus, RefreshCw, Sparkle
 import { useAuth } from '../context/AuthContext.jsx';
 import NutritionAssistant from '../components/NutritionAssistant.jsx';
 import PhotoCapture from '../components/PhotoCapture.jsx';
+import PhotoCredit from '../components/PhotoCredit.jsx';
 import {
   addLogEntry, createPlan, deleteLogEntry, giveAiConsent, loadNutritionStatus, loadToday, markEaten,
   savePreferences,
@@ -242,10 +243,7 @@ function MealCard({ meal, time, done, onEaten }) {
       {meal.image && (
         <figure className="meal-image">
           <img src={meal.image.url} alt={`Example: ${meal.name}`} loading="lazy" />
-          <figcaption>
-            Example image by <a href={meal.image.sourceUrl} target="_blank" rel="noreferrer">{meal.image.photographer}</a>
-            {' '}from <a href="https://pixabay.com" target="_blank" rel="noreferrer">Pixabay</a>
-          </figcaption>
+          <figcaption><PhotoCredit image={meal.image} /></figcaption>
         </figure>
       )}
       <div className="meal-main">

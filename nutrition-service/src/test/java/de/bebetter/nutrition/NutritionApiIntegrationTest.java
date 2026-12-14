@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import de.bebetter.nutrition.domain.MealImage;
 import de.bebetter.nutrition.service.MealImages;
 import java.time.Clock;
@@ -257,45 +258,89 @@ class NutritionApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Access denied."));
     }
 
+    private static final String OV = "https://openverse.test/v1";
+    private static final String ID1 = "11111111-2222-3333-4444-555555555555";
+    private static final String ID2 = "66666666-7777-8888-9999-000000000000";
+
+    private static Map<String, Object> result(String id, String creator, String thumb) {
+        return Map.of("id", id, "creator", creator, "thumbnail", thumb,
+                "foreign_landing_url", "https://www.flickr.com/photos/x/" + id.substring(0, 4),
+                "license", "by", "license_version", "2.0",
+                "license_url", "https://creativecommons.org/licenses/by/2.0/", "width", 640, "height", 480);
+    }
+
     @Test
-    void pixabayImageIsLoadedOnceStoredAndServed() throws Exception {
+    void openverseImageIsLoadedOnceStoredAndServed() throws Exception {
         byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), "pk", "https://pixabay.test");
-        server.expect(requestTo(startsWith("https://pixabay.test/api/")))
-                .andExpect(queryParam("key", "pk"))
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
+        String thumb = "https://api.openverse.org/v1/images/" + ID1 + "/thumb/";
+        server.expect(requestTo(startsWith(OV + "/images/")))
                 .andExpect(queryParam("q", "chicken%20with%20rice"))
-                .andExpect(queryParam("category", "food"))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(Map.of(
-                        "user", "Jane", "pageURL", "https://pixabay.com/photos/rice-1/",
-                        "webformatURL", "https://pixabay.com/get/abc_640.jpg")))), MediaType.APPLICATION_JSON));
-        server.expect(requestTo("https://pixabay.com/get/abc_640.jpg"))
-                .andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(result(ID1, "Jane", thumb)))),
+                        MediaType.APPLICATION_JSON));
+        server.expect(requestTo(thumb)).andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
 
         MealImage first = images.find("Chicken with Rice!");
         MealImage second = images.find("chicken with rice");
         server.verify();
 
         assertThat(first.photographer()).isEqualTo("Jane");
+        assertThat(first.license()).isEqualTo("CC BY 2.0");
+        assertThat(first.licenseUrl()).isEqualTo("https://creativecommons.org/licenses/by/2.0/");
         assertThat(first.url()).startsWith("/nutrition/images/");
         assertThat(second).isEqualTo(first);
-        // Bild kommt aus der eigenen Datenbank, ohne Anmeldung (für <img>)
         byte[] served = mvc.perform(get(first.url())).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsByteArray();
         assertThat(served).isEqualTo(jpeg);
         mvc.perform(get("/nutrition/images/999999")).andExpect(status().isNotFound());
 
-        // Fremde Bildadressen werden nicht geladen, ohne Key gibt es kein Bild
+        // Fremde Bildadressen werden nicht geladen, abgeschaltet gibt es kein Bild
         RestClient.Builder other = RestClient.builder();
         MockRestServiceServer otherServer = MockRestServiceServer.bindTo(other).build();
-        otherServer.expect(requestTo(startsWith("https://pixabay.test/api/")))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(Map.of(
-                        "user", "X", "webformatURL", "https://evil.example/x.jpg")))), MediaType.APPLICATION_JSON));
-        assertThat(MealImages.forTest(other, db, Clock.systemUTC(), "pk", "https://pixabay.test").find("Soup")).isNull();
+        otherServer.expect(requestTo(startsWith(OV + "/images/")))
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(
+                        result(ID2, "X", "https://evil.example/x.jpg")))), MediaType.APPLICATION_JSON));
+        assertThat(MealImages.forTest(other, db, Clock.systemUTC(), true, OV).find("Soup")).isNull();
         otherServer.verify();
-        assertThat(MealImages.forTest(RestClient.builder(), db, Clock.systemUTC(), "", "https://pixabay.test")
+        assertThat(MealImages.forTest(RestClient.builder(), db, Clock.systemUTC(), false, OV)
                 .find("Lentil stew")).isNull();
+    }
+
+    @Test
+    void longDishNamesAreRetriedWithShorterTerms() throws Exception {
+        assertThat(MealImages.fallbackTerms("oatmeal with greek yogurt and berries"))
+                .containsExactly("oatmeal with greek yogurt and berries", "oatmeal greek yogurt", "oatmeal greek");
+        assertThat(MealImages.fallbackTerms("salmon")).containsExactly("salmon");
+
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11};
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
+        String thumb = "https://api.openverse.org/v1/images/" + ID1 + "/thumb/";
+        server.expect(requestTo(startsWith(OV + "/images/")))
+                .andExpect(queryParam("q", "rice%20cakes%20with%20peanut%20butter%20and%20banana"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(startsWith(OV + "/images/")))
+                .andExpect(queryParam("q", "rice%20cakes%20peanut"))
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(result(ID1, "Kim", thumb)))),
+                        MediaType.APPLICATION_JSON));
+        server.expect(requestTo(thumb)).andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
+        assertThat(images.find("Rice Cakes with Peanut Butter and Banana").photographer()).isEqualTo("Kim");
+        server.verify();
+    }
+
+    @Test
+    void openverseRateLimitPausesFurtherRequests() throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
+        server.expect(requestTo(startsWith(OV + "/images/")))
+                .andRespond(withStatus(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS));
+        assertThat(images.find("Limit dish one")).isNull();
+        assertThat(images.find("Limit dish two")).isNull();          // keine zweite Anfrage
+        server.verify();
     }
 
     private static String token(String issuer, String role) {

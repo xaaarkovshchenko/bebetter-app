@@ -719,10 +719,10 @@ a.btn-primary, a.btn-primary:hover { color: var(--color-on-accent); }
 .dashboard a.btn-primary, .dashboard a.btn-primary:hover { color: var(--color-on-accent); }
 .dashboard .link-button { gap: var(--space-2); }
 
-/* Unscharfes, dunkles Studiofoto hinter der Seite (nur Startseite) */
-.dash-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--color-bg); }
-.dash-backdrop img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) blur(12px) brightness(0.6); transform: scale(1.08); opacity: 0.7; }
-.dash-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 13, 18, 0.55) 0%, rgba(8, 13, 18, 0.85) 45%, rgba(8, 13, 18, 0.96) 100%); }
+/* Unscharfes, dunkles Studiofoto hinter allen Seiten der App */
+.app-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--color-bg); }
+.app-backdrop img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) blur(12px) brightness(0.6); transform: scale(1.08); opacity: 0.7; }
+.app-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 13, 18, 0.55) 0%, rgba(8, 13, 18, 0.85) 45%, rgba(8, 13, 18, 0.96) 100%); }
 
 /* Kopf */
 .dash-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-4); }
@@ -776,7 +776,7 @@ a.btn-primary, a.btn-primary:hover { color: var(--color-on-accent); }
 /* Nächstes Training: Foto rechts, Text links */
 .next-card { overflow: hidden; isolation: isolate; padding: 0; }
 .next-image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 80% center; }
-.next-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(16, 25, 34, 0.98) 0%, rgba(16, 25, 34, 0.9) 42%, rgba(16, 25, 34, 0.25) 100%); }
+.next-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(16, 25, 34, 0.94) 0%, rgba(16, 25, 34, 0.72) 42%, rgba(16, 25, 34, 0.08) 100%); }
 .next-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); max-width: 70%; padding: var(--space-5); }
 .next-session { font-size: 2rem; font-weight: 700; line-height: 1.1; }
 .next-exercises { display: grid; gap: 6px; font-size: 0.92rem; }
@@ -901,7 +901,7 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
   .dash-card { padding: var(--space-4); }
   .panel { padding: var(--space-4); }
   .next-body { max-width: 100%; padding: var(--space-4); }
-  .next-card::before { background: linear-gradient(90deg, rgba(16, 25, 34, 0.97) 0%, rgba(16, 25, 34, 0.86) 60%, rgba(16, 25, 34, 0.55) 100%); }
+  .next-card::before { background: linear-gradient(90deg, rgba(16, 25, 34, 0.92) 0%, rgba(16, 25, 34, 0.68) 60%, rgba(16, 25, 34, 0.3) 100%); }
   .next-session { font-size: 1.7rem; }
   .nutrition-grid { gap: var(--space-4); }
   .nutrition-ring .ring { width: 112px !important; height: 112px !important; }
@@ -921,7 +921,7 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
 /* Größere Bildschirme: 12-Spalten-Raster wie in der Referenz (7 : 5) */
 @media (min-width: 1100px) {
   .dashboard { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-4); }
-  .dash-header, .dash-status, .dash-banner, .dash-backdrop { grid-column: 1 / -1; }
+  .dash-header, .dash-status, .dash-banner { grid-column: 1 / -1; }
   .next-card, .week-card, .strength-card { grid-column: span 7; }
   .nutrition-card, .bests-card, .calories-card { grid-column: span 5; }
   .muscles-card, .consistency-card { grid-column: span 6; }
@@ -965,9 +965,9 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(16, 25, 34, 0.65) 0%, rgba(16, 25, 34, 0) 55%),
-    radial-gradient(ellipse 240px 110px at 100% 0%, rgba(16, 25, 34, 0.92) 0%, rgba(16, 25, 34, 0.7) 50%, rgba(16, 25, 34, 0) 100%),
-    linear-gradient(90deg, rgba(16, 25, 34, 0.95) 0%, rgba(16, 25, 34, 0.78) 48%, rgba(16, 25, 34, 0.3) 100%);
+    linear-gradient(180deg, rgba(16, 25, 34, 0.5) 0%, rgba(16, 25, 34, 0) 55%),
+    radial-gradient(ellipse 240px 110px at 100% 0%, rgba(16, 25, 34, 0.8) 0%, rgba(16, 25, 34, 0.5) 50%, rgba(16, 25, 34, 0) 100%),
+    linear-gradient(90deg, rgba(16, 25, 34, 0.9) 0%, rgba(16, 25, 34, 0.6) 48%, rgba(16, 25, 34, 0.1) 100%);
 }
 .session-card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .session-date { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--color-muted); }
@@ -1407,6 +1407,10 @@ span.alternative-thumb { background: var(--color-border); }
   .scan-line { top: 50%; }
 }
 .meal-time { color: var(--color-muted); font-weight: 600; }
+/* Desktop: Analyse-Hinweis mittig neben dem Foto (Handy bleibt untereinander) */
+@media (min-width: 600px) {
+  .photo-result.is-analysing { align-items: center; }
+}
 .meal-card.has-image { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-4); align-items: start; }
 .meal-image { margin: 0; }
 .meal-image img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
