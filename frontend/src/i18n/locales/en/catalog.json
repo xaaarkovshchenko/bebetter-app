@@ -1,0 +1,42 @@
+{
+  "title": "Exercise catalog",
+  "intro": "All exercises by muscle group. Tap an exercise for the animation, instructions and your suggested weight.",
+  "filters": "Filters",
+  "search": "Search exercise (e.g. bench press, squat ...)",
+  "equipment": "Equipment",
+  "all": "All",
+  "level": "Level",
+  "levels": {
+    "all": "All levels",
+    "beginner": "Beginner friendly",
+    "advanced": "Advanced only"
+  },
+  "show": "Show",
+  "favoritesOnly": "Favorites only",
+  "fitsOnly": "Fits my equipment",
+  "reset": "Reset filters",
+  "loading": "Loading exercises...",
+  "count": "{{shown}} of {{total}} exercises",
+  "noMatch": "No exercise matches these filters.",
+  "advanced": "advanced",
+  "inToday": "in today's training",
+  "filter": "Filter",
+  "favorite": {
+    "remove": "Remove {{name}} from favorites",
+    "add": "Add {{name}} to favorites",
+    "is": "Favorite exercise",
+    "addShort": "Add to favorites"
+  },
+  "modal": {
+    "muscleGroup": "Muscle group",
+    "equipment": "Equipment",
+    "suggestion": "Your suggestion",
+    "notForYou": "not for your equipment or level",
+    "best": "Best",
+    "last": "last {{result}}",
+    "noImage": "No image available.",
+    "alreadyToday": "Already in today's training.",
+    "useToday": "Use today instead of {{name}}",
+    "currentExercise": "the current exercise"
+  }
+}

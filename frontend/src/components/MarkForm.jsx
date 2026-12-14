@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Check, Minus, Plus, Save } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { saveMark } from '../api/marks.js';
@@ -12,16 +14,17 @@ import {
 // −/+ Knöpfe für die Bedienung im Studio; Tippen bleibt möglich.
 // saveLabel: Text des Speichern-Knopfs; onSaved: danach z. B. zur nächsten Übung wechseln.
 function Stepper({ id, label, value, step, decimals, invalid, onChange }) {
+  const { t } = useTranslation('training');
   return (
     <label htmlFor={id}>
       {label}
       <span className="stepper">
         <button type="button" onClick={() => onChange(stepValue(value, -step, decimals))}
-          aria-label={`${label}: less`}><Minus size={18} aria-hidden="true" /></button>
+          aria-label={t('form.less', { label })}><Minus size={18} aria-hidden="true" /></button>
         <input id={id} inputMode={decimals ? 'decimal' : 'numeric'} value={value}
           aria-invalid={invalid} onChange={e => onChange(e.target.value)} />
         <button type="button" onClick={() => onChange(stepValue(value, step, decimals))}
-          aria-label={`${label}: more`}><Plus size={18} aria-hidden="true" /></button>
+          aria-label={t('form.more', { label })}><Plus size={18} aria-hidden="true" /></button>
       </span>
     </label>
   );
@@ -30,6 +33,7 @@ function Stepper({ id, label, value, step, decimals, invalid, onChange }) {
 export default function MarkForm({ sessionId, exercise, available, saveLabel, onSaved }) {
   const { authorized } = useAuth();
   const { refresh } = usePlan();
+  const { t } = useTranslation('training');
   const [form, setForm] = useState(() => initialResultForm(exercise));
   const [errors, setErrors] = useState({});
   const [pending, setPending] = useState(false);
@@ -54,8 +58,8 @@ export default function MarkForm({ sessionId, exercise, available, saveLabel, on
       onSaved?.();
     } catch (error) {
       setMessage(saved
-        ? 'Saved, but the view could not be refreshed. Please reload.'
-        : error.message);
+        ? t('form.savedNoRefresh')
+        : tMessage(error.message));
     } finally {
       setPending(false);
     }
@@ -64,25 +68,25 @@ export default function MarkForm({ sessionId, exercise, available, saveLabel, on
   return (
     <form className="result-form" onSubmit={submit} noValidate>
       <fieldset disabled={pending || !available}>
-        <legend className="result-legend">Your result today</legend>
+        <legend className="result-legend">{t('form.legend')}</legend>
         <div className="result-inputs">
           {!exercise.bodyweight && (
             <Stepper id={`${id}-weight`} value={form.weight} step={weightStep(exercise.loadType)} decimals
               invalid={Boolean(errors.weight)} onChange={v => change('weight', v)}
-              label={exercise.loadType === 'ASSISTED' ? 'Assistance (kg)'
-                : exercise.loadType === 'PER_HAND' ? 'Weight per hand (kg)' : 'Weight (kg)'} />
+              label={exercise.loadType === 'ASSISTED' ? t('form.assistance')
+                : exercise.loadType === 'PER_HAND' ? t('form.weightPerHand') : t('form.weight')} />
           )}
-          <Stepper id={`${id}-reps`} label="Repetitions" value={form.reps} step={1}
+          <Stepper id={`${id}-reps`} label={t('form.reps')} value={form.reps} step={1}
             invalid={Boolean(errors.reps)} onChange={v => change('reps', v)} />
         </div>
         {(errors.weight || errors.reps) && (
-          <p role="alert" className="mark-message">{errors.weight || errors.reps}</p>
+          <p role="alert" className="mark-message">{tMessage(errors.weight || errors.reps)}</p>
         )}
         <button type="submit" className={`mark-toggle${exercise.result ? ' is-done' : ''}`}>
           <span className="mark-check" aria-hidden="true">
             {exercise.result ? <Check size={16} strokeWidth={3} /> : <Save size={16} />}
           </span>
-          {pending ? 'Saving...' : saveLabel ?? (exercise.result ? 'Update result' : 'Save result')}
+          {pending ? t('common:saving') : saveLabel ?? (exercise.result ? t('form.update') : t('form.save'))}
         </button>
       </fieldset>
       {message && <p role="status" className="mark-message">{message}</p>}

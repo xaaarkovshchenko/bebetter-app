@@ -5,11 +5,14 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { resetSimulation, simulateNextWeek } from '../api/plan.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import SessionCard from '../components/SessionCard.jsx';
-import { shortDate } from '../utils/planSummary.js';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
+import { fullDate, shortDate } from '../utils/planSummary.js';
 
 // KI-Log Nr. 13, 16
 export default function TrainingPage() {
   const { plan, busy, error, refresh } = usePlan();
+  const { t } = useTranslation('training');
   const { authorized } = useAuth();
   const [simBusy, setSimBusy] = useState(false);
   const [simMessage, setSimMessage] = useState('');
@@ -39,21 +42,21 @@ export default function TrainingPage() {
     <div className="training">
       <header className="training-header">
         <div>
-          <h1 className="training-title">Training plan</h1>
+          <h1 className="training-title">{t('plan.title')}</h1>
           {plan && (
             <p className="training-sub">
-              {shortDate(plan.weekStart)} – {shortDate(plan.weekEnd)}/{plan.weekEnd.slice(0, 4)}
-              {' · '}Sessions {sessions.map(s => s.label).join(', ')}
+              {shortDate(plan.weekStart)} – {fullDate(plan.weekEnd)}
+              {' · '}{t('plan.sessions', { labels: sessions.map(s => s.label).join(', ') })}
             </p>
           )}
         </div>
         <button type="button" className="refresh-button" disabled={busy} onClick={reload}>
           <RefreshCw size={16} aria-hidden="true" />
-          Refresh plan
+          {t('plan.refresh')}
         </button>
       </header>
 
-      {busy && <p role="status" className="training-status">Loading training plan...</p>}
+      {busy && <p role="status" className="training-status">{t('plan.loading')}</p>}
       <div className="training-banner">
         <ApiDownBanner missing={plan && !plan.exerciseDataAvailable}
           error={error} busy={busy} retry={reload} />
@@ -65,24 +68,24 @@ export default function TrainingPage() {
             <aside className="notice simulation-panel">
               <span className="notice-icon"><FastForward size={20} aria-hidden="true" /></span>
               <div>
-                <h2>Week simulation</h2>
+                <h2>{t('simulation.title')}</h2>
                 <p>{plan.simulation.offsetDays > 0
-                  ? `You are ${plan.simulation.offsetDays / 7} week(s) ahead (simulated date ${plan.today}).`
-                  : 'You are in the real week.'} All sessions of the current week can be recorded.</p>
+                  ? t('simulation.ahead', { count: plan.simulation.offsetDays / 7, date: fullDate(plan.today) })
+                  : t('simulation.real')} {t('simulation.allOpen')}</p>
                 <div className="simulation-actions">
                   <button type="button" className="btn-primary" disabled={simBusy || busy}
                     onClick={() => simulate(simulateNextWeek)}>
-                    <FastForward size={16} aria-hidden="true" /> Next week
+                    <FastForward size={16} aria-hidden="true" /> {t('simulation.next')}
                   </button>
                   {plan.simulation.offsetDays > 0 && (
                     <button type="button" className="refresh-button" disabled={simBusy || busy}
                       onClick={() => simulate(resetSimulation)}>
-                      <RotateCcw size={16} aria-hidden="true" /> Back to real week
+                      <RotateCcw size={16} aria-hidden="true" /> {t('simulation.back')}
                     </button>
                   )}
                 </div>
-                <p className="hint">Back to real week deletes all simulated weeks and their results.</p>
-                {simMessage && <p role="alert" className="mark-message">{simMessage}</p>}
+                <p className="hint">{t('simulation.warning')}</p>
+                {simMessage && <p role="alert" className="mark-message">{tMessage(simMessage)}</p>}
               </div>
             </aside>
           )}
@@ -91,8 +94,8 @@ export default function TrainingPage() {
             <aside className="notice">
               <span className="notice-icon"><RefreshCw size={20} aria-hidden="true" /></span>
               <div>
-                <h2>Last week had no recorded results</h2>
-                <p>Missed sessions do not lower your targets. Just continue where you left off.</p>
+                <h2>{t('carried.title')}</h2>
+                <p>{t('carried.text')}</p>
               </div>
             </aside>
           )}
@@ -104,19 +107,12 @@ export default function TrainingPage() {
           <details className="panel plan-info">
             <summary>
               <Info size={18} aria-hidden="true" />
-              How your plan works
+              {t('how.title')}
             </summary>
             <div className="plan-info-body">
-              <p>Start suggestions are estimates. After your first result, the app only uses what you actually did.</p>
+              <p>{t('how.intro')}</p>
               <ul>
-                <li>Three full-body sessions per week: 5 exercises for beginners, 6 for advanced. Chest and back are trained three times, legs, shoulders and core twice.</li>
-                <li>Exercises rotate every week and fit your goal, level and equipment. Use "Alternative" to swap an exercise for another one of the same muscle group.</li>
-                <li>Muscle gain: 3 sets of 10. Fat loss: 3 sets of 15. Health: 2 sets of 15.</li>
-                <li>After each exercise, enter only the weight and the repetitions you managed.</li>
-                <li>Your repetitions set the next weight (muscle gain, for 15-rep goals 18 / 15 / 12): 12 or more → about +5 to 10 %; 10–11 → one weight step up; 8–9 → same weight again; under 8 → one step down.</li>
-                <li>Missed sessions change nothing; after a break of 3 weeks or more you restart with about 10 % less.</li>
-                <li>Bodyweight exercises: 12 or more (18) → harder variant, under 8 (12) → easier variant, otherwise one more repetition.</li>
-                <li>Changes to your profile apply from the next Monday.</li>
+                {[1, 2, 3, 4, 5, 6, 7, 8].map(n => <li key={n}>{t(`how.i${n}`)}</li>)}
               </ul>
             </div>
           </details>

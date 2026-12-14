@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDownRight, ArrowUpRight, Check, ChevronRight, Dumbbell, Repeat, Trophy,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { usePlan } from '../context/PlanContext.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 import AlternativeModal from './AlternativeModal.jsx';
@@ -15,6 +16,7 @@ const THUMB = 160; // Zeichenfläche des Standbilds (2x, damit es auf Retina-Dis
 const PREVIEW = 'frame';
 
 function Thumb({ url, label, onOpen }) {
+  const { t } = useTranslation('training');
   const button = useRef(null);
   const canvas = useRef(null);
   const [near, setNear] = useState(false); // Vorschau liegt (fast) im sichtbaren Bereich
@@ -72,7 +74,7 @@ function Thumb({ url, label, onOpen }) {
   return (
     <button ref={button} type="button" tabIndex={-1} onClick={onOpen}
       className={`exercise-thumb${view === 'icon' ? ' exercise-thumb--empty' : ''}`}
-      aria-label={`Show details for ${label}`}>
+      aria-label={t('row.showDetails', { name: label })}>
       {PREVIEW === 'frame' && <canvas ref={canvas} width={THUMB} height={THUMB} hidden={view !== 'frame'} />}
       {view === 'gif' && <img src={url} alt="" decoding="async" onError={() => setView('icon')} />}
       {view === 'icon' && <Dumbbell size={26} aria-hidden="true" className="icon-dumbbell" />}
@@ -81,14 +83,15 @@ function Thumb({ url, label, onOpen }) {
 }
 
 function LastTime({ exercise }) {
+  const { t } = useTranslation('training');
   const { previous, result, loadType } = exercise;
-  if (!previous) return <p className="ex-last">First time</p>;
+  if (!previous) return <p className="ex-last">{t('row.firstTime')}</p>;
   const direction = trend(result, previous, loadType);
   return (
     <p className="ex-last">
-      Last time: <strong>{resultText(previous, loadType)}</strong>
-      {direction === 'up' && <ArrowUpRight size={16} className="ex-trend is-up" aria-label="improved" />}
-      {direction === 'down' && <ArrowDownRight size={16} className="ex-trend is-down" aria-label="less than last time" />}
+      {t('row.lastTime')}: <strong>{resultText(previous, loadType)}</strong>
+      {direction === 'up' && <ArrowUpRight size={16} className="ex-trend is-up" aria-label={t('row.improved')} />}
+      {direction === 'down' && <ArrowDownRight size={16} className="ex-trend is-down" aria-label={t('row.less')} />}
     </p>
   );
 }
@@ -98,6 +101,7 @@ function LastTime({ exercise }) {
 // current = Übung, die gerade dran ist (grün umrandet, „Next up“).
 export default function ExerciseRow({ exercise, sessionId, current = false }) {
   const { refresh } = usePlan();
+  const { t } = useTranslation('training');
   const navigate = useNavigate();
   const [alternatives, setAlternatives] = useState(false);
   const { name, scheme, load } = exerciseTarget(exercise);
@@ -119,19 +123,19 @@ export default function ExerciseRow({ exercise, sessionId, current = false }) {
             ? (
               <p className="ex-today">
                 <Check size={15} strokeWidth={3} aria-hidden="true" />
-                Today: {resultText(exercise.result, exercise.loadType)}
-                {newBest && <span className="ex-badge"><Trophy size={12} aria-hidden="true" />New best</span>}
+                {t('row.today')}: {resultText(exercise.result, exercise.loadType)}
+                {newBest && <span className="ex-badge"><Trophy size={12} aria-hidden="true" />{t('row.newBest')}</span>}
               </p>
             )
             : done ? <p className={`mark-state mark-state--${state.key}`}>{state.text}</p>
               : <LastTime exercise={exercise} />}
           {(current || exercise.swappable) && (
             <p className="ex-pills">
-              {current && <span className="ex-pill is-next">Next up</span>}
+              {current && <span className="ex-pill is-next">{t('row.nextUp')}</span>}
               {exercise.swappable && (
                 <button type="button" className="ex-pill" onClick={() => setAlternatives(true)}>
                   <Repeat size={14} aria-hidden="true" />
-                  Alternatives
+                  {t('row.alternatives')}
                 </button>
               )}
             </p>

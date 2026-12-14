@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Flame, TrendingUp, Trophy } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
+import { formatNumber, unitLabel } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadExerciseHistory } from '../api/plan.js';
 import { resultText, shortDate } from '../utils/planSummary.js';
 import { historyStats } from '../utils/exerciseStats.js';
 
 const RANGES = [4, 8, 12];
-const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+const fmt = n => formatNumber(Math.round(Number(n) || 0));
 
 // Verlauf als Linie; x nach Datum, y vom kleinsten bis größten Wert mit etwas Luft
 function HistoryChart({ points, unit }) {
+  const { t } = useTranslation('training');
   const W = 420, H = 170, L = 8, R = 8, T = 22, B = 24;
   if (points.length === 0) return null;
   const values = points.map(p => Number(p.value));
@@ -24,7 +28,7 @@ function HistoryChart({ points, unit }) {
   const top = Math.max(...values);
   return (
     <svg className="chart stats-chart" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`Progress: ${points.map(p => `${shortDate(p.date)} ${p.value} ${unit}`).join(', ')}`}>
+      aria-label={`${t('exercise.progress')}: ${points.map(p => `${shortDate(p.date)} ${p.value} ${unit}`).join(', ')}`}>
       {[0.25, 0.5, 0.75].map(f => (
         <line key={f} className="chart-grid" x1="0" x2={W} y1={T + (H - T - B) * f} y2={T + (H - T - B) * f} />
       ))}
@@ -51,6 +55,7 @@ function HistoryChart({ points, unit }) {
 // Lädt den Verlauf selbst; fehlende Daten werden als „–“ bzw. Hinweis gezeigt.
 export default function ExerciseProgress({ exercise, today }) {
   const { authorized } = useAuth();
+  const { t } = useTranslation('training');
   const [weeks, setWeeks] = useState(8);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -68,71 +73,69 @@ export default function ExerciseProgress({ exercise, today }) {
 
   const loadType = data?.loadType ?? exercise.loadType;
   const weighted = loadType === 'TOTAL' || loadType === 'PER_HAND';
-  const unit = weighted ? 'kg' : 'reps';
+  const unit = weighted ? unitLabel('kg') : t('repsShort');
   const stats = data ? historyStats(data.points, today, weeks) : null;
   const recent = stats ? [...stats.points].reverse().slice(0, 5) : [];
 
   return (
     <div className="stats-body">
-      <div className="muscle-chips" role="group" aria-label="Time range">
+      <div className="muscle-chips" role="group" aria-label={t('progress.range')}>
         {RANGES.map(w => (
           <button key={w} type="button" className={`muscle-chip${w === weeks ? ' is-active' : ''}`}
-            aria-pressed={w === weeks} onClick={() => setWeeks(w)}>{w}W</button>
+            aria-pressed={w === weeks} onClick={() => setWeeks(w)}>{t('progress.weeksShort', { count: w })}</button>
         ))}
       </div>
 
-      {!data && !error && <p className="dash-empty">Loading...</p>}
-      {error && <p role="alert" className="dash-empty">{error}</p>}
+      {!data && !error && <p className="dash-empty">{t('common:loading')}</p>}
+      {error && <p role="alert" className="dash-empty">{tMessage(error)}</p>}
 
       {stats && (
         <>
           {stats.points.length === 0
-            ? <p className="ex-empty">No results in the last {weeks} weeks yet. Your chart starts with the first saved result.</p>
+            ? <p className="ex-empty">{t('progress.empty', { count: weeks })}</p>
             : <HistoryChart points={stats.points} unit={unit} />}
           {stats.points.length > 0 && (
-            <p className="chart-note">{weighted
-              ? 'Best set per training, rated by weight × (1 + reps ÷ 30), in kg.'
-              : 'Repetitions per training.'}</p>
+            <p className="chart-note">{weighted ? t('progress.noteWeighted') : t('progress.noteReps')}</p>
           )}
 
           <ul className="stats-tiles">
             <li>
               <TrendingUp size={18} aria-hidden="true" />
-              <span>Change ({weeks}W)</span>
+              <span>{t('progress.change', { weeks: t('progress.weeksShort', { count: weeks }) })}</span>
               <strong className={stats.gain > 0 ? 'is-up' : undefined}>
-                {stats.gain == null ? '–' : `${stats.gain > 0 ? '+' : ''}${stats.gain} ${unit}`}
+                {stats.gain == null ? '–' : `${stats.gain > 0 ? '+' : ''}${formatNumber(stats.gain)} ${unit}`}
               </strong>
               {stats.gainPercent != null && <small>{stats.gainPercent > 0 ? '+' : ''}{stats.gainPercent} %</small>}
             </li>
             <li>
               <Flame size={18} aria-hidden="true" />
-              <span>Burned ({weeks}W)</span>
-              <strong>{stats.kcal == null ? '–' : `≈ ${fmt(stats.kcal)} kcal`}</strong>
-              <small>estimate</small>
+              <span>{t('progress.burned', { weeks: t('progress.weeksShort', { count: weeks }) })}</span>
+              <strong>{stats.kcal == null ? '–' : `≈ ${fmt(stats.kcal)} ${t('common:kcal')}`}</strong>
+              <small>{t('progress.estimate')}</small>
             </li>
             <li>
               <Trophy size={18} aria-hidden="true" />
-              <span>Trainings</span>
+              <span>{t('progress.trainings')}</span>
               <strong>{data.trainings ?? '–'}</strong>
-              <small>in total</small>
+              <small>{t('progress.inTotal')}</small>
             </li>
           </ul>
 
           {recent.length > 0 && (
             <section className="stats-recent">
-              <h3>Last sessions</h3>
+              <h3>{t('progress.last')}</h3>
               <ul>
                 {recent.map((p, i) => (
                   <li key={`${p.date}-${i}`}>
                     <span className="stats-date">{shortDate(p.date)}</span>
                     <span>{p.sets} × {resultText(p, loadType)}</span>
-                    <span className="stats-kcal">{p.kcal == null ? '' : `≈ ${p.kcal} kcal`}</span>
+                    <span className="stats-kcal">{p.kcal == null ? '' : `≈ ${p.kcal} ${t('common:kcal')}`}</span>
                   </li>
                 ))}
               </ul>
             </section>
           )}
-          <p className="chart-note">Calories are an estimate (MET × body weight × time), about ±20 %.</p>
+          <p className="chart-note">{t('progress.kcalNote')}</p>
         </>
       )}
     </div>

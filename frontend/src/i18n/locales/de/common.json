@@ -1,10 +1,27 @@
 {
-  "nav": { "main": "Hauptmenü", "home": "Start", "training": "Training", "nutrition": "Ernährung", "catalog": "Katalog",
-    "bests": "Rekorde", "profile": "Profil", "logout": "Abmelden" },
-  "brand": { "tagline": "Dein Ziel. Unser Plan." },
-  "hero": { "title": "Mehr als nur ein Plan.", "highlight": "Dein persönlicher Fortschritt.",
-    "plan": "Persönlicher Trainingsplan", "progress": "Fortschritt verfolgen", "goals": "Ziele erreichen" },
-  "footer": { "animations": "Übungsanimationen:" },
+  "nav": {
+    "main": "Hauptmenü",
+    "home": "Start",
+    "training": "Training",
+    "nutrition": "Ernährung",
+    "catalog": "Katalog",
+    "bests": "Rekorde",
+    "profile": "Profil",
+    "logout": "Abmelden"
+  },
+  "brand": {
+    "tagline": "Dein Ziel. Unser Plan."
+  },
+  "hero": {
+    "title": "Mehr als nur ein Plan.",
+    "highlight": "Dein persönlicher Fortschritt.",
+    "plan": "Persönlicher Trainingsplan",
+    "progress": "Fortschritt verfolgen",
+    "goals": "Ziele erreichen"
+  },
+  "footer": {
+    "animations": "Übungsanimationen:"
+  },
   "notFound": "Seite nicht gefunden.",
   "loading": "Wird geladen …",
   "saving": "Wird gespeichert …",
@@ -17,17 +34,95 @@
   "download": "Herunterladen",
   "back": "Zurück",
   "next": "Weiter",
-  "fields": { "name": "Name", "email": "E-Mail", "password": "Passwort", "confirm": "Passwort bestätigen",
-    "currentPassword": "Aktuelles Passwort", "newPassword": "Neues Passwort", "units": "Einheiten", "language": "Sprache",
-    "design": "Design", "preset": "Avatar", "image": "Bild",
-    "age": "Alter", "ageYears": "Alter (Jahre)", "gender": "Geschlecht", "height": "Größe", "heightCm": "Größe (cm)",
-    "weight": "Gewicht", "weightKg": "Gewicht (kg)", "goal": "Ziel", "fitnessLevel": "Fitnesslevel",
-    "trainingDays": "Trainingstage", "equipment": "Ausstattung" },
-  "gender": { "male": "Männlich", "female": "Weiblich", "diverse": "Divers" },
-  "goal": { "muscle_gain": "Muskelaufbau", "fat_loss": "Fettabbau", "health": "Gesundheit" },
-  "level": { "beginner": "Anfänger", "advanced": "Fortgeschritten" },
-  "equipment": { "gym": "Fitnessstudio", "home": "Zuhause (Kurzhanteln)", "bodyweight": "Nur Körpergewicht" },
-  "day": { "MON": "Montag", "TUE": "Dienstag", "WED": "Mittwoch", "THU": "Donnerstag", "FRI": "Freitag",
-    "SAT": "Samstag", "SUN": "Sonntag" },
-  "dayShort": { "MON": "Mo", "TUE": "Di", "WED": "Mi", "THU": "Do", "FRI": "Fr", "SAT": "Sa", "SUN": "So" }
+  "fields": {
+    "name": "Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "confirm": "Passwort bestätigen",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "units": "Einheiten",
+    "language": "Sprache",
+    "design": "Design",
+    "preset": "Avatar",
+    "image": "Bild",
+    "age": "Alter",
+    "ageYears": "Alter (Jahre)",
+    "gender": "Geschlecht",
+    "height": "Größe",
+    "heightCm": "Größe (cm)",
+    "weight": "Gewicht",
+    "weightKg": "Gewicht (kg)",
+    "goal": "Ziel",
+    "fitnessLevel": "Fitnesslevel",
+    "trainingDays": "Trainingstage",
+    "equipment": "Ausstattung"
+  },
+  "gender": {
+    "male": "Männlich",
+    "female": "Weiblich",
+    "diverse": "Divers"
+  },
+  "goal": {
+    "muscle_gain": "Muskelaufbau",
+    "fat_loss": "Fettabbau",
+    "health": "Gesundheit"
+  },
+  "level": {
+    "beginner": "Anfänger",
+    "advanced": "Fortgeschritten"
+  },
+  "equipment": {
+    "gym": "Fitnessstudio",
+    "home": "Zuhause (Kurzhanteln)",
+    "bodyweight": "Nur Körpergewicht"
+  },
+  "day": {
+    "MON": "Montag",
+    "TUE": "Dienstag",
+    "WED": "Mittwoch",
+    "THU": "Donnerstag",
+    "FRI": "Freitag",
+    "SAT": "Samstag",
+    "SUN": "Sonntag"
+  },
+  "dayShort": {
+    "MON": "Mo",
+    "TUE": "Di",
+    "WED": "Mi",
+    "THU": "Do",
+    "FRI": "Fr",
+    "SAT": "Sa",
+    "SUN": "So"
+  },
+  "kcal": "kcal",
+  "gram": "g",
+  "muscle": {
+    "quads": "Beine (vorne)",
+    "glutes_hamstrings": "Gesäß & Beinbeuger",
+    "chest": "Brust",
+    "back": "Rücken",
+    "shoulders": "Schultern",
+    "biceps": "Bizeps",
+    "triceps": "Trizeps",
+    "core": "Rumpf",
+    "other": "Sonstige"
+  },
+  "category": {
+    "all": "Alle",
+    "chest": "Brust",
+    "back": "Rücken",
+    "legs": "Beine",
+    "shoulders": "Schultern",
+    "arms": "Arme",
+    "core": "Rumpf"
+  },
+  "exerciseEquipment": {
+    "barbell": "Langhantel",
+    "dumbbell": "Kurzhanteln",
+    "machine": "Maschine",
+    "cable": "Kabelzug",
+    "kettlebell": "Kettlebell",
+    "bodyweight": "Körpergewicht"
+  }
 }

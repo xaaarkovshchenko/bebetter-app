@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Repeat, Star, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { loadAlternatives, swapExercise } from '../api/plan.js';
@@ -10,6 +12,7 @@ export default function AlternativeModal({ exercise, close }) {
   const dialog = useRef(null);
   const { authorized } = useAuth();
   const { refresh } = usePlan();
+  const { t } = useTranslation('training');
   const [list, setList] = useState(null);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
@@ -48,14 +51,14 @@ export default function AlternativeModal({ exercise, close }) {
   return (
     <dialog ref={dialog} className="exercise-modal" onCancel={close} aria-labelledby="alt-title">
       <div className="modal-head">
-        <h2 id="alt-title">Alternatives · {muscleGroupName(exercise.bodyPart)}</h2>
-        <button type="button" className="icon-button" onClick={close} aria-label="Close">
+        <h2 id="alt-title">{t('alt.title', { group: muscleGroupName(exercise.bodyPart) })}</h2>
+        <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}>
           <X size={20} aria-hidden="true" />
         </button>
       </div>
-      {list === null && !message && <p role="status">Loading alternatives...</p>}
-      {message && <p role="alert" className="mark-message">{message}</p>}
-      {list && list.length === 0 && <p>No other exercise fits your equipment and level.</p>}
+      {list === null && !message && <p role="status">{t('alt.loading')}</p>}
+      {message && <p role="alert" className="mark-message">{tMessage(message)}</p>}
+      {list && list.length === 0 && <p>{t('alt.none')}</p>}
       {list && list.length > 0 && (
         <ul className="alternative-list">
           {list.map(a => (
@@ -65,17 +68,17 @@ export default function AlternativeModal({ exercise, close }) {
                 : <span className="alternative-thumb" aria-hidden="true" />}
               <div>
                 <strong>
-                  {a.favorite && <Star size={14} aria-label="Favorite" className="alternative-favorite" fill="currentColor" />}
+                  {a.favorite && <Star size={14} aria-label={t('alt.favorite')} className="alternative-favorite" fill="currentColor" />}
                   {a.name}
                 </strong>
                 <span className="exercise-meta">
-                  {a.repTarget} reps · {loadText(a.weight, a.loadType)}
-                  {a.best && ` · Best ${resultText(a.best, a.loadType)}`}
+                  {a.repTarget} {t('repsShort')} · {loadText(a.weight, a.loadType)}
+                  {a.best && ` · ${t('alt.best', { result: resultText(a.best, a.loadType) })}`}
                 </span>
               </div>
               <button type="button" className="btn-primary" disabled={pending}
                 onClick={() => choose(a.exerciseId)}>
-                <Repeat size={16} aria-hidden="true" /> Use
+                <Repeat size={16} aria-hidden="true" /> {t('alt.use')}
               </button>
             </li>
           ))}

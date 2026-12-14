@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Lock, Pencil, RefreshCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   availability, exerciseTarget, sessionProgress, sessionState, shortDate, timing, weekdayName,
 } from '../utils/planSummary.js';
@@ -11,6 +12,7 @@ const IMAGES = { A: sessionA, B: sessionB, C: sessionC };
 
 // KI-Log Nr. 13, 16
 export default function SessionCard({ session, today }) {
+  const { t } = useTranslation('training');
   const state = sessionState(session, today);
   const access = availability(session, today);
   const progress = sessionProgress(session);
@@ -20,8 +22,8 @@ export default function SessionCard({ session, today }) {
   const titleId = `session-${session.sessionId}-title`;
 
   // Aktion nach Status und Bearbeitbarkeit: gesperrte Einheiten nur ansehen
-  let action = 'View session';
-  if (access.open) action = session.status === 'IN_PROGRESS' ? 'Continue session' : 'Open session';
+  let action = t('card.view');
+  if (access.open) action = session.status === 'IN_PROGRESS' ? t('card.continue') : t('card.open');
 
   return (
     <article
@@ -38,11 +40,11 @@ export default function SessionCard({ session, today }) {
           </p>
           <span className={`status-text status-text--${state.key}`}>{state.label}</span>
         </div>
-        <h2 id={titleId}>Session {session.label}</h2>
+        <h2 id={titleId}>{t('session.title', { label: session.label })}</h2>
         {session.carried && (
           <p className="session-carried">
             <RefreshCw size={14} aria-hidden="true" />
-            Carried over from last week
+            {t('card.carried')}
           </p>
         )}
       </div>
@@ -57,15 +59,15 @@ export default function SessionCard({ session, today }) {
               <li key={exercise.planExerciseId} className={done ? 'is-done' : undefined}>
                 <span className="ex-number" aria-hidden="true">{index + 1}.</span>
                 <span className="ex-name">{target.name}</span>
-                {done && <span className="visually-hidden"> (done)</span>}
+                {done && <span className="visually-hidden"> ({t('card.doneHidden')})</span>}
               </li>
             );
           })}
         </ol>
 
         <div className="session-progress">
-          <span>{progress.recorded} / {progress.total} recorded</span>
-          <div className="progress" role="progressbar" aria-label={`Session ${session.label} recorded`}
+          <span>{t('session.recorded', { recorded: progress.recorded, total: progress.total })}</span>
+          <div className="progress" role="progressbar" aria-label={t('card.progressLabel', { label: session.label })}
             aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}>
             <span style={{ '--value': `${progress.percent}%` }} />
           </div>
@@ -79,7 +81,7 @@ export default function SessionCard({ session, today }) {
           <Link
             className={`session-link${access.open ? ' is-primary' : ''}`}
             to={`/session/${session.sessionId}`}
-            aria-label={`${action} ${session.label}`}
+            aria-label={`${action}: ${t('session.title', { label: session.label })}`}
           >
             {action}
             {access.open && <ArrowRight size={16} aria-hidden="true" />}

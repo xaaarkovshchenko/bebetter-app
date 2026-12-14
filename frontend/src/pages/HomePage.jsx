@@ -4,6 +4,8 @@ import {
   Apple, ArrowRight, BicepsFlexed, CalendarDays, Camera, Check, ChevronRight, Circle, CircleCheck, Clock,
   Dumbbell, Flame, List, Play, Target, TrendingUp, Trophy, X,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { loadProfile } from '../api/profile.js';
@@ -11,16 +13,15 @@ import { loadProgress, loadRecords, loadTrainingCalories } from '../api/plan.js'
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import {
-  nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName,
+  nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName, weekdayShort,
 } from '../utils/planSummary.js';
 import { MUSCLE_CATEGORIES } from '../utils/catalogFilter.js';
 import nextImage from '../assets/dashboard-next.webp';
 // KI-Log Nr. 13
 
-const GOALS = { muscle_gain: 'Muscle gain', fat_loss: 'Fat loss', health: 'Health' };
+const GOALS = ['muscle_gain', 'fat_loss', 'health'];
 
-const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
-const exerciseCount = n => `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
+const fmt = n => formatNumber(Math.round(Number(n) || 0));
 
 // Grobe Dauer aus dem Satzschema: etwa 2,5 Minuten je Satz (mit Pause) plus 1 Minute Umbau je Übung
 export function estimateMinutes(session) {
@@ -97,6 +98,7 @@ function niceRange(values) {
 }
 
 function LineChart({ weeks, series }) {
+  const { t } = useTranslation('home');
   const narrow = useNarrow();
   const W = narrow ? 340 : 560, H = narrow ? 200 : 190, L = 40, R = 14, T = 12, B = 26;
   const values = series.flatMap(s => s.points.map(p => Number(p.value)));
@@ -107,11 +109,11 @@ function LineChart({ weeks, series }) {
   const every = Math.ceil(weeks.length / (narrow ? 4 : 8));
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`Strength trend: ${series.map(s => s.name).join(', ')}`}>
-      {ticks.map(t => (
-        <g key={t}>
-          <line className="chart-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} />
-          <text className="chart-label" x={L - 8} y={y(t) + 4} textAnchor="end">{fmt(t)}</text>
+      aria-label={`${t('strength.title')}: ${series.map(s => s.name).join(', ')}`}>
+      {ticks.map(tick => (
+        <g key={tick}>
+          <line className="chart-grid" x1={L} x2={W - R} y1={y(tick)} y2={y(tick)} />
+          <text className="chart-label" x={L - 8} y={y(tick) + 4} textAnchor="end">{fmt(tick)}</text>
         </g>
       ))}
       {weeks.map((w, i) => (weeks.length - 1 - i) % every === 0 && (
@@ -133,6 +135,7 @@ function LineChart({ weeks, series }) {
 }
 
 function CalorieBars({ days, target, burned = {} }) {
+  const { t } = useTranslation('home');
   const narrow = useNarrow();
   const W = narrow ? 340 : 420, H = 180, T = 22, B = 24;
   const max = Math.max(target || 0, ...days.map(d => d.eaten.kcal), ...Object.values(burned)) * 1.08 || 1;
@@ -140,10 +143,10 @@ function CalorieBars({ days, target, burned = {} }) {
   const bw = Math.min(30, slot * 0.5);
   const fw = Math.max(5, bw * 0.3); // schmaler Balken für den Trainingsverbrauch
   const y = v => T + (H - T - B) * (1 - v / max);
-  const short = v => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v));
+  const short = v => (v >= 1000 ? `${formatNumber(v / 1000, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}${t('thousand')}` : String(v));
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`Calories of the last ${days.length} days${target ? `, target ${fmt(target)} kcal` : ''}`}>
+      aria-label={`${t('calories.chartLabel', { count: days.length })}${target ? `, ${t('calories.target', { value: fmt(target) })}` : ''}`}>
       <defs>
         <pattern id="over-target" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="6" height="6" className="bar-over-bg" />
@@ -163,12 +166,12 @@ function CalorieBars({ days, target, burned = {} }) {
             {burned[d.date] > 0 && (
               <rect className="chart-bar chart-bar--burned" x={cx + bw / 2 + 2} y={y(burned[d.date])}
                 width={fw} height={H - B - y(burned[d.date])} rx="2">
-                <title>{`≈ ${fmt(burned[d.date])} kcal burned in training (estimate)`}</title>
+                <title>{t('calories.burnedTitle', { value: fmt(burned[d.date]) })}</title>
               </rect>
             )}
             <text className="chart-label chart-label--value" x={cx} y={d.logged ? y(kcal) - 6 : H - B - 8}
               textAnchor="middle">{d.logged ? short(kcal) : '–'}</text>
-            <text className="chart-label" x={cx} y={H - 6} textAnchor="middle">{weekdayName(d.date).slice(0, 3)}</text>
+            <text className="chart-label" x={cx} y={H - 6} textAnchor="middle">{weekdayShort(d.date)}</text>
           </g>
         );
       })}
@@ -199,6 +202,7 @@ function Empty({ children }) {
 }
 
 function NextTraining({ plan, session }) {
+  const { t } = useTranslation('home');
   if (!session) {
     const sessions = plan.sessions ?? [];
     const allRecorded = sessions.length > 0
@@ -207,12 +211,12 @@ function NextTraining({ plan, session }) {
       <section className="dash-card next-card" aria-labelledby="next-title">
         <img className="next-image" src={nextImage} alt="" />
         <div className="next-body">
-          <CardTitle icon={Dumbbell}>Next training</CardTitle>
-          <p id="next-title" className="next-session">{allRecorded ? 'All sessions are recorded' : 'No session to start'}</p>
+          <CardTitle icon={Dumbbell}>{t('next.title')}</CardTitle>
+          <p id="next-title" className="next-session">{allRecorded ? t('next.allRecorded') : t('next.none')}</p>
           <p className="dash-muted">
-            {allRecorded ? 'Every session of this week has a saved result.' : 'Open the training plan to see your sessions.'}
+            {allRecorded ? t('next.allRecordedText') : t('next.noneText')}
           </p>
-          <Link className="link-button" to="/training">View training plan</Link>
+          <Link className="link-button" to="/training">{t('next.viewPlan')}</Link>
         </div>
       </section>
     );
@@ -221,26 +225,26 @@ function NextTraining({ plan, session }) {
   const when = timing(session, plan.today);
   const started = session.status === 'IN_PROGRESS';
   const minutes = estimateMinutes(session);
-  let action = 'View session';
-  if (session.available) action = started ? 'Continue training' : 'Start training';
+  let action = t('next.viewSession');
+  if (session.available) action = started ? t('next.continue') : t('next.start');
 
   return (
     <section className="dash-card next-card" aria-labelledby="next-title">
       <img className="next-image" src={nextImage} alt="" />
       <div className="next-body">
-        <CardTitle icon={Dumbbell}>Next training</CardTitle>
-        <p id="next-title" className="next-session">Session {session.label}</p>
+        <CardTitle icon={Dumbbell}>{t('next.title')}</CardTitle>
+        <p id="next-title" className="next-session">{t('training:session.title', { label: session.label })}</p>
         <ul className="meta-list">
           <li><CalendarDays size={16} aria-hidden="true" />
-            {when === 'today' ? 'Today' : `${weekdayName(session.date)}, ${shortDate(session.date)}`}</li>
-          <li><List size={16} aria-hidden="true" />{exerciseCount(session.exercises.length)}</li>
-          {minutes && <li><Clock size={16} aria-hidden="true" />~{minutes} min</li>}
+            {when === 'today' ? t('next.today') : `${weekdayName(session.date)}, ${shortDate(session.date)}`}</li>
+          <li><List size={16} aria-hidden="true" />{t('next.exercises', { count: session.exercises.length })}</li>
+          {minutes && <li><Clock size={16} aria-hidden="true" />{t('next.minutes', { count: minutes })}</li>}
         </ul>
         <ul className="next-exercises">
           {session.exercises.slice(0, 3).map(e => (
             <li key={e.planExerciseId} className={e.mark ? 'is-recorded' : undefined}>
               {e.mark ? <CircleCheck size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
-              <span>{e.name || `Exercise ${e.exerciseId}`}</span>
+              <span>{e.name || t('training:exercise.fallbackName', { id: e.exerciseId })}</span>
             </li>
           ))}
         </ul>
@@ -248,23 +252,24 @@ function NextTraining({ plan, session }) {
           {session.available && <Play size={16} aria-hidden="true" />}
           {action}
         </Link>
-        {when === 'earlier' && <p className="dash-muted next-note">Still open. You can record it until Sunday.</p>}
-        {session.carried && <p className="dash-muted next-note">Carried over from last week (nothing was recorded).</p>}
+        {when === 'earlier' && <p className="dash-muted next-note">{t('next.stillOpen')}</p>}
+        {session.carried && <p className="dash-muted next-note">{t('next.carried')}</p>}
       </div>
     </section>
   );
 }
 
 const MACROS = [
-  { key: 'proteinG', label: 'Protein' },
-  { key: 'carbsG', label: 'Carbs' },
-  { key: 'fatG', label: 'Fat', tone: 'muted' },
+  { key: 'proteinG', label: 'protein' },
+  { key: 'carbsG', label: 'carbs' },
+  { key: 'fatG', label: 'fat', tone: 'muted' },
 ];
 
 function NutritionToday({ state }) {
-  const title = <CardTitle icon={Apple}>Nutrition today</CardTitle>;
+  const { t } = useTranslation('home');
+  const title = <CardTitle icon={Apple}>{t('nutrition.title')}</CardTitle>;
   if (state.loading) {
-    return <section className="dash-card nutrition-card" aria-busy="true">{title}<Empty>Loading...</Empty></section>;
+    return <section className="dash-card nutrition-card" aria-busy="true">{title}<Empty>{t('common:loading')}</Empty></section>;
   }
   if (!state.data) {
     // 0 = Ernährungsdienst nicht erreichbar, sonst meist noch nicht eingerichtet
@@ -272,10 +277,10 @@ function NutritionToday({ state }) {
       <section className="dash-card nutrition-card">
         {title}
         <Empty>{state.status === 0
-          ? 'The nutrition service is not reachable right now.'
-          : 'Set up your nutrition once to see calories and macros here.'}</Empty>
+          ? t('nutrition.unreachable')
+          : t('nutrition.setup')}</Empty>
         <Link className="link-button btn-primary" to="/nutrition">
-          <Camera size={16} aria-hidden="true" />{state.status === 0 ? 'Open nutrition' : 'Set up nutrition'}
+          <Camera size={16} aria-hidden="true" />{state.status === 0 ? t('nutrition.open') : t('nutrition.setupButton')}
         </Link>
       </section>
     );
@@ -287,21 +292,21 @@ function NutritionToday({ state }) {
   const photos = (entries ?? []).filter(e => e.image).slice(-3).reverse();
   return (
     <section className="dash-card nutrition-card" aria-labelledby="nutrition-title">
-      <CardTitle icon={Apple}><span id="nutrition-title">Nutrition today</span></CardTitle>
+      <CardTitle icon={Apple}><span id="nutrition-title">{t('nutrition.title')}</span></CardTitle>
       <div className="nutrition-grid">
         <div className="nutrition-ring">
           <Ring value={eaten.kcal} max={goal.kcal} size={132} stroke={11}
-            label={`${fmt(eaten.kcal)} of ${fmt(goal.kcal)} kcal eaten`}>
+            label={t('nutrition.ringLabel', { eaten: fmt(eaten.kcal), goal: fmt(goal.kcal) })}>
             <strong>{fmt(Math.abs(left))}</strong>
-            <span>{left >= 0 ? 'kcal left' : 'kcal over'}</span>
+            <span>{left >= 0 ? t('nutrition.left') : t('nutrition.over')}</span>
           </Ring>
-          <p className="dash-muted">{fmt(eaten.kcal)} / {fmt(goal.kcal)} kcal</p>
+          <p className="dash-muted">{fmt(eaten.kcal)} / {fmt(goal.kcal)} {t('common:kcal')}</p>
         </div>
         <ul className="macro-list">
           {MACROS.map(m => (
             <li key={m.key}>
-              <span className="macro-name">{m.label}</span>
-              <span className="macro-value">{fmt(eaten[m.key])} / {fmt(goal[m.key])} g</span>
+              <span className="macro-name">{t(`macro.${m.label}`)}</span>
+              <span className="macro-value">{fmt(eaten[m.key])} / {fmt(goal[m.key])} {t('common:gram')}</span>
               <Bar value={eaten[m.key]} max={goal[m.key]} tone={m.tone} />
             </li>
           ))}
@@ -309,10 +314,10 @@ function NutritionToday({ state }) {
       </div>
       <div className="nutrition-actions">
         <Link className="link-button snap-button" to="/nutrition">
-          <Camera size={16} aria-hidden="true" />Snap your meal
+          <Camera size={16} aria-hidden="true" />{t('nutrition.snap')}
         </Link>
         {photos.length > 0 && (
-          <ul className="meal-thumbs" aria-label="Meals logged today">
+          <ul className="meal-thumbs" aria-label={t('nutrition.mealsToday')}>
             {photos.map(e => <li key={e.id}><img src={e.image} alt={e.description} loading="lazy" /></li>)}
           </ul>
         )}
@@ -322,18 +327,19 @@ function NutritionToday({ state }) {
 }
 
 function WeekCard({ plan, days, stats }) {
+  const { t } = useTranslation('home');
   return (
     <section className="dash-card week-card" aria-labelledby="week-title">
       <CardTitle icon={CalendarDays} action={<span className="card-aside">{shortDate(plan.weekStart)} – {shortDate(plan.weekEnd)}</span>}>
-        <span id="week-title">This week</span>
+        <span id="week-title">{t('week.title')}</span>
       </CardTitle>
       <div className="week-body">
         <ol className="week-strip">
           {days.map(day => {
             const name = weekdayName(day.date);
             const label = day.session
-              ? `${name} ${day.day}: Session ${day.session.label}, ${statusLabel(day.session.status)}`
-              : `${name} ${day.day}: rest day`;
+              ? `${name} ${day.day}: ${t('training:session.title', { label: day.session.label })}, ${statusLabel(day.session.status)}`
+              : `${name} ${day.day}: ${t('week.rest')}`;
             const className = `day day--${day.state}${day.isToday ? ' day--today' : ''}`;
             const content = (
               <>
@@ -359,11 +365,11 @@ function WeekCard({ plan, days, stats }) {
         </ol>
         <div className="week-progress">
           <Ring value={stats.exercisesRecorded} max={stats.exercisesTotal} size={96} stroke={8}
-            label={`${stats.exercisesRecorded} of ${stats.exercisesTotal} exercises recorded`}>
+            label={t('week.ringLabel', { done: stats.exercisesRecorded, total: stats.exercisesTotal })}>
             <strong>{stats.exercisesRecorded}/{stats.exercisesTotal}</strong>
-            <span>exercises</span>
+            <span>{t('week.exercisesWord')}</span>
           </Ring>
-          <p className="dash-muted">{stats.sessionsCompleted} of {stats.sessionsTotal} sessions done</p>
+          <p className="dash-muted">{t('week.sessionsDone', { done: stats.sessionsCompleted, total: stats.sessionsTotal })}</p>
         </div>
       </div>
     </section>
@@ -371,18 +377,19 @@ function WeekCard({ plan, days, stats }) {
 }
 
 function NewBests({ state, plan }) {
-  const link = <Link className="card-link" to="/records">All bests <ArrowRight size={14} aria-hidden="true" /></Link>;
+  const { t } = useTranslation('home');
+  const link = <Link className="card-link" to="/records">{t('bests.all')} <ArrowRight size={14} aria-hidden="true" /></Link>;
   const list = (state.data ?? [])
     .filter(r => r.best?.date && plan && r.best.date >= plan.weekStart && r.best.date <= plan.weekEnd)
     .sort((a, b) => b.best.date.localeCompare(a.best.date))
     .slice(0, 3);
   return (
     <section className="dash-card bests-card" aria-labelledby="bests-title">
-      <CardTitle icon={Trophy}><span id="bests-title">New bests this week</span></CardTitle>
-      {state.loading && <Empty>Loading...</Empty>}
-      {!state.loading && state.error && <Empty>Your bests could not be loaded right now.</Empty>}
+      <CardTitle icon={Trophy}><span id="bests-title">{t('bests.title')}</span></CardTitle>
+      {state.loading && <Empty>{t('common:loading')}</Empty>}
+      {!state.loading && state.error && <Empty>{t('bests.error')}</Empty>}
       {!state.loading && !state.error && list.length === 0 && (
-        <Empty>No new best this week yet. Beat a previous result to see it here.</Empty>
+        <Empty>{t('bests.empty')}</Empty>
       )}
       {list.length > 0 && (
         <ul className="bests-list">
@@ -391,7 +398,7 @@ function NewBests({ state, plan }) {
               <Trophy size={16} aria-hidden="true" />
               <span className="bests-name">{r.name ?? r.exerciseId}</span>
               <span className="bests-result">{resultText(r.best, r.loadType)}</span>
-              <span className="bests-tag">{r.trainings > 1 ? 'New best' : 'First result'} · {weekdayName(r.best.date).slice(0, 3)}</span>
+              <span className="bests-tag">{r.trainings > 1 ? t('bests.newBest') : t('bests.first')} · {weekdayShort(r.best.date)}</span>
             </li>
           ))}
         </ul>
@@ -404,25 +411,26 @@ function NewBests({ state, plan }) {
 const RANGES = [4, 8, 12];
 
 function StrengthTrend({ state }) {
+  const { t } = useTranslation('home');
   const [range, setRange] = useState(8);
   const weeks = (state.data?.weeks ?? []).slice(-range).map(w => w.weekStart);
   const series = (state.data?.strength ?? [])
     .map(s => ({ ...s, points: s.points.filter(p => weeks.includes(p.weekStart)) }))
     .filter(s => s.points.length > 0);
   const picker = (
-    <div className="range-picker" role="group" aria-label="Time range">
+    <div className="range-picker" role="group" aria-label={t('training:progress.range')}>
       {RANGES.map(r => (
-        <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}>{r}W</button>
+        <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}>{t('training:progress.weeksShort', { count: r })}</button>
       ))}
     </div>
   );
   return (
     <section className="dash-card strength-card" aria-labelledby="strength-title">
-      <CardTitle icon={TrendingUp} action={series.length > 0 ? picker : null}><span id="strength-title">Strength trend</span></CardTitle>
-      {state.loading && <Empty>Loading...</Empty>}
-      {!state.loading && state.error && <Empty>Your strength trend is not available right now.</Empty>}
+      <CardTitle icon={TrendingUp} action={series.length > 0 ? picker : null}><span id="strength-title">{t('strength.title')}</span></CardTitle>
+      {state.loading && <Empty>{t('common:loading')}</Empty>}
+      {!state.loading && state.error && <Empty>{t('strength.error')}</Empty>}
       {state.data && series.length === 0 && (
-        <Empty>Your strength trend appears once you have recorded weights in two different weeks.</Empty>
+        <Empty>{t('strength.empty')}</Empty>
       )}
       {series.length > 0 && (
         <div className="chart-wrap">
@@ -434,12 +442,13 @@ function StrengthTrend({ state }) {
           </ul>
         </div>
       )}
-      {series.length > 0 && <p className="chart-note">Best set per week, rated by weight × (1 + reps ÷ 30), in kg.</p>}
+      {series.length > 0 && <p className="chart-note">{t('strength.note')}</p>}
     </section>
   );
 }
 
 function CaloriesWeek({ state, today, training }) {
+  const { t } = useTranslation('home');
   const target = today.data?.targets?.daily?.kcal ?? 0;
   const days = state.data ?? [];
   const logged = days.some(d => d.logged);
@@ -451,39 +460,38 @@ function CaloriesWeek({ state, today, training }) {
   const eatenTotal = days.filter(d => d.logged).reduce((sum, d) => sum + d.eaten.kcal, 0);
   return (
     <section className="dash-card calories-card" aria-labelledby="calories-title">
-      <CardTitle icon={Flame}><span id="calories-title">Calories – last 7 days</span></CardTitle>
-      {state.loading && <Empty>Loading...</Empty>}
+      <CardTitle icon={Flame}><span id="calories-title">{t('calories.title')}</span></CardTitle>
+      {state.loading && <Empty>{t('common:loading')}</Empty>}
       {!state.loading && state.error && (
-        <Empty>{state.status === 0 ? 'The nutrition service is not reachable right now.' : 'Your calorie history is not available right now.'}</Empty>
+        <Empty>{state.status === 0 ? t('nutrition.unreachable') : t('calories.error')}</Empty>
       )}
       {(state.data || burnKnown) && (
         <ul className="balance-tiles">
           <li>
-            <span>Eaten</span>
-            <strong>{state.data && logged ? fmt(eatenTotal) : '–'}</strong><small>kcal</small>
+            <span>{t('calories.eaten')}</span>
+            <strong>{state.data && logged ? fmt(eatenTotal) : '–'}</strong><small>{t('common:kcal')}</small>
           </li>
           <li className="is-burned">
-            <span>Burned (training)</span>
-            <strong>{burnKnown ? `≈ ${fmt(burnedTotal)}` : '–'}</strong><small>kcal, estimate</small>
+            <span>{t('calories.burned')}</span>
+            <strong>{burnKnown ? `≈ ${fmt(burnedTotal)}` : '–'}</strong><small>{t('calories.estimate')}</small>
           </li>
           <li>
-            <span>Eaten − burned</span>
-            <strong>{state.data && logged && burnKnown ? `≈ ${fmt(eatenTotal - burnedTotal)}` : '–'}</strong><small>kcal</small>
+            <span>{t('calories.balance')}</span>
+            <strong>{state.data && logged && burnKnown ? `≈ ${fmt(eatenTotal - burnedTotal)}` : '–'}</strong><small>{t('common:kcal')}</small>
           </li>
         </ul>
       )}
-      {state.data && !logged && <Empty>Log your meals to see your calories of the last 7 days.</Empty>}
+      {state.data && !logged && <Empty>{t('calories.logMeals')}</Empty>}
       {state.data && logged && <CalorieBars days={days} target={target} burned={burnKnown ? burned : {}} />}
       {state.data && logged && (
         <p className="chart-note">
-          {target > 0 && 'Dashed line: your daily target. Striped bars are above it. '}
-          {burnKnown && 'Thin orange bars: calories burned in training. '}
-          Training calories are an estimate (MET × body weight × time, ±20 %) and do not include your
-          resting metabolism.
+          {target > 0 && `${t('calories.noteTarget')} `}
+          {burnKnown && `${t('calories.noteBurned')} `}
+          {t('calories.noteEstimate')}
         </p>
       )}
       {!(state.data && logged) && burnKnown && (
-        <p className="chart-note">Training calories are an estimate (MET × body weight × time, ±20 %).</p>
+        <p className="chart-note">{t('calories.noteShort')}</p>
       )}
     </section>
   );
@@ -491,7 +499,7 @@ function CaloriesWeek({ state, today, training }) {
 
 // Sätze je Muskelbereich in dieser Woche: eingetragen von geplant
 function muscleSets(plan) {
-  const rows = MUSCLE_CATEGORIES.filter(c => c.groups).map(c => ({ key: c.key, label: c.label, done: 0, planned: 0 }));
+  const rows = MUSCLE_CATEGORIES.filter(c => c.groups).map(c => ({ key: c.key, done: 0, planned: 0 }));
   for (const e of (plan?.sessions ?? []).flatMap(s => s.exercises ?? [])) {
     const row = rows.find(r => MUSCLE_CATEGORIES.find(c => c.key === r.key).groups.includes(e.targetMuscle));
     if (!row) continue;
@@ -503,38 +511,40 @@ function muscleSets(plan) {
 }
 
 function MuscleGroups({ plan }) {
+  const { t } = useTranslation('home');
   const rows = muscleSets(plan);
   return (
     <section className="dash-card muscles-card" aria-labelledby="muscles-title">
-      <CardTitle icon={BicepsFlexed}><span id="muscles-title">Sets per muscle group this week</span></CardTitle>
+      <CardTitle icon={BicepsFlexed}><span id="muscles-title">{t('muscles.title')}</span></CardTitle>
       <ul className="muscle-list">
         {rows.map(r => (
           <li key={r.key}>
-            <span className="muscle-name">{r.label}</span>
+            <span className="muscle-name">{t(`common:category.${r.key}`)}</span>
             <Bar value={r.done} max={r.planned} />
             <span className="muscle-value">{r.planned ? `${r.done}/${r.planned}` : '–'}</span>
           </li>
         ))}
       </ul>
-      <p className="chart-note">Recorded sets of the sets planned this week.</p>
+      <p className="chart-note">{t('muscles.note')}</p>
     </section>
   );
 }
 
 function Consistency({ state }) {
+  const { t } = useTranslation('home');
   const weeks = (state.data?.weeks ?? []).slice(-8);
   const max = Math.max(1, ...weeks.map(w => Math.max(w.planned, w.trained)));
   const streak = state.data?.streak ?? 0;
   return (
     <section className="dash-card consistency-card" aria-labelledby="consistency-title">
-      <CardTitle icon={Target}><span id="consistency-title">Consistency</span></CardTitle>
-      {state.loading && <Empty>Loading...</Empty>}
-      {!state.loading && state.error && <Empty>Your training history is not available right now.</Empty>}
+      <CardTitle icon={Target}><span id="consistency-title">{t('consistency.title')}</span></CardTitle>
+      {state.loading && <Empty>{t('common:loading')}</Empty>}
+      {!state.loading && state.error && <Empty>{t('consistency.error')}</Empty>}
       {state.data && (
         <div className="consistency-body">
-          <ol className="week-bars" aria-label="Training days per week">
+          <ol className="week-bars" aria-label={t('consistency.note')}>
             {weeks.map(w => (
-              <li key={w.weekStart} aria-label={`Week of ${shortDate(w.weekStart)}: ${w.trained} of ${w.planned} sessions`}>
+              <li key={w.weekStart} aria-label={t('consistency.weekLabel', { date: shortDate(w.weekStart), trained: w.trained, planned: w.planned })}>
                 <span className="week-bar-track" style={{ '--track': `${(w.planned / max) * 100}%` }}>
                   <span className="week-bar" style={{ '--value': `${(Math.min(w.trained, max) / max) * 100}%` }} />
                 </span>
@@ -544,18 +554,19 @@ function Consistency({ state }) {
           </ol>
           <div className={`streak${streak ? ' is-active' : ''}`}>
             <Flame size={28} aria-hidden="true" />
-            <strong>{streak ? `${streak}-week streak` : 'No streak yet'}</strong>
-            <span>{streak ? 'All sessions trained' : 'Train all sessions of a week'}</span>
+            <strong>{streak ? t('consistency.streak', { count: streak }) : t('consistency.noStreak')}</strong>
+            <span>{streak ? t('consistency.all') : t('consistency.train')}</span>
           </div>
         </div>
       )}
-      {state.data && <p className="chart-note">Training days per week (outline: planned sessions).</p>}
+      {state.data && <p className="chart-note">{t('consistency.chartNote')}</p>}
     </section>
   );
 }
 
 export default function HomePage() {
   const { user, authorized } = useAuth();
+  const { t } = useTranslation('home');
   const { plan, busy, error, refresh } = usePlan();
   const [goal, setGoal] = useState(null);
   const name = String(user?.name ?? '').trim();
@@ -567,7 +578,7 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
     loadProfile(authorized)
-      .then(data => { if (active) setGoal(GOALS[data?.training?.goal] ?? null); })
+      .then(data => { if (active) setGoal(GOALS.includes(data?.training?.goal) ? data.training.goal : null); })
       .catch(() => {});
     return () => { active = false; };
   }, [user?.userId]);
@@ -585,11 +596,13 @@ export default function HomePage() {
   const status = [];
   if (plan && next) {
     const when = timing(next, plan.today);
-    status.push(when === 'today' ? `Session ${next.label} today` : `Next: Session ${next.label}, ${weekdayName(next.date)}`);
+    status.push(when === 'today'
+      ? t('status.today', { label: next.label })
+      : t('status.next', { label: next.label, weekday: weekdayName(next.date) }));
   }
   if (nutrition.data?.targets?.daily) {
     const left = nutrition.data.targets.daily.kcal - nutrition.data.eaten.kcal;
-    status.push(left >= 0 ? `${fmt(left)} kcal left` : `${fmt(-left)} kcal over`);
+    status.push(left >= 0 ? `${fmt(left)} ${t('nutrition.left')}` : `${fmt(-left)} ${t('nutrition.over')}`);
   }
 
   return (
@@ -597,19 +610,19 @@ export default function HomePage() {
       <header className="dash-header">
         <div>
           {plan && <p className="dash-date">{weekdayName(plan.today)}, {shortDate(plan.today)}</p>}
-          <h1 className={`dash-title${name.length > 20 ? ' dash-title--long' : ''}`}>{name ? `Hello ${name},` : 'Hello,'}</h1>
+          <h1 className={`dash-title${name.length > 20 ? ' dash-title--long' : ''}`}>{name ? t('hello', { name }) : t('helloAnon')}</h1>
           {status.length > 0 && (
             <p className="dash-sub"><Flame size={18} aria-hidden="true" />{status.join(' · ')}</p>
           )}
         </div>
         {goal && (
           <Link className="goal-pill" to="/profile">
-            <Target size={18} aria-hidden="true" />Goal: {goal}<ChevronRight size={16} aria-hidden="true" />
+            <Target size={18} aria-hidden="true" />{t('goal', { goal: t(`common:goal.${goal}`) })}<ChevronRight size={16} aria-hidden="true" />
           </Link>
         )}
       </header>
 
-      {busy && !plan && <p role="status" className="dash-status">Loading training plan...</p>}
+      {busy && !plan && <p role="status" className="dash-status">{t('training:plan.loading')}</p>}
       <div className="dash-banner">
         <ApiDownBanner missing={plan && !plan.exerciseDataAvailable} error={error} busy={busy} retry={reload} />
       </div>

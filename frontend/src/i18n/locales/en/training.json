@@ -1,0 +1,187 @@
+{
+  "plan": {
+    "title": "Training plan",
+    "sessions": "Sessions {{labels}}",
+    "refresh": "Refresh plan",
+    "loading": "Loading training plan..."
+  },
+  "simulation": {
+    "title": "Week simulation",
+    "ahead_one": "You are {{count}} week ahead (simulated date {{date}}).",
+    "ahead_other": "You are {{count}} weeks ahead (simulated date {{date}}).",
+    "real": "You are in the real week.",
+    "allOpen": "All sessions of the current week can be recorded.",
+    "next": "Next week",
+    "back": "Back to real week",
+    "warning": "Back to real week deletes all simulated weeks and their results."
+  },
+  "carried": {
+    "title": "Last week had no recorded results",
+    "text": "Missed sessions do not lower your targets. Just continue where you left off."
+  },
+  "how": {
+    "title": "How your plan works",
+    "intro": "Start suggestions are estimates. After your first result, the app only uses what you actually did.",
+    "i1": "Three full-body sessions per week: 5 exercises for beginners, 6 for advanced. Chest and back are trained three times, legs, shoulders and core twice.",
+    "i2": "Exercises rotate every week and fit your goal, level and equipment. Use \"Alternative\" to swap an exercise for another one of the same muscle group.",
+    "i3": "Muscle gain: 3 sets of 10. Fat loss: 3 sets of 15. Health: 2 sets of 15.",
+    "i4": "After each exercise, enter only the weight and the repetitions you managed.",
+    "i5": "Your repetitions set the next weight (muscle gain, for 15-rep goals 18 / 15 / 12): 12 or more → about +5 to 10 %; 10–11 → one weight step up; 8–9 → same weight again; under 8 → one step down.",
+    "i6": "Missed sessions change nothing; after a break of 3 weeks or more you restart with about 10 % less.",
+    "i7": "Bodyweight exercises: 12 or more (18) → harder variant, under 8 (12) → easier variant, otherwise one more repetition.",
+    "i8": "Changes to your profile apply from the next Monday."
+  },
+  "status": {
+    "OPEN": "Open",
+    "IN_PROGRESS": "Started",
+    "DONE": "Done",
+    "FAILED": "Not done",
+    "PARTIAL": "Partially done",
+    "unknown": "Status unknown",
+    "today": "Today",
+    "planned": "Planned"
+  },
+  "availability": {
+    "openUntilSunday": "Recording open until Sunday",
+    "opensOn": "Opens {{weekday}}, {{date}}",
+    "closed": "Recording closed"
+  },
+  "load": {
+    "bodyweight": "Bodyweight",
+    "perHand": "{{value}} kg per hand",
+    "assistance": "{{value}} kg assistance"
+  },
+  "repsShort": "reps",
+  "exercise": {
+    "fallbackName": "Exercise {{id}}",
+    "fallbackShort": "Exercise",
+    "noAnimation": "No animation available.",
+    "animationAlt": "{{name}}: how it is done",
+    "backToSession": "Back to session",
+    "loading": "Loading exercise...",
+    "notFound": "Exercise not found in this session. After a week change, please go back to the training overview.",
+    "saveNext": "Save & next exercise",
+    "saveFinish": "Save & finish",
+    "navLabel": "Exercises of this session",
+    "count": "Exercise {{index}} of {{total}}",
+    "dot": "Exercise {{index}}: {{name}}",
+    "recorded": "recorded",
+    "target": "Target",
+    "firstTimeNote": "first time",
+    "best": "Personal best",
+    "newToday": "new today",
+    "noResult": "no result yet",
+    "muscleGroup": "Muscle group",
+    "equipment": "Equipment",
+    "notAvailable": "not available",
+    "howTo": "How to do it",
+    "noInstructions": "No instructions available for this exercise.",
+    "progress": "Progress",
+    "saved": "Saved",
+    "nextWeightNote": "The app works out your next weight from the repetitions.",
+    "previous": "Previous",
+    "overview": "Overview"
+  },
+  "mark": {
+    "none": "Not marked yet",
+    "automatic": "Automatically not done"
+  },
+  "card": {
+    "view": "View session",
+    "continue": "Continue session",
+    "open": "Open session",
+    "carried": "Carried over from last week",
+    "carriedLong": "Carried over from a completely unmarked previous week.",
+    "doneHidden": "done",
+    "progressLabel": "Session {{label}} recorded"
+  },
+  "session": {
+    "title": "Session {{label}}",
+    "recorded": "{{recorded}} / {{total}} recorded",
+    "recordedLabel": "Session recorded",
+    "back": "Back to training overview",
+    "loading": "Loading session...",
+    "skipped": "Last week this session was skipped.",
+    "hint1": "Tap an exercise to see its details and to enter the weight and the repetitions you managed. The app works out the next weight from your repetitions.",
+    "hint2": "Corrections are possible from the training day until Sunday of this week.",
+    "locked": "This session cannot be edited right now.",
+    "exercises": "Exercises",
+    "notFound": "Session not found in your current plan. After a week change, please go back to the training overview."
+  },
+  "summary": {
+    "title": "Session complete",
+    "exercises_one": "exercise",
+    "exercises_other": "exercises",
+    "sets_one": "set",
+    "sets_other": "sets",
+    "volume": "volume",
+    "newBests_one": "new best",
+    "newBests_other": "new bests",
+    "burned": "burned (estimate)",
+    "improved": "{{improved}} of {{total}} exercises better than last time.",
+    "note": "Volume = sets × reps × weight of your recorded set. Calories are estimated from your body weight, the exercise type and about 2 minutes per set (±20 %)."
+  },
+  "row": {
+    "showDetails": "Show details for {{name}}",
+    "firstTime": "First time",
+    "lastTime": "Last time",
+    "improved": "improved",
+    "less": "less than last time",
+    "today": "Today",
+    "newBest": "New best",
+    "nextUp": "Next up",
+    "alternatives": "Alternatives"
+  },
+  "form": {
+    "less": "{{label}}: less",
+    "more": "{{label}}: more",
+    "savedNoRefresh": "Saved, but the view could not be refreshed. Please reload.",
+    "legend": "Your result today",
+    "assistance": "Assistance (kg)",
+    "weightPerHand": "Weight per hand (kg)",
+    "weight": "Weight (kg)",
+    "reps": "Repetitions",
+    "update": "Update result",
+    "save": "Save result"
+  },
+  "alt": {
+    "title": "Alternatives · {{group}}",
+    "loading": "Loading alternatives...",
+    "none": "No other exercise fits your equipment and level.",
+    "favorite": "Favorite",
+    "best": "Best {{result}}",
+    "use": "Use",
+    "useInstead": "Use instead"
+  },
+  "progress": {
+    "range": "Time range",
+    "weeksShort": "{{count}}W",
+    "empty_one": "No results in the last {{count}} week yet. Your chart starts with the first saved result.",
+    "empty_other": "No results in the last {{count}} weeks yet. Your chart starts with the first saved result.",
+    "noteWeighted": "Best set per training, rated by weight × (1 + reps ÷ 30), in kg.",
+    "noteReps": "Repetitions per training.",
+    "change": "Change ({{weeks}})",
+    "burned": "Burned ({{weeks}})",
+    "estimate": "estimate",
+    "trainings": "Trainings",
+    "inTotal": "in total",
+    "last": "Last sessions",
+    "kcalNote": "Calories are an estimate (MET × body weight × time), about ±20 %."
+  },
+  "modal": {
+    "unavailable": "Exercise details not available",
+    "weightMeans": "Weight means",
+    "load": {
+      "TOTAL": "total weight",
+      "PER_HAND": "per dumbbell / per side",
+      "ASSISTED": "assistance (more = easier)",
+      "BODYWEIGHT": "no extra weight"
+    },
+    "noImage": "No image available."
+  },
+  "banner": {
+    "older": "This week still uses exercises from an older plan version. From next Monday your plan comes from the new exercise catalog.",
+    "retry": "Try again",
+    "goProfile": "Go to profile"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Persönliche Rekorde",
+  "intro": {
+    "e1rm": "Dein bester Satz pro Übung, bewertet nach Gewicht × (1 + Wdh. ÷ 30). Körpergewichtsübungen: meiste Wiederholungen.",
+    "weight": "Dein schwerster Satz pro Übung. Körpergewichtsübungen: meiste Wiederholungen."
+  },
+  "search": "Deine Übungen durchsuchen",
+  "sort": {
+    "label": "Sortierung",
+    "most": "Am häufigsten trainiert",
+    "recent": "Zuletzt trainiert",
+    "name": "Name A–Z"
+  },
+  "loading": "Ergebnisse werden geladen ...",
+  "empty": "Noch keine Ergebnisse. Trage nach jeder Übung deinen besten Satz ein, dann erscheinen hier deine Rekorde.",
+  "trainings_one": "{{count}} Training",
+  "trainings_other": "{{count}} Trainings",
+  "recordLabel": "Rekord: {{result}}",
+  "assistance": "Unterstützung",
+  "other": {
+    "heaviest": "Schwerster",
+    "bestSet": "Bester Satz"
+  },
+  "last": "Zuletzt"
+}

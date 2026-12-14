@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, Dumbbell, Target, Trophy, User, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { putIntoToday } from '../api/plan.js';
 import { loadText, muscleGroupName, resultText } from '../utils/planSummary.js';
-import { EQUIPMENT_LABELS } from '../utils/catalogFilter.js';
+import { equipmentName } from '../utils/catalogFilter.js';
 import { Instructions } from './ExerciseModal.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 
@@ -11,6 +13,7 @@ import FavoriteButton from './FavoriteButton.jsx';
 export default function CatalogModal({ item, close, onChanged }) {
   const dialog = useRef(null);
   const { authorized } = useAuth();
+  const { t } = useTranslation('catalog');
   const [broken, setBroken] = useState(false);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
@@ -47,39 +50,39 @@ export default function CatalogModal({ item, close, onChanged }) {
         <div className="modal-head-actions">
           <FavoriteButton exerciseId={item.exerciseId} favorite={item.favorite} label={item.name}
             onChanged={onChanged} className="favorite-star--inline" />
-          <button type="button" className="icon-button" onClick={close} aria-label="Close">
+          <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
       <ul className="modal-facts catalog-facts">
-        <li><User size={20} aria-hidden="true" /><span>Muscle group:</span> {muscleGroupName(item.muscleGroup)}</li>
-        <li><Dumbbell size={20} aria-hidden="true" className="icon-dumbbell" /><span>Equipment:</span> {EQUIPMENT_LABELS[item.equipment] || item.equipment}
-          {item.advancedOnly && ' · advanced'}</li>
-        <li><Target size={20} aria-hidden="true" /><span>Your suggestion:</span> {item.fits
-          ? `${item.repTarget} reps · ${loadText(item.weight, item.loadType) || 'Bodyweight'}`
-          : 'not for your equipment or level'}</li>
+        <li><User size={20} aria-hidden="true" /><span>{t('modal.muscleGroup')}:</span> {muscleGroupName(item.muscleGroup)}</li>
+        <li><Dumbbell size={20} aria-hidden="true" className="icon-dumbbell" /><span>{t('modal.equipment')}:</span> {equipmentName(item.equipment)}
+          {item.advancedOnly && ` · ${t('advanced')}`}</li>
+        <li><Target size={20} aria-hidden="true" /><span>{t('modal.suggestion')}:</span> {item.fits
+          ? `${item.repTarget} ${t('training:repsShort')} · ${loadText(item.weight, item.loadType) || t('training:load.bodyweight')}`
+          : t('modal.notForYou')}</li>
         {item.best && (
-          <li><Trophy size={20} aria-hidden="true" /><span>Best:</span> {resultText(item.best, item.loadType)}
-            {item.last && ` · last ${resultText(item.last, item.loadType)}`}</li>
+          <li><Trophy size={20} aria-hidden="true" /><span>{t('modal.best')}:</span> {resultText(item.best, item.loadType)}
+            {item.last && ` · ${t('modal.last', { result: resultText(item.last, item.loadType) })}`}</li>
         )}
       </ul>
       <div className={`modal-media${hasImage ? '' : ' is-empty'}`}>
         {hasImage
           ? <img src={item.imageUrl} alt={item.name} onError={() => setBroken(true)} />
-          : <p>No image available.</p>}
+          : <p>{t('modal.noImage')}</p>}
       </div>
       <Instructions steps={item.instructions} />
-      {message && <p role="status" className="mark-message">{message}</p>}
+      {message && <p role="status" className="mark-message">{tMessage(message)}</p>}
       <div className="modal-foot">
-        {item.inToday && <p className="catalog-today-note">Already in today's training.</p>}
+        {item.inToday && <p className="catalog-today-note">{t('modal.alreadyToday')}</p>}
         {item.today && (
           <button type="button" className="btn-primary" onClick={addToToday} disabled={pending}>
             <CalendarPlus size={16} aria-hidden="true" />
-            {` Use today instead of ${item.today.name || 'the current exercise'}`}
+            {` ${t('modal.useToday', { name: item.today.name || t('modal.currentExercise') })}`}
           </button>
         )}
-        <button type="button" className="btn-secondary" onClick={close}>Close</button>
+        <button type="button" className="btn-secondary" onClick={close}>{t('common:close')}</button>
       </div>
     </dialog>
   );

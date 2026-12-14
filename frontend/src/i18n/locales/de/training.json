@@ -1,0 +1,187 @@
+{
+  "plan": {
+    "title": "Trainingsplan",
+    "sessions": "Einheiten {{labels}}",
+    "refresh": "Plan aktualisieren",
+    "loading": "Trainingsplan wird geladen ..."
+  },
+  "simulation": {
+    "title": "Wochensimulation",
+    "ahead_one": "Du bist {{count}} Woche voraus (simuliertes Datum {{date}}).",
+    "ahead_other": "Du bist {{count}} Wochen voraus (simuliertes Datum {{date}}).",
+    "real": "Du bist in der echten Woche.",
+    "allOpen": "Alle Einheiten der aktuellen Woche können eingetragen werden.",
+    "next": "Nächste Woche",
+    "back": "Zurück zur echten Woche",
+    "warning": "„Zurück zur echten Woche“ löscht alle simulierten Wochen und ihre Ergebnisse."
+  },
+  "carried": {
+    "title": "Letzte Woche gab es keine eingetragenen Ergebnisse",
+    "text": "Verpasste Einheiten senken deine Ziele nicht. Mach einfach dort weiter, wo du aufgehört hast."
+  },
+  "how": {
+    "title": "So funktioniert dein Plan",
+    "intro": "Die Startvorschläge sind Schätzungen. Nach deinem ersten Ergebnis zählt nur noch, was du tatsächlich geschafft hast.",
+    "i1": "Drei Ganzkörper-Einheiten pro Woche: 5 Übungen für Anfänger, 6 für Fortgeschrittene. Brust und Rücken werden dreimal trainiert, Beine, Schultern und Rumpf zweimal.",
+    "i2": "Die Übungen wechseln jede Woche und passen zu deinem Ziel, deinem Level und deiner Ausstattung. Mit „Alternative“ tauschst du eine Übung gegen eine andere derselben Muskelgruppe.",
+    "i3": "Muskelaufbau: 3 Sätze à 10. Fettabbau: 3 Sätze à 15. Gesundheit: 2 Sätze à 15.",
+    "i4": "Trage nach jeder Übung nur das Gewicht und die Wiederholungen ein, die du geschafft hast.",
+    "i5": "Deine Wiederholungen bestimmen das nächste Gewicht (Muskelaufbau, bei 15er-Zielen 18 / 15 / 12): 12 oder mehr → etwa +5 bis 10 %; 10–11 → eine Gewichtsstufe höher; 8–9 → gleiches Gewicht; unter 8 → eine Stufe tiefer.",
+    "i6": "Verpasste Einheiten ändern nichts; nach einer Pause von 3 Wochen oder mehr startest du mit etwa 10 % weniger.",
+    "i7": "Körpergewichtsübungen: 12 oder mehr (18) → schwerere Variante, unter 8 (12) → leichtere Variante, sonst eine Wiederholung mehr.",
+    "i8": "Änderungen an deinem Profil gelten ab dem nächsten Montag."
+  },
+  "status": {
+    "OPEN": "Offen",
+    "IN_PROGRESS": "Begonnen",
+    "DONE": "Geschafft",
+    "FAILED": "Nicht geschafft",
+    "PARTIAL": "Teilweise geschafft",
+    "unknown": "Status unbekannt",
+    "today": "Heute",
+    "planned": "Geplant"
+  },
+  "availability": {
+    "openUntilSunday": "Eintragen bis Sonntag möglich",
+    "opensOn": "Ab {{weekday}}, {{date}}",
+    "closed": "Eintragen geschlossen"
+  },
+  "load": {
+    "bodyweight": "Körpergewicht",
+    "perHand": "{{value}} kg pro Hand",
+    "assistance": "{{value}} kg Unterstützung"
+  },
+  "repsShort": "Wdh.",
+  "exercise": {
+    "fallbackName": "Übung {{id}}",
+    "fallbackShort": "Übung",
+    "noAnimation": "Keine Animation verfügbar.",
+    "animationAlt": "{{name}}: so wird sie ausgeführt",
+    "backToSession": "Zurück zur Einheit",
+    "loading": "Übung wird geladen ...",
+    "notFound": "Übung in dieser Einheit nicht gefunden. Gehe nach einem Wochenwechsel bitte zurück zur Trainingsübersicht.",
+    "saveNext": "Speichern & nächste Übung",
+    "saveFinish": "Speichern & beenden",
+    "navLabel": "Übungen dieser Einheit",
+    "count": "Übung {{index}} von {{total}}",
+    "dot": "Übung {{index}}: {{name}}",
+    "recorded": "eingetragen",
+    "target": "Ziel",
+    "firstTimeNote": "zum ersten Mal",
+    "best": "Persönlicher Rekord",
+    "newToday": "heute neu",
+    "noResult": "noch kein Ergebnis",
+    "muscleGroup": "Muskelgruppe",
+    "equipment": "Ausstattung",
+    "notAvailable": "nicht verfügbar",
+    "howTo": "So geht’s",
+    "noInstructions": "Für diese Übung gibt es keine Anleitung.",
+    "progress": "Fortschritt",
+    "saved": "Gespeichert",
+    "nextWeightNote": "Aus deinen Wiederholungen berechnet die App dein nächstes Gewicht.",
+    "previous": "Zurück",
+    "overview": "Übersicht"
+  },
+  "mark": {
+    "none": "Noch nicht markiert",
+    "automatic": "Automatisch nicht geschafft"
+  },
+  "card": {
+    "view": "Einheit ansehen",
+    "continue": "Einheit fortsetzen",
+    "open": "Einheit öffnen",
+    "carried": "Aus der letzten Woche übernommen",
+    "carriedLong": "Aus einer komplett unmarkierten Vorwoche übernommen.",
+    "doneHidden": "geschafft",
+    "progressLabel": "Einheit {{label}} eingetragen"
+  },
+  "session": {
+    "title": "Einheit {{label}}",
+    "recorded": "{{recorded}} / {{total}} eingetragen",
+    "recordedLabel": "Einheit eingetragen",
+    "back": "Zurück zur Trainingsübersicht",
+    "loading": "Einheit wird geladen ...",
+    "skipped": "Letzte Woche wurde diese Einheit ausgelassen.",
+    "hint1": "Tippe auf eine Übung, um Details zu sehen und das Gewicht und die Wiederholungen einzutragen, die du geschafft hast. Aus deinen Wiederholungen berechnet die App das nächste Gewicht.",
+    "hint2": "Korrekturen sind vom Trainingstag bis Sonntag dieser Woche möglich.",
+    "locked": "Diese Einheit kann gerade nicht bearbeitet werden.",
+    "exercises": "Übungen",
+    "notFound": "Einheit in deinem aktuellen Plan nicht gefunden. Gehe nach einem Wochenwechsel bitte zurück zur Trainingsübersicht."
+  },
+  "summary": {
+    "title": "Einheit abgeschlossen",
+    "exercises_one": "Übung",
+    "exercises_other": "Übungen",
+    "sets_one": "Satz",
+    "sets_other": "Sätze",
+    "volume": "Volumen",
+    "newBests_one": "neuer Rekord",
+    "newBests_other": "neue Rekorde",
+    "burned": "verbrannt (Schätzung)",
+    "improved": "{{improved}} von {{total}} Übungen besser als beim letzten Mal.",
+    "note": "Volumen = Sätze × Wiederholungen × Gewicht deines eingetragenen Satzes. Die Kalorien werden aus deinem Körpergewicht, der Übungsart und etwa 2 Minuten pro Satz geschätzt (±20 %)."
+  },
+  "row": {
+    "showDetails": "Details zu {{name}} anzeigen",
+    "firstTime": "Zum ersten Mal",
+    "lastTime": "Letztes Mal",
+    "improved": "verbessert",
+    "less": "weniger als beim letzten Mal",
+    "today": "Heute",
+    "newBest": "Neuer Rekord",
+    "nextUp": "Als Nächstes",
+    "alternatives": "Alternativen"
+  },
+  "form": {
+    "less": "{{label}}: weniger",
+    "more": "{{label}}: mehr",
+    "savedNoRefresh": "Gespeichert, aber die Ansicht konnte nicht aktualisiert werden. Bitte lade die Seite neu.",
+    "legend": "Dein Ergebnis heute",
+    "assistance": "Unterstützung (kg)",
+    "weightPerHand": "Gewicht pro Hand (kg)",
+    "weight": "Gewicht (kg)",
+    "reps": "Wiederholungen",
+    "update": "Ergebnis aktualisieren",
+    "save": "Ergebnis speichern"
+  },
+  "alt": {
+    "title": "Alternativen · {{group}}",
+    "loading": "Alternativen werden geladen ...",
+    "none": "Keine andere Übung passt zu deiner Ausstattung und deinem Level.",
+    "favorite": "Favorit",
+    "best": "Rekord {{result}}",
+    "use": "Nehmen",
+    "useInstead": "Stattdessen nehmen"
+  },
+  "progress": {
+    "range": "Zeitraum",
+    "weeksShort": "{{count}} Wo.",
+    "empty_one": "In der letzten Woche gibt es noch keine Ergebnisse. Dein Diagramm beginnt mit dem ersten gespeicherten Ergebnis.",
+    "empty_other": "In den letzten {{count}} Wochen gibt es noch keine Ergebnisse. Dein Diagramm beginnt mit dem ersten gespeicherten Ergebnis.",
+    "noteWeighted": "Bester Satz pro Training, bewertet nach Gewicht × (1 + Wdh. ÷ 30), in kg.",
+    "noteReps": "Wiederholungen pro Training.",
+    "change": "Veränderung ({{weeks}})",
+    "burned": "Verbrannt ({{weeks}})",
+    "estimate": "Schätzung",
+    "trainings": "Trainings",
+    "inTotal": "insgesamt",
+    "last": "Letzte Einheiten",
+    "kcalNote": "Die Kalorien sind eine Schätzung (MET × Körpergewicht × Zeit), etwa ±20 %."
+  },
+  "modal": {
+    "unavailable": "Übungsdetails nicht verfügbar",
+    "weightMeans": "Gewicht bedeutet",
+    "load": {
+      "TOTAL": "Gesamtgewicht",
+      "PER_HAND": "pro Kurzhantel / pro Seite",
+      "ASSISTED": "Unterstützung (mehr = leichter)",
+      "BODYWEIGHT": "kein zusätzliches Gewicht"
+    },
+    "noImage": "Kein Bild verfügbar."
+  },
+  "banner": {
+    "older": "Diese Woche nutzt noch Übungen aus einer älteren Planversion. Ab nächstem Montag kommt dein Plan aus dem neuen Übungskatalog.",
+    "retry": "Erneut versuchen",
+    "goProfile": "Zum Profil"
+  }
+}
