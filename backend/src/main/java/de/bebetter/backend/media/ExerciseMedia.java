@@ -49,6 +49,7 @@ public class ExerciseMedia {
     private final boolean enabled;
     private final Map<String, String> gifs = new ConcurrentHashMap<>();
     private final Map<String, List<String>> instructions = new ConcurrentHashMap<>();
+    private InstructionTranslator translator;
     private volatile boolean storedChecked;
     private volatile boolean loaded;
 
@@ -63,6 +64,12 @@ public class ExerciseMedia {
         this.client = builder.clone().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
+    /** Übersetzt Anleitungen in die Sprache der Anfrage (optional, Tests laufen ohne). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setTranslator(InstructionTranslator translator) {
+        this.translator = translator;
+    }
+
     /** GIF-Adresse einer Katalogübung oder null. */
     public String gifUrl(String exerciseId) {
         if (!loaded) reload();
@@ -72,7 +79,9 @@ public class ExerciseMedia {
     /** Ausführungsschritte einer Katalogübung (leer, wenn unbekannt). */
     public List<String> instructions(String exerciseId) {
         if (!loaded) reload();
-        return exerciseId == null ? List.of() : instructions.getOrDefault(exerciseId, List.of());
+        if (exerciseId == null) return List.of();
+        List<String> english = instructions.getOrDefault(exerciseId, List.of());
+        return translator == null ? english : translator.forRequest(exerciseId, english);
     }
 
     /**

@@ -13,6 +13,7 @@ import en_training from './locales/en/training.json' with { type: 'json' };
 import en_home from './locales/en/home.json' with { type: 'json' };
 import en_records from './locales/en/records.json' with { type: 'json' };
 import en_catalog from './locales/en/catalog.json' with { type: 'json' };
+import en_exercises from './locales/en/exercises.json' with { type: 'json' };
 import de_common from './locales/de/common.json' with { type: 'json' };
 import de_auth from './locales/de/auth.json' with { type: 'json' };
 import de_onboarding from './locales/de/onboarding.json' with { type: 'json' };
@@ -23,6 +24,7 @@ import de_training from './locales/de/training.json' with { type: 'json' };
 import de_home from './locales/de/home.json' with { type: 'json' };
 import de_records from './locales/de/records.json' with { type: 'json' };
 import de_catalog from './locales/de/catalog.json' with { type: 'json' };
+import de_exercises from './locales/de/exercises.json' with { type: 'json' };
 import ru_common from './locales/ru/common.json' with { type: 'json' };
 import ru_auth from './locales/ru/auth.json' with { type: 'json' };
 import ru_onboarding from './locales/ru/onboarding.json' with { type: 'json' };
@@ -33,6 +35,7 @@ import ru_training from './locales/ru/training.json' with { type: 'json' };
 import ru_home from './locales/ru/home.json' with { type: 'json' };
 import ru_records from './locales/ru/records.json' with { type: 'json' };
 import ru_catalog from './locales/ru/catalog.json' with { type: 'json' };
+import ru_exercises from './locales/ru/exercises.json' with { type: 'json' };
 import uk_common from './locales/uk/common.json' with { type: 'json' };
 import uk_auth from './locales/uk/auth.json' with { type: 'json' };
 import uk_onboarding from './locales/uk/onboarding.json' with { type: 'json' };
@@ -43,15 +46,16 @@ import uk_training from './locales/uk/training.json' with { type: 'json' };
 import uk_home from './locales/uk/home.json' with { type: 'json' };
 import uk_records from './locales/uk/records.json' with { type: 'json' };
 import uk_catalog from './locales/uk/catalog.json' with { type: 'json' };
+import uk_exercises from './locales/uk/exercises.json' with { type: 'json' };
 
 const STORAGE_KEY = 'bebetter.language';
 
 // Explizite Importe (statt import.meta.glob), damit auch die Tests unter Node die Texte nutzen können
 const resources = {
-  en: { common: en_common, auth: en_auth, onboarding: en_onboarding, settings: en_settings, profile: en_profile, messages: en_messages, training: en_training, home: en_home, records: en_records, catalog: en_catalog },
-  de: { common: de_common, auth: de_auth, onboarding: de_onboarding, settings: de_settings, profile: de_profile, messages: de_messages, training: de_training, home: de_home, records: de_records, catalog: de_catalog },
-  ru: { common: ru_common, auth: ru_auth, onboarding: ru_onboarding, settings: ru_settings, profile: ru_profile, messages: ru_messages, training: ru_training, home: ru_home, records: ru_records, catalog: ru_catalog },
-  uk: { common: uk_common, auth: uk_auth, onboarding: uk_onboarding, settings: uk_settings, profile: uk_profile, messages: uk_messages, training: uk_training, home: uk_home, records: uk_records, catalog: uk_catalog },
+  en: { common: en_common, auth: en_auth, onboarding: en_onboarding, settings: en_settings, profile: en_profile, messages: en_messages, training: en_training, home: en_home, records: en_records, catalog: en_catalog, exercises: en_exercises },
+  de: { common: de_common, auth: de_auth, onboarding: de_onboarding, settings: de_settings, profile: de_profile, messages: de_messages, training: de_training, home: de_home, records: de_records, catalog: de_catalog, exercises: de_exercises },
+  ru: { common: ru_common, auth: ru_auth, onboarding: ru_onboarding, settings: ru_settings, profile: ru_profile, messages: ru_messages, training: ru_training, home: ru_home, records: ru_records, catalog: ru_catalog, exercises: ru_exercises },
+  uk: { common: uk_common, auth: uk_auth, onboarding: uk_onboarding, settings: uk_settings, profile: uk_profile, messages: uk_messages, training: uk_training, home: uk_home, records: uk_records, catalog: uk_catalog, exercises: uk_exercises },
 };
 
 function storedLanguage() {
@@ -104,3 +108,19 @@ export function tMessage(text) {
 }
 
 export default i18n;
+
+
+/**
+ * Antworten der API enthalten Übungen als { exerciseId, name } (Name englisch aus unserem Katalog).
+ * Hier wird der Name in die aktuelle Sprache gesetzt; unbekannte Übungen (z. B. ältere Pläne) bleiben wie geliefert.
+ */
+export function translateExerciseNames(data) {
+  if (Array.isArray(data)) { data.forEach(translateExerciseNames); return data; }
+  if (!data || typeof data !== 'object') return data;
+  if (typeof data.exerciseId === 'string' && typeof data.name === 'string' && i18n.exists(`exercises:${data.exerciseId}`)) {
+    data.nameEn = data.name;   // englischer Name bleibt für die Suche erhalten
+    data.name = i18n.t(`exercises:${data.exerciseId}`);
+  }
+  for (const value of Object.values(data)) if (value && typeof value === 'object') translateExerciseNames(value);
+  return data;
+}

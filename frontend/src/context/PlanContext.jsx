@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import i18n from '../i18n/index.js';
 import { useAuth } from './AuthContext.jsx';
 import { loadPlan, createPlan } from '../api/plan.js';
 // KI-Log Nr. 13, 16
@@ -11,6 +12,8 @@ export function PlanProvider({ children }) {
   authorizedRef.current = authorized;
 
   const [plan, setPlan] = useState(null);
+  const planRef = useRef(null);
+  planRef.current = plan;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const running = useRef(null);
@@ -46,6 +49,13 @@ export function PlanProvider({ children }) {
     running.current = work();
     try { return await running.current; } finally { running.current = null; }
   }, []);
+
+  // Sprache gewechselt: Übungsnamen des geladenen Plans neu holen
+  useEffect(() => {
+    const reload = () => { if (planRef.current) refresh(true).catch(() => {}); };
+    i18n.on('languageChanged', reload);
+    return () => i18n.off('languageChanged', reload);
+  }, [refresh]);
 
   return (
     <Context.Provider value={{ plan, busy, error, refresh }}>

@@ -1764,3 +1764,6 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
   .photo-capture .snap-library { color: var(--color-on-accent); background: var(--color-accent); border: 0; margin-top: 0; }
   .photo-capture .snap-library:hover { background: var(--color-accent-hover); }
 }
+
+/* Übungsnamen in Deutsch, Russisch und Ukrainisch sind schon richtig geschrieben (z. B. "Жим лёжа") */
+html:not([lang="en"]) :is(.ex-name, .exercise-name, .modal-head h2, .modal-facts li, .ex-title-row .detail-title) { text-transform: none; }

@@ -26,4 +26,11 @@ Die App gibt es auf Englisch (Basis), Deutsch, Russisch und Ukrainisch.
 ## Stand
 
 - Schritt 1 (fertig): Navigation, Login, Registrierung, Onboarding, Profil, Album, Settings.
-- Schritt 2: Training, Bestleistungen, Startseite. Schritt 3: Ernährung (inkl. KI-Texte). Schritt 4: Übungsnamen.
+- Schritt 2 (fertig): Training, Session, Übung, Katalog, Rekorde, Startseite (Bereiche `training`, `home`, `records`, `catalog`).
+- Schritt 3: Ernährung (inkl. KI-Texte).
+- Schritt 4 (fertig): Übungsnamen und Anleitungen, siehe unten.
+
+## Übungsnamen und Anleitungen
+
+- **Namen:** Die 160 Übungen des eigenen Katalogs haben feste Übersetzungen in `locales/<sprache>/exercises.json` (Schlüssel = Übungs-ID, z. B. `pull_up`). Der API-Client (`translateExerciseNames` in `i18n/index.js`) setzt in jeder Antwort bei Objekten mit `exerciseId` und `name` den Namen der aktuellen Sprache ein; der englische Name bleibt als `nameEn` für die Suche. Wird die Sprache gewechselt, lädt der Plan neu. Neue Übung im Katalog: Eintrag in allen vier `exercises.json` ergänzen (der Test `translations.test.js` prüft das).
+- **Anleitungen:** ExerciseDB liefert nur Englisch. `InstructionTranslator` (Backend) übersetzt die Schritte einer Übung beim ersten Abruf in der Sprache der Anfrage (Header `Accept-Language`) mit Gemini und speichert sie in `uebung_anleitung_sprache` (V19). Bis dahin erscheint die englische Anleitung, beim nächsten Laden die Übersetzung. Ohne `GEMINI_API_KEY` bleibt es bei Englisch. Einstellungen: `GEMINI_API_KEY`, `GEMINI_MODEL` (Standard `gemini-flash-latest`, mehrere durch Komma). Eine Antwort gilt nur, wenn sie genau so viele Schritte hat wie das Original; Übersetzungen laufen nacheinander (Pause zwischen den Anfragen wegen des Free Tiers).
