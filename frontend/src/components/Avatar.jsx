@@ -122,7 +122,7 @@ export function AvatarDialog({ account, name, save, close }) {
             <small>JPG or PNG. Cropped to a square and kept small. {choice.image ? 'Tap to choose another.' : ''}</small>
           </span>
         </button>
-        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pick} />
+        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden style={{ display: 'none' }} onChange={pick} />
         <p className="dash-muted">Or pick one of ours</p>
         <div className="avatar-grid" role="radiogroup" aria-label="Suggested avatars">
           {PRESETS.map(p => (
