@@ -45,10 +45,8 @@ Ernährungsdienst (drittes Terminal, gleicher `JWT_SECRET` wie das Backend; Deta
 Health: http://localhost:8081/nutrition/health. `docker compose up -d` startet dafür die zweite
 Datenbank `nutrition-db` (Port 5434).
 
-Fotos für Meal ideas (optional, kostenlose Pixabay API): Key unter https://pixabay.com/api/docs/ holen
-(der normale Key reicht, keine Hi-Res-Freigabe) und als `PIXABAY_API_KEY=...` in die lokale `.env` im
-Hauptordner eintragen (Vorlage `.env.example`, `.env` ist in `.gitignore`). Der Ernährungsdienst liest die
-`.env` beim Start; danach neu starten. Ohne Key läuft alles, nur ohne Fotos.
+Fotos für Meal ideas kommen von Openverse (Creative Commons) und brauchen keinen Key. Ein Foto pro
+Gericht wird einmal geladen und im Ernährungsdienst gespeichert; Details in docs/ERNAEHRUNG.md.
 
 Browser: http://localhost:5173. Lokal bleibt `VITE_API_URL` leer (Vite-Proxy); die Admin-Übergabe
 nutzt dann http://localhost:8080. `FRONTEND_URL` ist lokal http://localhost:5173.

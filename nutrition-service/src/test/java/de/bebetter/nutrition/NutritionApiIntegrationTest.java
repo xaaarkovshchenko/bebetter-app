@@ -258,102 +258,104 @@ class NutritionApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Access denied."));
     }
 
+    private static final String OV = "https://openverse.test/v1";
+    private static final String ID1 = "11111111-2222-3333-4444-555555555555";
+    private static final String ID2 = "66666666-7777-8888-9999-000000000000";
+
+    private static Map<String, Object> result(String id, String creator, String thumb) {
+        return Map.of("id", id, "creator", creator, "thumbnail", thumb,
+                "foreign_landing_url", "https://www.flickr.com/photos/x/" + id.substring(0, 4),
+                "license", "by", "license_version", "2.0",
+                "license_url", "https://creativecommons.org/licenses/by/2.0/", "width", 640, "height", 480);
+    }
+
     @Test
-    void pixabayImageIsLoadedOnceStoredAndServed() throws Exception {
+    void openverseImageIsLoadedOnceStoredAndServed() throws Exception {
         byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), "pk", "https://pixabay.test");
-        server.expect(requestTo(startsWith("https://pixabay.test/api/")))
-                .andExpect(queryParam("key", "pk"))
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
+        String thumb = "https://api.openverse.org/v1/images/" + ID1 + "/thumb/";
+        server.expect(requestTo(startsWith(OV + "/images/")))
                 .andExpect(queryParam("q", "chicken%20with%20rice"))
-                .andExpect(queryParam("category", "food"))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(Map.of(
-                        "user", "Jane", "pageURL", "https://pixabay.com/photos/rice-1/",
-                        "webformatURL", "https://pixabay.com/get/abc_640.jpg")))), MediaType.APPLICATION_JSON));
-        server.expect(requestTo("https://pixabay.com/get/abc_640.jpg"))
-                .andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(result(ID1, "Jane", thumb)))),
+                        MediaType.APPLICATION_JSON));
+        server.expect(requestTo(thumb)).andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
 
         MealImage first = images.find("Chicken with Rice!");
         MealImage second = images.find("chicken with rice");
         server.verify();
 
         assertThat(first.photographer()).isEqualTo("Jane");
+        assertThat(first.license()).isEqualTo("CC BY 2.0");
+        assertThat(first.licenseUrl()).isEqualTo("https://creativecommons.org/licenses/by/2.0/");
         assertThat(first.url()).startsWith("/nutrition/images/");
         assertThat(second).isEqualTo(first);
-        // Bild kommt aus der eigenen Datenbank, ohne Anmeldung (für <img>)
         byte[] served = mvc.perform(get(first.url())).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsByteArray();
         assertThat(served).isEqualTo(jpeg);
         mvc.perform(get("/nutrition/images/999999")).andExpect(status().isNotFound());
 
-        // Fremde Bildadressen werden nicht geladen, ohne Key gibt es kein Bild
+        // Fremde Bildadressen werden nicht geladen, abgeschaltet gibt es kein Bild
         RestClient.Builder other = RestClient.builder();
         MockRestServiceServer otherServer = MockRestServiceServer.bindTo(other).build();
-        otherServer.expect(requestTo(startsWith("https://pixabay.test/api/")))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(Map.of(
-                        "user", "X", "webformatURL", "https://evil.example/x.jpg")))), MediaType.APPLICATION_JSON));
-        assertThat(MealImages.forTest(other, db, Clock.systemUTC(), "pk", "https://pixabay.test").find("Soup")).isNull();
+        otherServer.expect(requestTo(startsWith(OV + "/images/")))
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(
+                        result(ID2, "X", "https://evil.example/x.jpg")))), MediaType.APPLICATION_JSON));
+        assertThat(MealImages.forTest(other, db, Clock.systemUTC(), true, OV).find("Soup")).isNull();
         otherServer.verify();
-        assertThat(MealImages.forTest(RestClient.builder(), db, Clock.systemUTC(), "", "https://pixabay.test")
+        assertThat(MealImages.forTest(RestClient.builder(), db, Clock.systemUTC(), false, OV)
                 .find("Lentil stew")).isNull();
     }
 
     @Test
     void ownPhotoSearchIsCachedAndPickedPhotoIsStored() throws Exception {
-        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 1, 2, 3, 4, 5, 6, 7, 8, 9};
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), "pk", "https://pixabay.test");
-        server.expect(requestTo(startsWith("https://pixabay.test/api/")))
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
+        String thumb = "https://api.openverse.org/v1/images/" + ID2 + "/thumb/";
+        server.expect(requestTo(startsWith(OV + "/images/")))
                 .andExpect(queryParam("q", "green%20salad"))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(
-                        Map.of("id", 42, "user", "Ann", "pageURL", "https://pixabay.com/photos/salad-42/",
-                                "previewURL", "https://cdn.pixabay.com/s_150.jpg",
-                                "webformatURL", "https://pixabay.com/get/s_640.jpg"),
-                        Map.of("id", 43, "user", "Bad", "previewURL", "https://evil.example/p.jpg",
-                                "webformatURL", "https://evil.example/w.jpg")))), MediaType.APPLICATION_JSON));
-        server.expect(requestTo(startsWith("https://pixabay.test/api/")))
-                .andExpect(queryParam("id", "42"))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("hits", List.of(Map.of(
-                        "id", 42, "user", "Ann", "pageURL", "https://pixabay.com/photos/salad-42/",
-                        "webformatURL", "https://pixabay.com/get/s_640.jpg")))), MediaType.APPLICATION_JSON));
-        server.expect(requestTo("https://pixabay.com/get/s_640.jpg"))
-                .andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(
+                        result(ID2, "Ann", thumb), result("not-a-uuid", "Bad", thumb)))), MediaType.APPLICATION_JSON));
+        server.expect(requestTo(OV + "/images/" + ID2 + "/"))
+                .andRespond(withSuccess(json.writeValueAsString(result(ID2, "Ann", thumb)), MediaType.APPLICATION_JSON));
+        server.expect(requestTo(thumb)).andRespond(withSuccess(png, MediaType.IMAGE_PNG));
 
         var hits = images.search("Green  Salad");
         assertThat(hits).hasSize(1);
-        assertThat(hits.get(0).photographer()).isEqualTo("Ann");
+        assertThat(hits.get(0).license()).isEqualTo("CC BY 2.0");
         assertThat(images.search("green salad")).isEqualTo(hits);   // 24 h aus dem Speicher
-        MealImage picked = images.pick(42);
-        assertThat(images.pick(42)).isEqualTo(picked);              // zweites Mal ohne Pixabay
+        MealImage picked = images.pick(ID2);
+        assertThat(images.pick(ID2)).isEqualTo(picked);             // zweites Mal ohne Openverse
         server.verify();
-        assertThat(picked.sourceUrl()).isEqualTo("https://pixabay.com/photos/salad-42/");
+        assertThat(picked.photographer()).isEqualTo("Ann");
         byte[] served = mvc.perform(get(picked.url())).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsByteArray();
-        assertThat(served).isEqualTo(jpeg);
+        assertThat(served).isEqualTo(png);
     }
 
     @Test
-    void photoSearchWithoutKeyAnswers503AndValidatesInput() throws Exception {
-        mvc.perform(as(1, get("/nutrition/photo-search").param("query", "salad")))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("PIXABAY_API_KEY")));
+    void photoSearchEndpointsValidateInputAndNeedLogin() throws Exception {
         mvc.perform(as(1, get("/nutrition/photo-search").param("query", " ")))
                 .andExpect(status().isBadRequest());
-        mvc.perform(as(1, post("/nutrition/photo-choice")).contentType(MediaType.APPLICATION_JSON).content("{}"))
+        // Im Test ist die Bildersuche abgeschaltet: klare 503 statt Absturz
+        mvc.perform(as(1, get("/nutrition/photo-search").param("query", "salad")))
+                .andExpect(status().isServiceUnavailable());
+        mvc.perform(as(1, post("/nutrition/photo-choice")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"../../x\"}"))
                 .andExpect(status().isBadRequest());
-        // Ohne Token kein Zugriff auf die Suche (Bilder selbst bleiben öffentlich)
         mvc.perform(get("/nutrition/photo-search").param("query", "salad"))
                 .andExpect(status().is4xxClientError());
     }
 
     @Test
-    void pixabayRateLimitPausesFurtherRequests() throws Exception {
+    void openverseRateLimitPausesFurtherRequests() throws Exception {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), "pk", "https://pixabay.test");
-        server.expect(requestTo(startsWith("https://pixabay.test/api/")))
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
+        server.expect(requestTo(startsWith(OV + "/images/")))
                 .andRespond(withStatus(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS));
         assertThat(images.find("Limit dish one")).isNull();
         assertThat(images.find("Limit dish two")).isNull();          // keine zweite Anfrage

@@ -20,10 +20,12 @@ test('photoErrorMessage explains limit and missing setup', () => {
 
 test('meal photo is stored per user and dish, and can be reset', () => {
   const s = memoryStorage();
-  const image = { url: '/nutrition/images/5', photographer: 'Ann', sourceUrl: 'https://pixabay.com/photos/x-5/', extra: 1 };
+  const image = { url: '/nutrition/images/5', photographer: 'Ann', sourceUrl: 'https://flickr.com/p/5', license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/', extra: 1 };
   saveMealPhoto(s, 7, 'Oats with Berries', image);
   assert.deepEqual(loadMealPhoto(s, 7, ' oats  with berries '),
-    { url: '/nutrition/images/5', photographer: 'Ann', sourceUrl: 'https://pixabay.com/photos/x-5/' });
+    { url: '/nutrition/images/5', photographer: 'Ann', sourceUrl: 'https://flickr.com/p/5', license: 'CC BY 2.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' });
   assert.equal(loadMealPhoto(s, 8, 'Oats with Berries'), null);
   saveMealPhoto(s, 7, 'Oats with Berries', null);
   assert.equal(loadMealPhoto(s, 7, 'Oats with Berries'), null);
@@ -31,7 +33,7 @@ test('meal photo is stored per user and dish, and can be reset', () => {
 
 test('only images served by the nutrition service are accepted', () => {
   const s = memoryStorage();
-  assert.equal(saveMealPhoto(s, 1, 'x', { url: 'https://pixabay.com/get/x.jpg' }), null);
+  assert.equal(saveMealPhoto(s, 1, 'x', { url: 'https://api.openverse.org/v1/images/x/thumb/' }), null);
   s.setItem('bebetter.mealPhotos.1', JSON.stringify({ x: { url: 'javascript:alert(1)' } }));
   assert.equal(loadMealPhoto(s, 1, 'x'), null);
   s.setItem('bebetter.mealPhotos.1', '{oops');

@@ -2,9 +2,30 @@ import { useState } from 'react';
 import { Search } from 'lucide-react';
 import { cleanQuery, MAX_QUERY_LENGTH, photoErrorMessage } from '../utils/photos.js';
 
-// Fotosuche (Pixabay über den Ernährungsdienst). Sucht nur auf Knopfdruck.
+// Namensnennung für Creative-Commons-Fotos (Openverse): Fotograf → Quelle, Lizenz → Lizenztext.
+// Ältere Bilder ohne Lizenzangabe stammen von Pixabay.
+export function PhotoCredit({ image }) {
+  if (!image) return null;
+  const author = image.sourceUrl
+    ? <a href={image.sourceUrl} target="_blank" rel="noreferrer">{image.photographer || 'Unknown'}</a>
+    : (image.photographer || 'Unknown');
+  if (!image.license) {
+    return <>Photo by {author} on <a href="https://pixabay.com" target="_blank" rel="noreferrer">Pixabay</a></>;
+  }
+  return (
+    <>
+      Photo: {author},{' '}
+      {image.licenseUrl
+        ? <a href={image.licenseUrl} target="_blank" rel="noreferrer">{image.license}</a>
+        : image.license}
+      {' '}via <a href="https://openverse.org" target="_blank" rel="noreferrer">Openverse</a>
+    </>
+  );
+}
+
+// Fotosuche (Openverse über den Ernährungsdienst). Sucht nur auf Knopfdruck.
 // search(query) liefert Treffer, onSelect(hit) übernimmt einen (async, Fehler werden angezeigt).
-// Die Vorschaubilder kommen nur vorübergehend direkt von Pixabay (erlaubt); übernommene Bilder speichert der Dienst.
+// Treffer zeigen das Openverse-Vorschaubild; übernommene Bilder speichert der Dienst selbst.
 export default function PhotoSearch({ initialQuery = '', search, onSelect }) {
   const [query, setQuery] = useState(initialQuery);
   const [hits, setHits] = useState(null);
@@ -29,7 +50,7 @@ export default function PhotoSearch({ initialQuery = '', search, onSelect }) {
 
   async function pick(hit) {
     if (busy) return;
-    setBusy(String(hit.id));
+    setBusy(hit.id);
     setError('');
     try {
       await onSelect(hit);
@@ -62,18 +83,16 @@ export default function PhotoSearch({ initialQuery = '', search, onSelect }) {
                 <figure className="photo-hit">
                   <button type="button" className="photo-pick" onClick={() => pick(hit)} disabled={Boolean(busy)}
                     aria-label={`Use photo by ${hit.photographer}`}>
-                    <img src={hit.web} alt="" loading="lazy" />
-                    {busy === String(hit.id) && <span className="photo-saving">Saving…</span>}
+                    <img src={hit.thumbnail} alt="" loading="lazy" />
+                    {busy === hit.id && <span className="photo-saving">Saving…</span>}
                   </button>
-                  <figcaption>
-                    by <a href={hit.pageUrl} target="_blank" rel="noreferrer">{hit.photographer}</a> on Pixabay
-                  </figcaption>
+                  <figcaption><PhotoCredit image={hit} /></figcaption>
                 </figure>
               </li>
             ))}
           </ul>
           <p className="photo-search-note">
-            Images from <a href="https://pixabay.com" target="_blank" rel="noreferrer">Pixabay</a>
+            Creative Commons photos found with <a href="https://openverse.org" target="_blank" rel="noreferrer">Openverse</a>
           </p>
         </>
       )}

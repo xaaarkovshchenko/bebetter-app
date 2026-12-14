@@ -5,5 +5,5 @@ spring:
     password: bebetter
 JWT_SECRET: test-only-secret-at-least-thirty-two-bytes-long
 
-# Kein echter Bild-Key im Test
-PIXABAY_API_KEY: ""
+# Im Test keine echten Anfragen an Openverse
+MEAL_IMAGES_ENABLED: false

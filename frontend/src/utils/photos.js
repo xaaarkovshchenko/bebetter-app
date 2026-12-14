@@ -1,4 +1,4 @@
-// Hilfen für die Fotosuche bei Meal ideas (Pixabay über den Ernährungsdienst), ohne React testbar
+// Hilfen für die Fotosuche bei Meal ideas (Openverse über den Ernährungsdienst), ohne React testbar
 
 export const MAX_QUERY_LENGTH = 80;
 
@@ -6,7 +6,7 @@ export function cleanQuery(query) {
   return String(query ?? '').trim().replace(/\s+/g, ' ');
 }
 
-// Verständliche Meldung je Fehlerart (503 = nicht eingerichtet/Pixabay weg, 429 = Limit)
+// Verständliche Meldung je Fehlerart (503 = abgeschaltet/Openverse nicht erreichbar, 429 = Limit)
 export function photoErrorMessage(error) {
   if (error?.status === 429) return 'Too many photo searches right now. Please try again in a minute.';
   if (error?.status === 503) return error.message || 'Photo search is currently unavailable.';
@@ -14,8 +14,7 @@ export function photoErrorMessage(error) {
 }
 
 // Selbst gewähltes Foto je Gericht: je Nutzer im Browser gespeichert. Gespeichert wird nur die Adresse
-// beim Ernährungsdienst (/nutrition/images/…) samt Namensnennung, nie eine Pixabay-Adresse
-// (Pixabay erlaubt kein dauerhaftes Direktverlinken).
+// beim Ernährungsdienst (/nutrition/images/…) samt Namensnennung und Lizenz, nie eine fremde Bildadresse.
 const MAX_MEAL_PHOTOS = 100;
 
 export const mealPhotoKey = userId => `bebetter.mealPhotos.${userId ?? 'guest'}`;
@@ -43,7 +42,10 @@ export function saveMealPhoto(storage, userId, dish, image) {
   const key = dishKey(dish);
   delete all[key];
   const kept = validImage(image)
-    ? { url: image.url, photographer: String(image.photographer ?? ''), sourceUrl: String(image.sourceUrl ?? '') }
+    ? {
+      url: image.url, photographer: String(image.photographer ?? ''), sourceUrl: String(image.sourceUrl ?? ''),
+      license: image.license ? String(image.license) : null, licenseUrl: image.licenseUrl ? String(image.licenseUrl) : null,
+    }
     : null;
   if (kept) all[key] = kept;
   const keys = Object.keys(all);
