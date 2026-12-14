@@ -9,6 +9,7 @@ import {
 // Hauptfunktion der Ernährungsseite: Foto machen → KI schätzt → Nutzer prüft → Tagebuch
 export default function PhotoCapture({ authorized, usage, onSaved }) {
   const input = useRef(null);
+  const library = useRef(null);
   const [preview, setPreview] = useState('');
   const [thumb, setThumb] = useState('');
   const [estimate, setEstimate] = useState(null);
@@ -27,6 +28,7 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
     setEdit(null);
     setError('');
     if (input.current) input.current.value = '';
+    if (library.current) library.current.value = '';
   }
 
   async function pick(e) {
@@ -73,14 +75,23 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
     <section className="card photo-capture" aria-label="Log a meal with a photo">
       <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only"
         id="meal-photo" onChange={pick} disabled={Boolean(busy) || noneLeft} />
+      <input ref={library} type="file" accept="image/*" className="sr-only"
+        id="meal-library" onChange={pick} disabled={Boolean(busy) || noneLeft} />
 
       {!preview && (
         <>
-          <label htmlFor="meal-photo" className={`snap-button${noneLeft ? ' is-disabled' : ''}`}>
+          <label htmlFor="meal-photo" className={`snap-button snap-camera${noneLeft ? ' is-disabled' : ''}`}>
             <Camera size={28} aria-hidden="true" />
             <span>
-              <strong>Snap your meal</strong>
-              <small>Take or upload a photo. The AI estimates calories and macros.</small>
+              <strong>Take photo</strong>
+              <small>Use the camera. The AI estimates calories and macros.</small>
+            </span>
+          </label>
+          <label htmlFor="meal-library" className={`snap-button snap-library${noneLeft ? ' is-disabled' : ''}`}>
+            <ImagePlus size={28} aria-hidden="true" />
+            <span>
+              <strong><span className="touch-only">Choose from library</span><span className="desktop-only">Choose a photo</span></strong>
+              <small>Pick a photo you already took.</small>
             </span>
           </label>
           <p className="usage">{usageText(usage.photosLeft, usage.photosPerDay, 'photo estimates')}
