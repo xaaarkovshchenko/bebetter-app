@@ -157,6 +157,28 @@ class NutritionApiIntegrationTest {
     }
 
     @Test
+    void consentCanBeWithdrawnAndAccountDataExportedAndDeleted() throws Exception {
+        mvc.perform(as(1, post("/nutrition/consent"))).andExpect(jsonPath("$.consentGiven").value(true));
+        mvc.perform(as(1, delete("/nutrition/consent"))).andExpect(jsonPath("$.consentGiven").value(false));
+        mvc.perform(as(1, post("/nutrition/plans"))).andExpect(status().isConflict());
+
+        mvc.perform(as(1, post("/nutrition/consent")));
+        entry(1, java.time.LocalDate.now(), 500, 30);
+        entry(2, java.time.LocalDate.now(), 700, 40);
+        mvc.perform(as(1, get("/nutrition/export")))
+                .andExpect(jsonPath("$.consent", hasSize(1)))
+                .andExpect(jsonPath("$.diary", hasSize(1)))
+                .andExpect(jsonPath("$.diary[0].kcal").value(500));
+
+        mvc.perform(as(1, delete("/nutrition/account"))).andExpect(status().isOk());
+        mvc.perform(as(1, get("/nutrition/export")))
+                .andExpect(jsonPath("$.consent", hasSize(0)))
+                .andExpect(jsonPath("$.diary", hasSize(0)));
+        // Daten anderer Nutzer bleiben
+        mvc.perform(as(2, get("/nutrition/export"))).andExpect(jsonPath("$.diary", hasSize(1)));
+    }
+
+    @Test
     void historySumsEachDayAndFillsGaps() throws Exception {
         var today = java.time.LocalDate.now(clock);
         entry(1, today, 500, 30);

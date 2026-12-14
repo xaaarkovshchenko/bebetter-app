@@ -55,6 +55,47 @@ public class NutritionStore {
                 """).params(userId, version, at).update();
     }
 
+    /** Zustimmung zurücknehmen: KI-Funktionen sind danach gesperrt, bis der Nutzer erneut zustimmt. */
+    public void withdrawConsent(long userId) {
+        db.sql("DELETE FROM ki_einwilligung WHERE nutzer_id = ?").param(userId).update();
+    }
+
+    // --- Konto: Export und Löschen ---
+
+    /** Alle gespeicherten Daten des Nutzers als einfache Zeilen (Vorschaubilder als Base64). */
+    public java.util.Map<String, Object> export(long userId) {
+        var out = new java.util.LinkedHashMap<String, Object>();
+        out.put("consent", db.sql("SELECT version, zugestimmt_am FROM ki_einwilligung WHERE nutzer_id = ?")
+                .param(userId).query().listOfRows());
+        out.put("preferences", db.sql("""
+                SELECT ernaehrungsform, unvertraeglichkeiten, abneigungen, mahlzeiten_pro_tag, alltagsaktivitaet,
+                       aktualisiert_am FROM ernaehrungsprofil WHERE nutzer_id = ?""").param(userId).query().listOfRows());
+        out.put("plans", db.sql("""
+                SELECT p.datum, p.kcal_ziel, p.protein_g, p.kohlenhydrate_g, p.fett_g, m.slot, m.name, m.zutaten,
+                       m.zubereitung, m.kcal, m.protein_g AS mahlzeit_protein_g,
+                       m.kohlenhydrate_g AS mahlzeit_kohlenhydrate_g, m.fett_g AS mahlzeit_fett_g
+                FROM ernaehrungsplan p LEFT JOIN plan_mahlzeit m ON m.plan_id = p.id
+                WHERE p.nutzer_id = ? ORDER BY p.datum, p.id, m.position""").param(userId).query().listOfRows());
+        out.put("diary", db.sql("""
+                SELECT datum, quelle, beschreibung, kcal, protein_g, kohlenhydrate_g, fett_g, ki_sicherheit,
+                       erstellt_am, vorschau FROM mahlzeit_eintrag WHERE nutzer_id = ? ORDER BY datum, id""")
+                .param(userId).query().listOfRows().stream().map(row -> {
+                    var r = new java.util.LinkedHashMap<String, Object>(row);
+                    Object img = r.remove("vorschau");
+                    r.put("preview", img instanceof byte[] b
+                            ? "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(b) : null);
+                    return r;
+                }).toList());
+        return out;
+    }
+
+    /** Entfernt alle Daten des Nutzers (Konto löschen). Mahlzeiten der Pläne gehen per Kaskade mit. */
+    public void deleteUser(long userId) {
+        for (String table : List.of("ki_einwilligung", "ernaehrungsprofil", "ernaehrungsplan",
+                "mahlzeit_eintrag", "ki_nutzung"))
+            db.sql("DELETE FROM " + table + " WHERE nutzer_id = ?").param(userId).update();
+    }
+
     // --- Vorlieben ---
 
     public Optional<Preferences> preferences(long userId) {

@@ -92,6 +92,12 @@ public class PlanController {
         return records.progress(Long.valueOf(jwt.getSubject()), weeks);
     }
 
+    /** Kennzahlen seit der Registrierung für die Profilseite (nur lesen). */
+    @GetMapping("/records/summary")
+    public de.bebetter.backend.dto.TrainingSummaryResponse summary(@AuthenticationPrincipal Jwt jwt) {
+        return records.summary(Long.valueOf(jwt.getSubject()));
+    }
+
     /** Verlauf einer Übung für das Statistik-Fenster (nur lesen). */
     @GetMapping("/records/history/{exerciseId}")
     public ExerciseHistoryResponse history(@AuthenticationPrincipal Jwt jwt, @PathVariable String exerciseId,

@@ -84,6 +84,20 @@ public class NutritionService {
         return status(userId);
     }
 
+    public Status withdrawConsent(long userId) {
+        store.withdrawConsent(userId);
+        return status(userId);
+    }
+
+    public java.util.Map<String, Object> export(long userId) {
+        return store.export(userId);
+    }
+
+    @Transactional
+    public void deleteUser(long userId) {
+        store.deleteUser(userId);
+    }
+
     public Preferences savePreferences(long userId, Preferences p) {
         if (p == null || p.diet() == null || p.dailyActivity() == null)
             throw new ApiException(HttpStatus.BAD_REQUEST, "Please check your input.",

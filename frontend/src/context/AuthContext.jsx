@@ -91,6 +91,11 @@ export function AuthProvider({ children }) {
         }
     }
 
+    // Nach einer Namensänderung auf der Settings-Seite (Seitenleiste zeigt den Namen)
+    function updateUser(patch) {
+        if (user) changeUser({ ...user, ...patch })
+    }
+
     function markProfileCompleted() {
         if (user) changeUser({ ...user, profileCompleted: true })
     }
@@ -102,6 +107,7 @@ export function AuthProvider({ children }) {
         logout,
         authorized,
         markProfileCompleted,
+        updateUser,
     }
 
     return (

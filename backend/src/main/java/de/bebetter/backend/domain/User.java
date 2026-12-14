@@ -62,6 +62,9 @@ public class User {
     public String getPasswordHash() { return passwordHash; }
     public Role getRole() { return role; }
     public OffsetDateTime getRegisteredAt() { return registeredAt; }
+    public void setName(String name) { this.name = name; }
+    public void setEmail(String email) { this.email = email; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public boolean isAdmin() { return role == Role.ADMIN; }
     public boolean isCanSimulate() { return canSimulate; }
     public void setCanSimulate(boolean canSimulate) { this.canSimulate = canSimulate; }
