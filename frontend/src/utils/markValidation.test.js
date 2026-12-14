@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   initialResultForm, markPayload, resultErrors, resultPayload,
+  stepValue, weightStep,
 } from './markValidation.js';
 
 const weighted = { planExerciseId: 7, bodyweight: false, weight: 20, repTarget: 9, reps: '8-12' };
@@ -40,4 +41,14 @@ test('form starts with saved result or with the target', () => {
 test('done-only payload still works', () => {
   assert.deepEqual(markPayload(1, weighted, true), { sessionId: 1, planExerciseId: 7, done: true });
   assert.throws(() => markPayload(1, weighted, 'yes'));
+});
+
+test('stepper changes weight and reps, never below zero', () => {
+  assert.equal(weightStep('PER_HAND'), 1);
+  assert.equal(weightStep('TOTAL'), 2.5);
+  assert.equal(stepValue('7', 1, true), '8');
+  assert.equal(stepValue('22,5', 2.5, true), '25');
+  assert.equal(stepValue('1', -2.5, true), '0');
+  assert.equal(stepValue('', 1), '1');
+  assert.equal(stepValue('10', -1), '9');
 });

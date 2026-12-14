@@ -82,3 +82,12 @@ export function historyStats(points, today, weeks) {
     kcal: kcalKnown ? list.reduce((sum, p) => sum + (p.kcal ?? 0), 0) : null,
   };
 }
+
+// Nächste noch offene Übung nach dieser (danach von vorne); null, wenn alles eingetragen ist.
+// Gebraucht für „Save & next exercise“ auf der Übungsseite.
+export function nextOpenExercise(session, planExerciseId) {
+  const list = session?.exercises ?? [];
+  const at = list.findIndex(e => e.planExerciseId === planExerciseId);
+  const order = [...list.slice(at + 1), ...list.slice(0, Math.max(at, 0))];
+  return order.find(e => !e.mark && e.planExerciseId !== planExerciseId) ?? null;
+}

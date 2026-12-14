@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowDownRight, ArrowUpRight, ChartLine, Check, Dumbbell, Info, Pencil, Repeat, Trophy,
+  ArrowDownRight, ArrowUpRight, Check, ChevronRight, Dumbbell, Repeat, Trophy,
 } from 'lucide-react';
 import { usePlan } from '../context/PlanContext.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
-import ExerciseModal from './ExerciseModal.jsx';
-import MarkForm from './MarkForm.jsx';
 import AlternativeModal from './AlternativeModal.jsx';
-import StatsModal from './StatsModal.jsx';
 import { exerciseTarget, markSummary, resultText } from '../utils/planSummary.js';
 import { isNewBest, trend } from '../utils/exerciseStats.js';
 
@@ -95,33 +93,28 @@ function LastTime({ exercise }) {
   );
 }
 
-// Schlanke Übungskarte: Bild, Name, Sätze, „Letztes Mal“. Statistik im Fenster hinter dem Diagramm-Knopf.
-// current = Übung, die gerade dran ist (grün umrandet, Eingabe offen).
-export default function ExerciseRow({ exercise, sessionId, available, current = false, today }) {
+// Kompakte Übungskarte: Bild, Name, Ziel, „Letztes Mal“/„Heute“, Stern, Alternativen.
+// Die ganze Karte öffnet die Übungsseite (Details, Eintragen, Verlauf).
+// current = Übung, die gerade dran ist (grün umrandet, „Next up“).
+export default function ExerciseRow({ exercise, sessionId, current = false }) {
   const { refresh } = usePlan();
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const [alternatives, setAlternatives] = useState(false);
-  const [stats, setStats] = useState(false);
-  const [editing, setEditing] = useState(false);
-  // key: Formular baut sich nach neuem Laden mit den gespeicherten Werten neu auf
-  const version = JSON.stringify([exercise.exerciseId, exercise.result, exercise.mark]);
   const { name, scheme, load } = exerciseTarget(exercise);
   const state = markSummary(exercise.mark);
   const done = Boolean(exercise.mark);
-  const expanded = available && (current || editing);
   const newBest = isNewBest(exercise);
-
-  // Nach dem Speichern klappt die Karte wieder zu
-  useEffect(() => { setEditing(false); }, [version]);
+  const to = `/session/${sessionId}/exercise/${exercise.planExerciseId}`;
 
   return (
     <li className={`exercise-row ex-card${current ? ' is-current' : ''}${done ? ' is-done' : ''}`}>
       <div className="ex-head">
-        <Thumb url={exercise.imageUrl} label={name} onOpen={() => setOpen(true)} />
+        <Thumb url={exercise.imageUrl} label={name} onOpen={() => navigate(to)} />
         <div className="ex-text">
-          <h3 className="exercise-name">{name}</h3>
+          <h3 className="exercise-name">
+            <Link to={to} className="ex-link">{name}</Link>
+          </h3>
           <p className="ex-meta">{scheme}{load ? ` · ${load}` : ''}</p>
-          <LastTime exercise={exercise} />
           {exercise.result
             ? (
               <p className="ex-today">
@@ -130,47 +123,30 @@ export default function ExerciseRow({ exercise, sessionId, available, current = 
                 {newBest && <span className="ex-badge"><Trophy size={12} aria-hidden="true" />New best</span>}
               </p>
             )
-            : done && <p className={`mark-state mark-state--${state.key}`}>{state.text}</p>}
+            : done ? <p className={`mark-state mark-state--${state.key}`}>{state.text}</p>
+              : <LastTime exercise={exercise} />}
+          {(current || exercise.swappable) && (
+            <p className="ex-pills">
+              {current && <span className="ex-pill is-next">Next up</span>}
+              {exercise.swappable && (
+                <button type="button" className="ex-pill" onClick={() => setAlternatives(true)}>
+                  <Repeat size={14} aria-hidden="true" />
+                  Alternatives
+                </button>
+              )}
+            </p>
+          )}
         </div>
         <div className="ex-tools">
           {exercise.name && (
             <FavoriteButton exerciseId={exercise.exerciseId} favorite={exercise.favorite} label={name}
               className="favorite-star--inline" onChanged={() => refresh(true)} />
           )}
-          <button type="button" className="ex-stats-button" onClick={() => setStats(true)}
-            aria-label={`Show statistics for ${name}`}>
-            <ChartLine size={18} aria-hidden="true" />
-          </button>
+          <ChevronRight size={22} aria-hidden="true" className="ex-chevron" />
         </div>
       </div>
 
-      {expanded && (
-        <div className="ex-body">
-          <div className="exercise-actions">
-            <button type="button" className="link-action" onClick={() => setOpen(true)}>
-              <Info size={16} aria-hidden="true" />
-              Exercise details
-            </button>
-            {exercise.swappable && (
-              <button type="button" className="link-action" onClick={() => setAlternatives(true)}>
-                <Repeat size={16} aria-hidden="true" />
-                Alternative
-              </button>
-            )}
-          </div>
-          <MarkForm key={version} sessionId={sessionId} exercise={exercise} available={available} />
-        </div>
-      )}
-      {available && !expanded && (
-        <button type="button" className="link-action ex-expand" onClick={() => setEditing(true)}>
-          <Pencil size={15} aria-hidden="true" />
-          {done ? 'Edit result' : 'Enter result'}
-        </button>
-      )}
-
-      {open && <ExerciseModal exercise={exercise} close={() => setOpen(false)} />}
       {alternatives && <AlternativeModal exercise={exercise} close={() => setAlternatives(false)} />}
-      {stats && <StatsModal exercise={exercise} today={today} close={() => setStats(false)} />}
     </li>
   );
 }
