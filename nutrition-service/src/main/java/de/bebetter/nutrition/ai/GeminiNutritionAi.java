@@ -132,7 +132,7 @@ public class GeminiNutritionAi implements NutritionAi {
     public PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
         return AiAnswers.photo(call(request(List.of(
                 Map.of("inline_data", Map.of("mime_type", mimeType, "data", Base64.getEncoder().encodeToString(image))),
-                Map.of("text", AiAnswers.PHOTO_TASK)), PHOTO_SCHEMA)));
+                Map.of("text", AiAnswers.photoTask())), PHOTO_SCHEMA)));
     }
 
     // ---------- Plan ----------
@@ -145,6 +145,7 @@ public class GeminiNutritionAi implements NutritionAi {
                             "type", "OBJECT",
                             "properties", merge(Map.of(
                                     "name", Map.of("type", "STRING"),
+                                    "englishName", Map.of("type", "STRING"),
                                     "preparation", Map.of("type", "STRING"),
                                     "ingredients", Map.of("type", "ARRAY", "items", Map.of(
                                             "type", "OBJECT",
@@ -164,7 +165,7 @@ public class GeminiNutritionAi implements NutritionAi {
 
     private static Map<String, Object> request(List<Map<String, Object>> parts, Map<String, Object> schema) {
         return Map.of(
-                "systemInstruction", Map.of("parts", List.of(Map.of("text", AiRules.SYSTEM_INSTRUCTION))),
+                "systemInstruction", Map.of("parts", List.of(Map.of("text", AiRules.systemInstruction()))),
                 "contents", List.of(Map.of("role", "user", "parts", parts)),
                 "generationConfig", Map.of("responseMimeType", "application/json", "responseSchema", schema,
                         "temperature", 0.3));

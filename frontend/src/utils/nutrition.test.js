@@ -27,8 +27,8 @@ test('percent begrenzt auf 0 bis 100', () => {
 });
 
 test('usageText nennt die verbleibenden Anfragen', () => {
-  assert.equal(usageText(3, 5, 'AI plans'), '3 of 5 AI plans left today');
-  assert.equal(usageText(0, 5, 'AI plans'), 'No AI plans left today. New ones tomorrow.');
+  assert.equal(usageText(3, 5, 'ideas'), '3 of 5 idea sets left today');
+  assert.equal(usageText(0, 5, 'photos'), 'No photo estimates left today. New ones tomorrow.');
 });
 
 test('toAnswers übernimmt gespeicherte Vorlieben', () => {

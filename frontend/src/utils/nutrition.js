@@ -1,46 +1,44 @@
 // Fragen und Hilfsfunktionen der Ernährungsseite (ohne React, damit testbar)
+import i18n from '../i18n/index.js';
+import { formatNumber } from './locale.js';
 
-export const DIETS = [
-  { value: 'omnivore', label: 'Everything' },
-  { value: 'vegetarian', label: 'Vegetarian' },
-  { value: 'vegan', label: 'Vegan' },
-  { value: 'pescatarian', label: 'Pescatarian' },
-];
+const t = (key, options) => i18n.t(key, options);
+// Eintrag mit Wert und Text; Text und Hinweis werden beim Lesen übersetzt (also in der aktuellen Sprache)
+const option = (value, key, hint) => ({
+  value,
+  get label() { return t(`nutrition:${key}`); },
+  ...(hint ? { get hint() { return t(`nutrition:${hint}`); } } : {}),
+});
 
-export const ALLERGENS = [
-  { value: 'lactose', label: 'Lactose' },
-  { value: 'gluten', label: 'Gluten' },
-  { value: 'tree_nuts', label: 'Tree nuts' },
-  { value: 'peanuts', label: 'Peanuts' },
-  { value: 'egg', label: 'Egg' },
-  { value: 'soy', label: 'Soy' },
-  { value: 'fish', label: 'Fish' },
-  { value: 'shellfish', label: 'Shellfish' },
-];
+export const DIETS = ['omnivore', 'vegetarian', 'vegan', 'pescatarian'].map(v => option(v, `diet.${v}`));
+
+export const ALLERGENS = ['lactose', 'gluten', 'tree_nuts', 'peanuts', 'egg', 'soy', 'fish', 'shellfish']
+  .map(v => option(v, `allergen.${v}`));
 
 export const MEAL_COUNTS = [
-  { value: 3, label: '3 meals', hint: 'Breakfast, lunch, dinner' },
-  { value: 4, label: '3 meals + snack', hint: 'Recommended' },
-  { value: 5, label: '3 meals + 2 snacks', hint: 'Smaller portions' },
+  option(3, 'meals.three', 'meals.threeHint'),
+  option(4, 'meals.four', 'meals.fourHint'),
+  option(5, 'meals.five', 'meals.fiveHint'),
 ];
 
 export const ACTIVITIES = [
-  { value: 'sedentary', label: 'Mostly sitting', hint: 'Office, studying' },
-  { value: 'moderate', label: 'Mixed', hint: 'Standing and walking a lot' },
-  { value: 'active', label: 'Physical work', hint: 'Construction, care, delivery' },
+  option('sedentary', 'activity.sedentary', 'activity.sedentaryHint'),
+  option('moderate', 'activity.moderate', 'activity.moderateHint'),
+  option('active', 'activity.active', 'activity.activeHint'),
 ];
 
-export const SLOT_LABELS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
-export const GOAL_LABELS = { muscle_gain: 'Muscle gain', fat_loss: 'Fat loss', health: 'Health' };
+// Objekt mit einem übersetzten Text je Schlüssel (wird beim Lesen übersetzt)
+const labels = (codes, prefix) => Object.defineProperties({}, Object.fromEntries(codes.map(c => [c, {
+  enumerable: true, get: () => t(`${prefix}.${c}`),
+}])));
+export const SLOT_LABELS = labels(['breakfast', 'lunch', 'dinner', 'snack'], 'nutrition:slot');
+export const GOAL_LABELS = labels(['muscle_gain', 'fat_loss', 'health'], 'common:goal');
 
 // Die vorbereiteten Fragen des Assistenten, in dieser Reihenfolge
-export const QUESTIONS = [
-  { key: 'diet', text: 'Which diet do you follow?' },
-  { key: 'allergies', text: 'Do you have any allergies or intolerances? Pick all that apply.' },
-  { key: 'dislikes', text: 'Is there any food you don\'t like? Type it separated by commas, or skip.' },
-  { key: 'mealsPerDay', text: 'How many meals do you want per day?' },
-  { key: 'dailyActivity', text: 'How active are you outside your workouts?' },
-];
+export const QUESTIONS = ['diet', 'allergies', 'dislikes', 'mealsPerDay', 'dailyActivity'].map(key => ({
+  key,
+  get text() { return t(`nutrition:question.${key}`); },
+}));
 
 export const EMPTY_ANSWERS = { diet: null, allergies: [], dislikes: '', mealsPerDay: null, dailyActivity: null };
 
@@ -51,8 +49,8 @@ export function answerText(key, answers) {
   switch (key) {
     case 'diet': return labelOf(DIETS, answers.diet);
     case 'allergies': return answers.allergies.length
-      ? answers.allergies.map(a => labelOf(ALLERGENS, a)).join(', ') : 'None';
-    case 'dislikes': return answers.dislikes.trim() || 'Nothing';
+      ? answers.allergies.map(a => labelOf(ALLERGENS, a)).join(', ') : t('nutrition:answer.none');
+    case 'dislikes': return answers.dislikes.trim() || t('nutrition:answer.nothing');
     case 'mealsPerDay': return labelOf(MEAL_COUNTS, answers.mealsPerDay);
     case 'dailyActivity': return labelOf(ACTIVITIES, answers.dailyActivity);
     default: return '';
@@ -66,11 +64,11 @@ const BLOCKED = ['ignore', 'instruction', 'prompt', 'system', 'password', 'token
 
 export function dislikesError(text) {
   const items = (text ?? '').split(',').map(s => s.trim()).filter(Boolean);
-  if (items.length > 10) return 'Please enter at most 10 foods.';
+  if (items.length > 10) return t('nutrition:dislikesTooMany');
   const blocked = item => item.toLowerCase().split(/[\s'-]+/)
     .some(word => BLOCKED.includes(word) || BLOCKED.includes(word.replace(/s$/, '')));
   if (items.some(i => i.length > 30 || !/^\p{L}[\p{L} '-]*$/u.test(i) || blocked(i)))
-    return 'Please enter only food names, separated by commas.';
+    return t('nutrition:dislikesInvalid');
   return '';
 }
 
@@ -92,39 +90,36 @@ export function percent(value, target) {
 }
 
 export function macroLine(m) {
-  return `${m.kcal} kcal · ${m.proteinG} g protein · ${m.carbsG} g carbs · ${m.fatG} g fat`;
+  return t('nutrition:macroLine', {
+    kcal: formatNumber(m.kcal), protein: formatNumber(m.proteinG), carbs: formatNumber(m.carbsG), fat: formatNumber(m.fatG),
+  });
 }
 
-export function usageText(left, limit, what) {
-  return left === 0
-    ? `No ${what} left today. New ones tomorrow.`
-    : `${left} of ${limit} ${what} left today`;
+// kind: 'photos' (Foto-Schätzungen) oder 'ideas' (Mahlzeitenideen)
+export function usageText(left, limit, kind) {
+  return left === 0 ? t(`nutrition:usage.${kind}.none`) : t(`nutrition:usage.${kind}.left`, { left, limit });
 }
 
 // Manueller Tagebucheintrag: Felder prüfen und als Zahlen liefern
 export function parseManualEntry(form) {
   const errors = {};
   const description = (form.description ?? '').trim();
-  if (!description) errors.description = 'Enter what you ate.';
-  else if (description.length > 120) errors.description = 'Use at most 120 characters.';
+  if (!description) errors.description = t('nutrition:manual.enterFood');
+  else if (description.length > 120) errors.description = t('nutrition:manual.tooLong');
   const numbers = {};
   for (const [key, max] of [['kcal', 5000], ['protein', 500], ['carbs', 1000], ['fat', 500]]) {
     const raw = String(form[key] ?? '').trim();
     if (raw === '' && key !== 'kcal') { numbers[key] = 0; continue; }
     const value = Number(raw);
     if (raw === '' || !Number.isInteger(value) || value < 0 || value > max)
-      errors[key] = `Enter a whole number from 0 to ${max}.`;
+      errors[key] = t('nutrition:manual.number', { max });
     else numbers[key] = value;
   }
   return Object.keys(errors).length ? { errors } : { value: { description, ...numbers } };
 }
 
 export const PORTIONS = [0.5, 0.75, 1, 1.25, 1.5];
-export const CONFIDENCE_TEXT = {
-  high: 'The AI is quite sure.',
-  medium: 'Rough estimate: check the portion.',
-  low: 'Uncertain: please check the numbers.',
-};
+export const CONFIDENCE_TEXT = labels(['high', 'medium', 'low'], 'nutrition:confidence');
 
 export function portionLabel(factor) {
   return { 0.5: '½', 0.75: '¾', 1: '1×', 1.25: '1¼', 1.5: '1½' }[factor] ?? `${factor}×`;
@@ -139,7 +134,7 @@ export function scaleMacros(m, factor) {
 // Tagebucheintrag aus einer geprüften Fotoschätzung
 export function photoEntry(estimate, factor, override) {
   const m = override ?? scaleMacros(estimate.total, factor);
-  const name = (estimate.dish || 'Meal from photo').slice(0, 120);
+  const name = (estimate.dish || t('nutrition:photo.defaultName')).slice(0, 120);
   return { description: name, kcal: m.kcal, protein: m.proteinG, carbs: m.carbsG, fat: m.fatG,
     source: 'photo', confidence: estimate.confidence };
 }

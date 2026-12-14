@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bot } from 'lucide-react';
 import {
   ACTIVITIES, ALLERGENS, DIETS, EMPTY_ANSWERS, MEAL_COUNTS, QUESTIONS, answerText, dislikesError,
@@ -7,6 +8,7 @@ import {
 // Der KI-Assistent stellt zuerst selbst die vorbereiteten Fragen, die er für einen Plan braucht.
 // needsConsent: zuerst der einmalige Hinweis zur Datennutzung durch Gemini.
 export default function NutritionAssistant({ needsConsent, initial, onConsent, onFinish, onCancel, busy, error }) {
+  const { t } = useTranslation('nutrition');
   const [consented, setConsented] = useState(!needsConsent);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(initial ?? EMPTY_ANSWERS);
@@ -40,24 +42,18 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
   }
 
   return (
-    <section className="card assistant" aria-label="Nutrition assistant">
+    <section className="card assistant" aria-label={t('assistant.aria')}>
       <ol className="chat" aria-live="polite">
         <Bubble>
-          Hi! I'm your nutrition assistant. Just take a photo of everything you eat and I'll estimate the
-          calories and macros. First I need a few answers to set your daily targets. Your age, height, weight,
-          goal and training days I already take from your profile.
+          {t('assistant.intro')}
         </Bubble>
 
         {!consented && (
           <Bubble>
-            <strong>One thing first:</strong> Photo estimates and meal ideas are made with Google Gemini
-            (free tier). If Gemini is busy, Groq is used as a backup. Both providers may use what is sent to
-            improve their products. Only your answers here, your
-            body data, goal and your food photos are sent; never your name or email. BeBetter does not keep your photos: only a small preview of a photo you add
-            to your diary is saved, and it is deleted together with the diary entry.
+            <strong>{t('assistant.consentTitle')}</strong> {t('assistant.consentBody')}
             <div className="chat-actions">
-              <button type="button" className="btn-primary" disabled={busy} onClick={agree}>I understand and agree</button>
-              <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>Not now</button>
+              <button type="button" className="btn-primary" disabled={busy} onClick={agree}>{t('assistant.agree')}</button>
+              <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>{t('assistant.notNow')}</button>
             </div>
           </Bubble>
         )}
@@ -68,7 +64,7 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
             {i < step && (
               <div className="chat-answer">
                 <span>{answerText(q.key, answers)}</span>
-                <button type="button" className="link-like" onClick={() => setStep(i)}>Change</button>
+                <button type="button" className="link-like" onClick={() => setStep(i)}>{t('assistant.change')}</button>
               </div>
             )}
           </li>
@@ -81,7 +77,7 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
             )}
             {QUESTIONS[step].key === 'allergies' && (
               <>
-                <div className="option-chips" role="group" aria-label="Allergies">
+                <div className="option-chips" role="group" aria-label={t('assistant.allergies')}>
                   {ALLERGENS.map(a => (
                     <button key={a.value} type="button" aria-pressed={answers.allergies.includes(a.value)}
                       className={`sort-chip${answers.allergies.includes(a.value) ? ' is-active' : ''}`}
@@ -89,16 +85,16 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
                   ))}
                 </div>
                 <button type="button" className="btn-primary" onClick={next}>
-                  {answers.allergies.length ? 'Continue' : 'None, continue'}
+                  {answers.allergies.length ? t('assistant.continue') : t('assistant.noneContinue')}
                 </button>
               </>
             )}
             {QUESTIONS[step].key === 'dislikes' && (
               <form className="chat-form" onSubmit={submitDislikes} noValidate>
-                <label className="sr-only" htmlFor="dislikes">Foods you don't like</label>
-                <input id="dislikes" value={draft} maxLength={200} placeholder="e.g. mushrooms, olives"
+                <label className="sr-only" htmlFor="dislikes">{t('assistant.dislikesLabel')}</label>
+                <input id="dislikes" value={draft} maxLength={200} placeholder={t('assistant.dislikesPlaceholder')}
                   aria-invalid={draftError ? 'true' : undefined} onChange={e => setDraft(e.target.value)} />
-                <button type="submit" className="btn-primary">{draft.trim() ? 'Continue' : 'Skip'}</button>
+                <button type="submit" className="btn-primary">{draft.trim() ? t('assistant.continue') : t('assistant.skip')}</button>
                 {draftError && <p role="alert">{draftError}</p>}
               </form>
             )}
@@ -113,12 +109,12 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
 
         {consented && done && (
           <Bubble>
-            Thanks, that's all I need. I'll now calculate your daily calories and macros.
+            {t('assistant.thanks')}
             <div className="chat-actions">
               <button type="button" className="btn-primary" disabled={busy}
-                onClick={() => onFinish(answers)}>{busy ? 'Saving...' : 'Save and show my targets'}</button>
+                onClick={() => onFinish(answers)}>{busy ? t('common:saving') : t('assistant.save')}</button>
               {onCancel && initial && (
-                <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>Cancel</button>
+                <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>{t('common:cancel')}</button>
               )}
             </div>
           </Bubble>

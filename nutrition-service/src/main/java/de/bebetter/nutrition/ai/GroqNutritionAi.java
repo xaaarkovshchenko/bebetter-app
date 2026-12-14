@@ -49,7 +49,7 @@ public class GroqNutritionAi implements NutritionAi {
     public PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
         String dataUrl = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(image);
         List<Map<String, Object>> content = List.of(
-                Map.of("type", "text", "text", AiAnswers.PHOTO_TASK + "\n" + AiAnswers.PHOTO_FORMAT),
+                Map.of("type", "text", "text", AiAnswers.photoTask() + "\n" + AiAnswers.PHOTO_FORMAT),
                 Map.of("type", "image_url", "image_url", Map.of("url", dataUrl)));
         return AiAnswers.photo(call(content));
     }
@@ -66,7 +66,7 @@ public class GroqNutritionAi implements NutritionAi {
             Map<String, Object> body = Map.of(
                     "model", model,
                     "messages", List.of(
-                            Map.of("role", "system", "content", AiRules.SYSTEM_INSTRUCTION),
+                            Map.of("role", "system", "content", AiRules.systemInstruction()),
                             Map.of("role", "user", "content", userContent)),
                     "response_format", Map.of("type", "json_object"),
                     "temperature", 0.3,
