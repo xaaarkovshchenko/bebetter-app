@@ -1,102 +1,193 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BarChart3, ChevronRight, ClipboardList, Pencil, Settings, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadProfile, updateProfile } from '../api/profile.js';
-import { profileErrors, profileBody } from '../utils/validation.js';
+import { loadAccount, loadTrainingSummary, updateAvatar } from '../api/account.js';
 import { profileForm } from '../utils/profileForm.js';
-import ProfileFields, { FIELD_LABELS } from '../components/ProfileFields.jsx';
-import FormErrors from '../components/FormErrors.jsx';
+import { formatVolume, formatWeight } from '../utils/units.js';
+import Avatar, { AvatarDialog } from '../components/Avatar.jsx';
+import EditDataDialog from '../components/EditDataDialog.jsx';
+import StillImage from '../components/StillImage.jsx';
 // KI-Log Nr. 17
-export default function ProfilePage() {
-  const { user, authorized } = useAuth();
-  const [saved, setSaved] = useState(null);
-  const [form, setForm] = useState(null);
-  const [busy, setBusy] = useState(true);
-  const [message, setMessage] = useState('');
-  const [fields, setFields] = useState({});
-  const [confirmed, setConfirmed] = useState(false);
-  const [missing, setMissing] = useState(false);
 
+const LABELS = {
+  gender: { male: 'Male', female: 'Female', diverse: 'Diverse' },
+  goal: { muscle_gain: 'Muscle gain', fat_loss: 'Fat loss', health: 'Health' },
+  fitnessLevel: { beginner: 'Beginner', advanced: 'Advanced' },
+  equipment: { gym: 'Gym', home: 'Home (dumbbells)', bodyweight: 'Bodyweight only' },
+};
+const DAY_NAMES = { MON: 'Mon', TUE: 'Tue', WED: 'Wed', THU: 'Thu', FRI: 'Fri', SAT: 'Sat', SUN: 'Sun' };
+
+const longDate = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB',
+  { day: 'numeric', month: 'short', year: 'numeric' });
+
+function Title({ icon: Icon, id, children, aside }) {
+  return (
+    <div className="card-title">
+      <Icon size={20} aria-hidden="true" />
+      <h2 id={id}>{children}</h2>
+      {aside}
+    </div>
+  );
+}
+
+// Lesen mit Lade- und Fehlerzustand
+function useLoad(load, deps) {
+  const [state, setState] = useState({ data: null, error: '', busy: true });
   useEffect(() => {
     let active = true;
-    loadProfile(authorized)
-      .then(data => { if (active) { setSaved(data); setForm(profileForm(data)); } })
-      .catch(e => {
-        if (!active) return;
-        setMessage(e.message);
-        setMissing(e.message === 'Profile not found.');
-      })
-      .finally(() => { if (active) setBusy(false); });
+    setState(s => ({ ...s, busy: true }));
+    load()
+      .then(data => { if (active) setState({ data, error: '', busy: false }); })
+      .catch(e => { if (active) setState({ data: null, error: e.message, busy: false }); });
     return () => { active = false; };
-  }, [user.userId]);
+  }, deps);
+  return [state, data => setState({ data, error: '', busy: false })];
+}
 
-  function change(name, value) {
-    setForm(f => ({ ...f, [name]: value }));
-    setConfirmed(false);   // nach jeder Änderung neu bestätigen
+function TrainingNumbers({ state, units }) {
+  const s = state.data;
+  const title = <Title icon={BarChart3} id="numbers-title" aside={<span className="card-aside">since you joined</span>}>
+    Training in numbers</Title>;
+  if (state.busy) return <section className="dash-card numbers-card" aria-busy="true">{title}<p className="dash-empty">Loading...</p></section>;
+  if (!s) return <section className="dash-card numbers-card">{title}<p role="alert" className="dash-empty">{state.error}</p></section>;
+  const weeks = `${s.weeksWithBeBetter} ${s.weeksWithBeBetter === 1 ? 'week' : 'weeks'}`;
+
+  return (
+    <section className="dash-card numbers-card" aria-labelledby="numbers-title">
+      {title}
+      {s.trainings === 0 ? (
+        <>
+          <ul className="stat-tiles">
+            <li><strong>{s.weeksWithBeBetter}</strong><span>{s.weeksWithBeBetter === 1 ? 'Week' : 'Weeks'} with BeBetter</span></li>
+          </ul>
+          <div className="profile-empty">
+            <p>Your numbers appear after your first training: trainings in total, longest streak and total volume.</p>
+            <Link className="card-link" to="/training">Go to your training<ChevronRight size={16} aria-hidden="true" /></Link>
+          </div>
+        </>
+      ) : (
+        <ul className="stat-tiles">
+          <li><strong>{s.trainings}</strong><span>Trainings in total</span></li>
+          <li>
+            <strong>{s.longestStreak} wk</strong><span>Longest streak</span>
+            <Link className="card-link" to="/home">Current on Home<ChevronRight size={14} aria-hidden="true" /></Link>
+          </li>
+          <li><strong>{s.weeksWithBeBetter}</strong><span>{s.weeksWithBeBetter === 1 ? 'Week' : 'Weeks'} with BeBetter</span></li>
+          <li><strong>{formatVolume(s.volumeKg, units)}</strong><span>Total volume lifted ≈</span></li>
+        </ul>
+      )}
+      <div className="favorites-block">
+        <h3><Star size={16} aria-hidden="true" />Favorite exercises</h3>
+        {s.favorites.length === 0 ? (
+          <p className="dash-muted">No favorites yet. Star exercises in the <Link className="card-link" to="/catalog">Catalog</Link>.</p>
+        ) : (
+          <ul className="favorite-list">
+            {s.favorites.map(f => (
+              <li key={f.exerciseId}>
+                <span className="favorite-thumb"><StillImage url={f.gifUrl} /></span>{f.name}
+              </li>
+            ))}
+            <li className="favorite-more">
+              <Link className="card-link" to="/catalog">All in Catalog<ChevronRight size={16} aria-hidden="true" /></Link>
+            </li>
+          </ul>
+        )}
+      </div>
+      {s.trainings > 0 && (
+        <p className="chart-note">Volume = weight × reps × sets of exercises with extra weight (dumbbells counted per hand
+          twice), an estimate. {weeks} since you joined.</p>
+      )}
+    </section>
+  );
+}
+
+function MyData({ state, units, edit }) {
+  const title = <Title icon={ClipboardList} id="data-title"
+    aside={state.data && <button type="button" className="btn-secondary card-button" onClick={edit}>Edit data</button>}>
+    My data</Title>;
+  if (state.busy) return <section className="dash-card data-card" aria-busy="true">{title}<p className="dash-empty">Loading...</p></section>;
+  if (!state.data) {
+    return (
+      <section className="dash-card data-card">
+        {title}
+        {state.error === 'Profile not found.'
+          ? <div className="profile-empty"><p>You have no profile yet.</p>
+              <Link className="btn-primary link-button" to="/onboarding">Create your profile</Link></div>
+          : <p role="alert" className="dash-empty">{state.error}</p>}
+      </section>
+    );
+  }
+  const { personal, training } = state.data;
+  const rows = [
+    ['Age', personal.age], ['Gender', LABELS.gender[personal.gender]], ['Height', `${personal.height} cm`],
+    ['Weight', formatWeight(personal.weight, units)], ['Goal', LABELS.goal[training.goal]],
+    ['Level', LABELS.fitnessLevel[training.fitnessLevel]],
+    ['Equipment', LABELS.equipment[training.equipment || 'gym']],
+    ['Training days', training.trainingDays.map(d => DAY_NAMES[d]).join(' · ')],
+  ];
+  return (
+    <section className="dash-card data-card" aria-labelledby="data-title">
+      {title}
+      <dl className="data-grid">
+        {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      {state.data.nextPlanFrom && <p className="dash-muted">New plan from {state.data.nextPlanFrom}.</p>}
+      <p className="chart-note">Changes update your calorie target right away and your training plan from next week.</p>
+    </section>
+  );
+}
+
+export default function ProfilePage() {
+  const { user, authorized } = useAuth();
+  const [account, setAccount] = useLoad(() => loadAccount(authorized), [user.userId]);
+  const [profile, setProfile] = useLoad(() => loadProfile(authorized), [user.userId]);
+  const [summary] = useLoad(() => loadTrainingSummary(authorized), [user.userId]);
+  const [dialog, setDialog] = useState(null); // 'avatar' | 'edit'
+  const [notice, setNotice] = useState('');
+  const units = account.data?.units ?? 'kg';
+  const name = account.data?.name ?? user.name;
+
+  async function saveAvatar(choice) {
+    setAccount(await updateAvatar(authorized, choice));
   }
 
-  async function submit(e) {
-    e.preventDefault();
-    setMessage('');
-    const errors = profileErrors(form);
-    setFields(errors);
-    if (Object.keys(errors).length) return;
-    if (!confirmed) {
-      setMessage('Please confirm that the changes apply from next week.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const data = await updateProfile(authorized, profileBody(form));
-      setSaved(data);
-      setForm(profileForm(data));
-      setConfirmed(false);
-      setMessage(data.nextPlanFrom
-        ? `Saved. Your new plan starts on ${data.nextPlanFrom}.`
-        : 'Profile saved.');
-    } catch (error) {
-      // Eingaben bleiben stehen
-      setMessage(error.message);
-      setFields(error.fields || {});
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function discard() {
-    setForm(profileForm(saved));
-    setConfirmed(false);
-    setFields({});
-    setMessage('');
+  async function saveData(body) {
+    const data = await updateProfile(authorized, body);
+    setProfile(data);
+    setNotice(data.nextPlanFrom ? `Saved. Your new plan starts on ${data.nextPlanFrom}.` : 'Saved.');
   }
 
   return (
-    <section className="card">
-      <h2>Edit my profile</h2>
-      <FormErrors message={message} fields={fields} labels={FIELD_LABELS} />
-      {busy && <p role="status">Please wait...</p>}
-      {missing && <Link to="/onboarding">Create your profile first</Link>}
-      {!form && !busy && !missing && (
-        <button type="button" onClick={() => window.location.reload()}>Reload</button>
+    <div className="dashboard profile-page">
+      <header className="dash-card profile-head">
+        <button type="button" className="avatar-button" onClick={() => setDialog('avatar')}
+          aria-label="Change avatar" disabled={!account.data}>
+          <Avatar account={account.data} name={name} />
+          <span className="avatar-edit" aria-hidden="true"><Pencil size={14} /></span>
+        </button>
+        <div className="profile-name">
+          <h1 className={`dash-title${name.length > 20 ? ' dash-title--long' : ''}`}>{name}</h1>
+          {account.data && <p className="dash-sub">Member since {longDate(account.data.memberSince)}</p>}
+          {account.error && <p role="alert">{account.error}</p>}
+        </div>
+        <Link className="btn-secondary link-button profile-settings" to="/profile/settings">
+          <Settings size={18} aria-hidden="true" />Settings
+        </Link>
+      </header>
+      {notice && <p role="status" className="dash-status profile-notice">{notice}</p>}
+
+      <TrainingNumbers state={summary} units={units} />
+      <MyData state={profile} units={units} edit={() => setDialog('edit')} />
+
+      {dialog === 'avatar' && (
+        <AvatarDialog account={account.data} name={name} save={saveAvatar} close={() => setDialog(null)} />
       )}
-      {form && (
-        <form onSubmit={submit} noValidate>
-          <fieldset disabled={busy}>
-            <ProfileFields form={form} change={change} />
-            <p>Profile values are saved right away. Goal, level, training days and body data
-              relevant for start weights only affect your plan from next week.
-              The current week and its results stay unchanged.</p>
-            {saved?.nextPlanFrom && <p>New plan scheduled from: {saved.nextPlanFrom}.</p>}
-            <label>
-              <input type="checkbox" checked={confirmed}
-                onChange={e => setConfirmed(e.target.checked)} />
-              I understand when the changes take effect.
-            </label>
-            <button type="submit">Save changes</button>{' '}
-            <button type="button" onClick={discard}>Discard changes</button>
-          </fieldset>
-        </form>
+      {dialog === 'edit' && profile.data && (
+        <EditDataDialog initial={profileForm(profile.data)} units={units} nextPlanFrom={profile.data.nextPlanFrom}
+          save={saveData} close={() => setDialog(null)} />
       )}
-    </section>
+    </div>
   );
 }

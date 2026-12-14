@@ -18,3 +18,7 @@ export function estimatePhoto(authorized, blob) {
   body.append('image', blob, 'meal.jpg');
   return authorized('/nutrition/photo', { method: 'POST', body, timeout: 90000 });
 }
+// Settings-Seite: Zustimmung zurücknehmen, Export und Löschen der Ernährungsdaten
+export const withdrawAiConsent = authorized => authorized('/nutrition/consent', { method: 'DELETE' });
+export const exportNutrition = authorized => authorized('/nutrition/export', { timeout: 30000 });
+export const deleteNutritionData = authorized => authorized('/nutrition/account', { method: 'DELETE' });

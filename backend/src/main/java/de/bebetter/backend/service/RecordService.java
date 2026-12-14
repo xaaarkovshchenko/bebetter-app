@@ -6,6 +6,7 @@ import de.bebetter.backend.dto.CalorieDay;
 import de.bebetter.backend.dto.ExerciseHistoryResponse;
 import de.bebetter.backend.dto.ProgressResponse;
 import de.bebetter.backend.dto.RecordResponse;
+import de.bebetter.backend.dto.TrainingSummaryResponse;
 import de.bebetter.backend.dto.ResultDto;
 import de.bebetter.backend.media.ExerciseMedia;
 import de.bebetter.backend.repository.ExerciseStandingRepository;
@@ -232,5 +233,67 @@ public class RecordService {
             list.add(new CalorieDay(d, kg == null ? null : sum[0], sum[1]));
         }
         return list;
+    }
+
+    /** Kennzahlen seit der Registrierung für die Profilseite (nur lesen, keine Werte der Startseite doppelt). */
+    @Transactional(readOnly = true)
+    public TrainingSummaryResponse summary(Long userId) {
+        LocalDate today = time.today(userId);
+        LocalDate current = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+
+        Map<LocalDate, Integer> planned = new TreeMap<>();
+        jdbc.query("""
+                select p.wochen_start, count(e.id) from trainingsplan p
+                join einheit e on e.plan_id = p.id
+                where p.nutzer_id = ? and p.wochen_start <= ?
+                group by p.wochen_start""",
+                rs -> { planned.put(rs.getDate(1).toLocalDate(), rs.getInt(2)); }, userId, current);
+
+        java.util.Set<LocalDate> days = new java.util.TreeSet<>();
+        BigDecimal[] volume = {BigDecimal.ZERO};
+        jdbc.query("""
+                select r.trainingsdatum, r.uebung_id, r.gewicht_kg, r.wiederholungen, p.saetze
+                from trainingsergebnis r join plan_uebung p on p.id = r.plan_uebung_id
+                where r.nutzer_id = ? and r.trainingsdatum <= ?""", rs -> {
+            days.add(rs.getDate(1).toLocalDate());
+            BigDecimal kg = rs.getBigDecimal(3);
+            String type = catalog.find(rs.getString(2)).map(e -> e.loadType().name()).orElse("");
+            if (kg == null || kg.signum() <= 0 || type.equals("ASSISTED") || type.equals("BODYWEIGHT")) return;
+            BigDecimal load = type.equals("PER_HAND") ? kg.multiply(BigDecimal.TWO) : kg;
+            volume[0] = volume[0].add(load.multiply(BigDecimal.valueOf((long) rs.getInt(4) * rs.getInt(5))));
+        }, userId, today);
+
+        Map<LocalDate, Integer> trained = new HashMap<>();
+        for (LocalDate d : days)
+            trained.merge(d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)), 1, Integer::sum);
+
+        // Längste Folge voller Wochen; die laufende Woche zählt nur, wenn sie schon voll ist
+        int longest = 0;
+        int run = 0;
+        if (!planned.isEmpty()) {
+            LocalDate first = planned.keySet().iterator().next();
+            for (LocalDate w = first; !w.isAfter(current); w = w.plusWeeks(1)) {
+                int p = planned.getOrDefault(w, 0);
+                boolean full = p > 0 && trained.getOrDefault(w, 0) >= p;
+                run = full ? run + 1 : 0;
+                longest = Math.max(longest, run);
+            }
+        }
+
+        LocalDate registered = jdbc.queryForObject(
+                "select registriert_am from nutzer where id = ?", java.time.OffsetDateTime.class, userId)
+                .toLocalDate();
+        LocalDate joinedWeek = registered.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        int weeks = (int) Math.max(1, java.time.temporal.ChronoUnit.WEEKS.between(joinedWeek, current) + 1);
+
+        List<TrainingSummaryResponse.Favorite> favorites = jdbc.queryForList("""
+                select uebung_id from lieblingsuebung where nutzer_id = ? order by erstellt_am""", String.class, userId)
+                .stream()
+                .map(id -> new TrainingSummaryResponse.Favorite(id,
+                        catalog.find(id).map(CatalogEntry::name).orElse(id), media.gifUrl(id)))
+                .toList();
+
+        return new TrainingSummaryResponse(days.size(), longest, weeks,
+                volume[0].setScale(0, RoundingMode.HALF_UP), favorites);
     }
 }

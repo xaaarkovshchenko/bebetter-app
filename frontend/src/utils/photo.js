@@ -35,3 +35,25 @@ export async function thumbnail(file, max = 200) {
     return '';
   }
 }
+
+// Avatar: mittiger quadratischer Ausschnitt, 256 × 256 px, JPEG (data:-URL, höchstens ~110 KB).
+// Gibt '' zurück, wenn der Browser das Bild nicht lesen kann.
+export async function avatarImage(file, size = 256) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2,
+      side, side, 0, 0, size, size);
+    bitmap.close?.();
+    for (const quality of [0.85, 0.7, 0.5]) {
+      const url = canvas.toDataURL('image/jpeg', quality);
+      if (url.length < 150000) return url;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}

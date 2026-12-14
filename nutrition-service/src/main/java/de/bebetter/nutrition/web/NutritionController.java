@@ -79,6 +79,25 @@ public class NutritionController {
         return service.giveConsent(userId(jwt));
     }
 
+    /** Zustimmung zum KI-Hinweis zurücknehmen (Profil → Settings). */
+    @DeleteMapping("/consent")
+    public NutritionService.Status withdrawConsent(@AuthenticationPrincipal Jwt jwt) {
+        return service.withdrawConsent(userId(jwt));
+    }
+
+    /** Alle Ernährungsdaten des Nutzers für den Datenexport (nur lesen). */
+    @GetMapping("/export")
+    public Map<String, Object> export(@AuthenticationPrincipal Jwt jwt) {
+        return service.export(userId(jwt));
+    }
+
+    /** Löscht alle Ernährungsdaten des Nutzers (Teil von „Konto löschen“). */
+    @DeleteMapping("/account")
+    public Map<String, String> deleteAccount(@AuthenticationPrincipal Jwt jwt) {
+        service.deleteUser(userId(jwt));
+        return Map.of("message", "Nutrition data deleted.");
+    }
+
     @PutMapping("/preferences")
     public Preferences preferences(@AuthenticationPrincipal Jwt jwt, @RequestBody Preferences body) {
         return service.savePreferences(userId(jwt), body);

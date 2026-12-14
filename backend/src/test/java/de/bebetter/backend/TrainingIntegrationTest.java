@@ -256,6 +256,28 @@ class TrainingIntegrationTest {
         assertEquals(3.5, e.get("weight").asDouble());
     }
 
+    @Test void profileSummaryCountsTrainingDaysVolumeAndLongestStreak() throws Exception {
+        mark(session, exercise, false, 4.0, 10);   // Kurzhantel je Hand: 4 kg × 2 × 10 Wdh × 2 Sätze
+        mark(session, planExercise(0, 4), false, null, 12);   // Körpergewicht zählt nicht zum Volumen
+        JsonNode summary = summary();
+        assertEquals(1, summary.get("trainings").asInt());
+        assertEquals(0, summary.get("longestStreak").asInt());
+        assertEquals(160, summary.get("volumeKg").asInt());
+
+        day(monday.plusDays(2));
+        mark(sessionId(1), planExercise(1, 0), false, 4.0, 10);
+        day(monday.plusDays(4));
+        mark(sessionId(2), planExercise(2, 4), false, null, 15);
+        summary = summary();
+        assertEquals(3, summary.get("trainings").asInt());
+        assertEquals(1, summary.get("longestStreak").asInt());   // laufende Woche ist voll
+    }
+
+    JsonNode summary() throws Exception {
+        return json.readTree(mvc.perform(get("/records/summary").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+
     @Test void resultsOutsideTheRangeAreAccepted() throws Exception {
         var result = mark(session, exercise, false, 3.5, 6);
         assertEquals(6, result.get("reps").asInt());
