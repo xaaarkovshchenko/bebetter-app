@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, Download, KeyRound, Scale, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, Bot, Download, KeyRound, Languages, Scale, Trash2, UserRound } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { changeLanguage, tMessage } from '../i18n/index.js';
+import { LANGUAGES, formatDate, unitLabel } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   changePassword, checkPassword, deleteAccount, exportAccount, loadAccount, updateAccount, updateSettings,
@@ -10,9 +13,7 @@ import {
 } from '../api/nutrition.js';
 import FormErrors from '../components/FormErrors.jsx';
 
-const longDate = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const LABELS = { name: 'Name', email: 'Email', currentPassword: 'Current password', newPassword: 'New password',
-  password: 'Password', units: 'Units' };
+const longDate = iso => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
 function Section({ icon: Icon, title, className = '', children }) {
   return (
@@ -25,27 +26,55 @@ function Section({ icon: Icon, title, className = '', children }) {
 
 function Units({ account, setAccount }) {
   const { authorized } = useAuth();
+  const { t } = useTranslation('settings');
   const [error, setError] = useState('');
   async function choose(units) {
     setError('');
     try { setAccount(await updateSettings(authorized, { units })); } catch (e) { setError(e.message); }
   }
   return (
-    <Section icon={Scale} title="Units" className="settings-half">
-      <p className="dash-muted">Used on your profile for body weight and training volume. Saved values stay the same.</p>
-      <div className="option-chips" role="group" aria-label="Units">
+    <Section icon={Scale} title={t('units.title')} className="settings-half">
+      <p className="dash-muted">{t('units.text')}</p>
+      <div className="option-chips" role="group" aria-label={t('units.title')}>
         {['kg', 'lb'].map(u => (
           <button key={u} type="button" className={`option-chip${account.units === u ? ' is-active' : ''}`}
-            aria-pressed={account.units === u} onClick={() => choose(u)}>{u}</button>
+            aria-pressed={account.units === u} onClick={() => choose(u)}>{unitLabel(u)}</button>
         ))}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tMessage(error)}</p>}
+    </Section>
+  );
+}
+
+// Sprache der App: sofort umschalten und im Konto speichern (gilt dann auf jedem Gerät)
+function Language({ account, setAccount }) {
+  const { authorized } = useAuth();
+  const { t, i18n } = useTranslation('settings');
+  const [error, setError] = useState('');
+  async function choose(language) {
+    setError('');
+    changeLanguage(language);
+    try { setAccount(await updateSettings(authorized, { language })); } catch (e) { setError(e.message); }
+  }
+  return (
+    <Section icon={Languages} title={t('language.title')} className="settings-half">
+      <p className="dash-muted">{t('language.text')}</p>
+      <div className="option-chips" role="group" aria-label={t('language.title')}>
+        {LANGUAGES.map(l => (
+          <button key={l.code} type="button" lang={l.code}
+            className={`option-chip${i18n.language === l.code ? ' is-active' : ''}`}
+            aria-pressed={i18n.language === l.code} onClick={() => choose(l.code)}>{l.name}</button>
+        ))}
+      </div>
+      {!account.language && <p className="chart-note">{t('language.fromBrowser')}</p>}
+      {error && <p role="alert">{tMessage(error)}</p>}
     </Section>
   );
 }
 
 function AiConsent() {
   const { authorized } = useAuth();
+  const { t } = useTranslation('settings');
   const [status, setStatus] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -57,32 +86,31 @@ function AiConsent() {
     try { setStatus(await call(authorized)); } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   return (
-    <Section icon={Bot} title="AI notice & consent" className="settings-half">
-      <p className="settings-note">Photo estimates and meal ideas in Nutrition are made with Google Gemini (free tier),
-        with Groq as a backup. Both providers may use what is sent to improve their products. Only your answers, body
-        data, goal and food photos are sent, never your name or email.</p>
-      {!status && !error && <p className="dash-empty">Loading...</p>}
+    <Section icon={Bot} title={t('ai.title')} className="settings-full">
+      <p className="settings-note">{t('ai.text')}</p>
+      {!status && !error && <p className="dash-empty">{t('common:loading')}</p>}
       {status && (status.consentGiven ? (
         <div className="settings-row">
-          <span className="settings-ok">Agreed on {longDate(status.consentAt)}</span>
+          <span className="settings-ok">{t('ai.agreedOn', { date: longDate(status.consentAt) })}</span>
           <button type="button" className="btn-secondary" disabled={busy} onClick={() => run(withdrawAiConsent)}>
-            Withdraw consent</button>
+            {t('ai.withdraw')}</button>
         </div>
       ) : (
         <div className="settings-row">
-          <span className="dash-muted">Not agreed. AI features in Nutrition stay off.</span>
+          <span className="dash-muted">{t('ai.notAgreed')}</span>
           <button type="button" className="btn-primary" disabled={busy} onClick={() => run(giveAiConsent)}>
-            I understand and agree</button>
+            {t('ai.agree')}</button>
         </div>
       ))}
-      {status?.consentGiven && <p className="chart-note">After withdrawing, AI features in Nutrition stop until you agree again. Your diary stays.</p>}
-      {error && <p role="alert">{error}</p>}
+      {status?.consentGiven && <p className="chart-note">{t('ai.afterWithdraw')}</p>}
+      {error && <p role="alert">{tMessage(error)}</p>}
     </Section>
   );
 }
 
 function AccountDetails({ account, setAccount }) {
   const { authorized, updateUser } = useAuth();
+  const { t } = useTranslation('settings');
   const [form, setForm] = useState({ name: account.name, email: account.email, currentPassword: '' });
   const [result, setResult] = useState({ message: '', fields: {}, ok: '' });
   const [busy, setBusy] = useState(false);
@@ -96,28 +124,28 @@ function AccountDetails({ account, setAccount }) {
       setAccount(data);
       updateUser({ name: data.name });
       setForm({ name: data.name, email: data.email, currentPassword: '' });
-      setResult({ message: '', fields: {}, ok: 'Saved.' });
+      setResult({ message: '', fields: {}, ok: t('common:saved') });
     } catch (error) {
       setResult({ message: error.message, fields: error.fields || {}, ok: '' });
     } finally { setBusy(false); }
   }
   return (
-    <Section icon={UserRound} title="Account" className="settings-half">
+    <Section icon={UserRound} title={t('account.title')} className="settings-half">
       <form onSubmit={submit} noValidate>
         <fieldset disabled={busy}>
-          <FormErrors message={result.message} fields={result.fields} labels={LABELS} />
-          <label>Name<input value={form.name} autoComplete="name" aria-invalid={Boolean(result.fields.name)}
+          <FormErrors message={result.message} fields={result.fields} />
+          <label>{t('common:fields.name')}<input value={form.name} autoComplete="name" aria-invalid={Boolean(result.fields.name)}
             onChange={e => setForm({ ...form, name: e.target.value })} /></label>
-          <label>Email<input type="email" value={form.email} autoComplete="email" aria-invalid={Boolean(result.fields.email)}
+          <label>{t('common:fields.email')}<input type="email" value={form.email} autoComplete="email" aria-invalid={Boolean(result.fields.email)}
             onChange={e => setForm({ ...form, email: e.target.value })} /></label>
           {emailChanged && (
-            <label>Current password (needed for a new email)
+            <label>{t('account.passwordForEmail')}
               <input type="password" value={form.currentPassword} autoComplete="current-password"
                 aria-invalid={Boolean(result.fields.currentPassword)}
                 onChange={e => setForm({ ...form, currentPassword: e.target.value })} /></label>
           )}
           <div className="settings-row">
-            <button type="submit" className="btn-secondary">Save</button>
+            <button type="submit" className="btn-secondary">{t('common:save')}</button>
             {result.ok && <span role="status" className="settings-ok">{result.ok}</span>}
           </div>
         </fieldset>
@@ -128,6 +156,7 @@ function AccountDetails({ account, setAccount }) {
 
 function Password() {
   const { authorized } = useAuth();
+  const { t } = useTranslation('settings');
   const empty = { currentPassword: '', newPassword: '' };
   const [form, setForm] = useState(empty);
   const [result, setResult] = useState({ message: '', fields: {}, ok: '' });
@@ -139,25 +168,25 @@ function Password() {
     try {
       await changePassword(authorized, form);
       setForm(empty);
-      setResult({ message: '', fields: {}, ok: 'Password changed.' });
+      setResult({ message: '', fields: {}, ok: t('password.changed') });
     } catch (error) {
       setResult({ message: error.message, fields: error.fields || {}, ok: '' });
     } finally { setBusy(false); }
   }
   return (
-    <Section icon={KeyRound} title="Password" className="settings-half">
+    <Section icon={KeyRound} title={t('common:fields.password')} className="settings-half">
       <form onSubmit={submit} noValidate>
         <fieldset disabled={busy}>
-          <FormErrors message={result.message} fields={result.fields} labels={LABELS} />
-          <label>Current password<input type="password" value={form.currentPassword} autoComplete="current-password"
+          <FormErrors message={result.message} fields={result.fields} />
+          <label>{t('common:fields.currentPassword')}<input type="password" value={form.currentPassword} autoComplete="current-password"
             aria-invalid={Boolean(result.fields.currentPassword)}
             onChange={e => setForm({ ...form, currentPassword: e.target.value })} /></label>
-          <label>New password<input type="password" value={form.newPassword} autoComplete="new-password"
+          <label>{t('common:fields.newPassword')}<input type="password" value={form.newPassword} autoComplete="new-password"
             aria-invalid={Boolean(result.fields.newPassword)}
             onChange={e => setForm({ ...form, newPassword: e.target.value })} /></label>
-          <p className="chart-note">At least 8 characters with an uppercase letter, a number and a special character.</p>
+          <p className="chart-note">{t('password.rules')}</p>
           <div className="settings-row">
-            <button type="submit" className="btn-secondary">Change password</button>
+            <button type="submit" className="btn-secondary">{t('password.submit')}</button>
             {result.ok && <span role="status" className="settings-ok">{result.ok}</span>}
           </div>
         </fieldset>
@@ -168,6 +197,7 @@ function Password() {
 
 function Export() {
   const { authorized } = useAuth();
+  const { t } = useTranslation('settings');
   const [state, setState] = useState({ busy: false, message: '' });
   async function download() {
     setState({ busy: true, message: '' });
@@ -182,20 +212,18 @@ function Export() {
       a.download = `bebetter-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      setState({ busy: false, message: nutrition.error
-        ? 'Downloaded, but without nutrition data: the nutrition service is not reachable.' : 'Downloaded.' });
+      setState({ busy: false, message: nutrition.error ? t('export.withoutNutrition') : t('export.done') });
     } catch (e) {
       setState({ busy: false, message: e.message });
     }
   }
   return (
-    <Section icon={Download} title="Export my data" className="settings-full">
-      <p className="dash-muted">One JSON file with your account, profile, body weight, progress photos, training plans,
-        results, favorites and your nutrition diary.</p>
+    <Section icon={Download} title={t('export.title')} className="settings-full">
+      <p className="dash-muted">{t('export.text')}</p>
       <div className="settings-row">
         <button type="button" className="btn-secondary" disabled={state.busy} onClick={download}>
-          {state.busy ? 'Preparing...' : 'Download (JSON)'}</button>
-        {state.message && <span role="status" className="dash-muted">{state.message}</span>}
+          {state.busy ? t('export.busy') : t('export.submit')}</button>
+        {state.message && <span role="status" className="dash-muted">{tMessage(state.message)}</span>}
       </div>
     </Section>
   );
@@ -203,6 +231,7 @@ function Export() {
 
 function DeleteAccount() {
   const { authorized, logout } = useAuth();
+  const { t } = useTranslation('settings');
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -224,23 +253,22 @@ function DeleteAccount() {
     }
   }
   return (
-    <Section icon={Trash2} title="Delete account" className="settings-full settings-danger">
-      <p className="dash-muted">Deletes your account, profile, body weight, progress photos, training plans, results,
-        favorites, avatar and all nutrition data. This cannot be undone.</p>
+    <Section icon={Trash2} title={t('delete.title')} className="settings-full settings-danger">
+      <p className="dash-muted">{t('delete.text')}</p>
       {!open ? (
-        <div><button type="button" className="btn-danger" onClick={() => setOpen(true)}>Delete account...</button></div>
+        <div><button type="button" className="btn-danger" onClick={() => setOpen(true)}>{t('delete.open')}</button></div>
       ) : (
         <form onSubmit={remove} noValidate className="delete-form">
           <fieldset disabled={busy}>
-            <label>Enter your password to confirm
+            <label>{t('delete.confirm')}
               <input type="password" value={password} autoComplete="current-password" aria-invalid={Boolean(error)}
                 onChange={e => setPassword(e.target.value)} /></label>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{tMessage(error)}</p>}
             <div className="settings-row">
               <button type="button" className="btn-secondary" onClick={() => { setOpen(false); setPassword(''); setError(''); }}>
-                Cancel</button>
+                {t('common:cancel')}</button>
               <button type="submit" className="btn-danger" disabled={!password}>
-                {busy ? 'Deleting...' : 'Delete my account for good'}</button>
+                {busy ? t('delete.busy') : t('delete.submit')}</button>
             </div>
           </fieldset>
         </form>
@@ -251,6 +279,7 @@ function DeleteAccount() {
 
 export default function SettingsPage() {
   const { user, authorized } = useAuth();
+  const { t } = useTranslation('settings');
   const [account, setAccount] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -260,13 +289,14 @@ export default function SettingsPage() {
   return (
     <div className="dashboard settings-page">
       <header className="settings-head">
-        <Link className="back-link" to="/profile"><ArrowLeft size={18} aria-hidden="true" />Profile</Link>
-        <h1 className="dash-title">Settings</h1>
+        <Link className="back-link" to="/profile"><ArrowLeft size={18} aria-hidden="true" />{t('common:nav.profile')}</Link>
+        <h1 className="dash-title">{t('title')}</h1>
       </header>
-      {!account && !error && <p className="dash-status">Loading...</p>}
-      {error && <p role="alert" className="dash-status">{error}</p>}
+      {!account && !error && <p className="dash-status">{t('common:loading')}</p>}
+      {error && <p role="alert" className="dash-status">{tMessage(error)}</p>}
       {account && (
         <>
+          <Language account={account} setAccount={setAccount} />
           <Units account={account} setAccount={setAccount} />
           <AiConsent />
           <AccountDetails account={account} setAccount={setAccount} />

@@ -1,19 +1,21 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Apple, BookOpen, Dumbbell, House, LogOut, Trophy, User } from 'lucide-react';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { changeLanguage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadAccount } from '../api/account.js';
 import Avatar from './Avatar.jsx';
 
 // Hauptbereiche der App
 const ITEMS = [
-  { to: '/home', label: 'Home', icon: House },
-  { to: '/training', label: 'Training', icon: Dumbbell, alsoActive: '/session/' },
-  { to: '/nutrition', label: 'Nutrition', icon: Apple },
+  { to: '/home', label: 'nav.home', icon: House },
+  { to: '/training', label: 'nav.training', icon: Dumbbell, alsoActive: '/session/' },
+  { to: '/nutrition', label: 'nav.nutrition', icon: Apple },
   // Auf dem Handy nur fünf Punkte in der Leiste; der Katalog steht dort oben in der Kopfleiste
-  { to: '/catalog', label: 'Catalog', icon: BookOpen, desktopOnly: true },
-  { to: '/records', label: 'Bests', icon: Trophy },
-  { to: '/profile', label: 'Profile', icon: User },
+  { to: '/catalog', label: 'nav.catalog', icon: BookOpen, desktopOnly: true },
+  { to: '/records', label: 'nav.bests', icon: Trophy },
+  { to: '/profile', label: 'nav.profile', icon: User },
 ];
 
 function isActive(item, path) {
@@ -24,19 +26,21 @@ function isActive(item, path) {
 
 // Logo
 export function Brand({ to, compact = false }) {
+  const { t } = useTranslation();
   return (
     <Link to={to} className="brand">
       <Dumbbell className="brand-mark icon-dumbbell" size={compact ? 26 : 32}
         strokeWidth={2.5} aria-hidden="true" />
       <span className="brand-text">
         <span className="brand-name">BeBetter</span>
-        {!compact && <span className="brand-tagline">Your goal. Our plan.</span>}
+        {!compact && <span className="brand-tagline">{t('brand.tagline')}</span>}
       </span>
     </Link>
   );
 }
 
 function NavLinks({ path }) {
+  const { t } = useTranslation();
   return ITEMS.map(item => {
     const Icon = item.icon;
     const active = isActive(item, path);
@@ -45,7 +49,7 @@ function NavLinks({ path }) {
         className={item.desktopOnly ? 'nav-desktop-only' : undefined}>
         <Icon size={20} aria-hidden="true"
           className={Icon === Dumbbell ? 'icon-dumbbell' : undefined} />
-        <span>{item.label}</span>
+        <span>{t(item.label)}</span>
       </Link>
     );
   });
@@ -54,13 +58,18 @@ function NavLinks({ path }) {
 // Desktop
 export default function AppNav() {
   const { user, logout, authorized, avatar, setAvatar } = useAuth();
+  const { t } = useTranslation();
 
   // Eigener Avatar (Bild oder gezeichneter Avatar) einmal je Anmeldung laden
   useEffect(() => {
     if (!user) return undefined;
     let active = true;
     loadAccount(authorized)
-      .then(a => { if (active) setAvatar({ userId: user.userId, avatarPreset: a.avatarPreset, avatarImage: a.avatarImage }); })
+      .then(a => {
+        if (!active) return;
+        setAvatar({ userId: user.userId, avatarPreset: a.avatarPreset, avatarImage: a.avatarImage });
+        if (a.language) changeLanguage(a.language);   // im Konto gespeicherte Sprache gilt auf jedem Gerät
+      })
       .catch(() => {});
     return () => { active = false; };
   }, [user?.userId]);
@@ -74,7 +83,7 @@ export default function AppNav() {
 
   const logoutButton = (
     <button type="button" className="icon-button" onClick={signOut}
-      aria-label="Log out" title="Log out">
+      aria-label={t('nav.logout')} title={t('nav.logout')}>
       <LogOut size={20} aria-hidden="true" />
     </button>
   );
@@ -83,12 +92,12 @@ export default function AppNav() {
     <>
       <aside className="sidebar">
         <Brand to="/home" />
-        <nav className="side-nav" aria-label="Main">
+        <nav className="side-nav" aria-label={t('nav.main')}>
           <NavLinks path={pathname} />
         </nav>
         <div className="sidebar-user">
           {avatar?.userId === user?.userId && (avatar.avatarPreset || avatar.avatarImage)
-            ? <Link to="/profile" className="sidebar-avatar" aria-label="Profile"><Avatar account={avatar} name={user?.name} size={40} /></Link>
+            ? <Link to="/profile" className="sidebar-avatar" aria-label={t('nav.profile')}><Avatar account={avatar} name={user?.name} size={40} /></Link>
             : <span className="avatar" aria-hidden="true">{initial}</span>}
           <span className="sidebar-user-name">{user?.name}</span>
           {logoutButton}
@@ -98,7 +107,7 @@ export default function AppNav() {
       <header className="mobile-bar">
         <Brand to="/home" compact />
         <div className="mobile-bar-actions">
-          <Link to="/catalog" className="icon-button" aria-label="Catalog" title="Catalog"
+          <Link to="/catalog" className="icon-button" aria-label={t('nav.catalog')} title={t('nav.catalog')}
             aria-current={pathname.startsWith('/catalog') ? 'page' : undefined}>
             <BookOpen size={20} aria-hidden="true" />
           </Link>
@@ -106,7 +115,7 @@ export default function AppNav() {
         </div>
       </header>
 
-      <nav className="tab-bar" aria-label="Main">
+      <nav className="tab-bar" aria-label={t('nav.main')}>
         <NavLinks path={pathname} />
       </nav>
     </>

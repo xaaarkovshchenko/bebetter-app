@@ -1,0 +1,18 @@
+{
+  "title": "Personal profile",
+  "steps": { "personal": "Personal details", "training": "Training", "review": "Review" },
+  "stepOf": "Step {{step}} of {{total}}",
+  "years_one": "{{count}} year",
+  "years_other": "{{count}} years",
+  "draftWarning": "Draft could not be saved in this browser. Please keep this page open.",
+  "pleaseSelect": "Please select",
+  "saved": "Profile saved",
+  "editProfile": "Edit profile",
+  "goTraining": "Go to training plan",
+  "loadFailed": "Profile could not be loaded.",
+  "reload": "Reload",
+  "daysHint": "Select three training days with at least one rest day in between.",
+  "check": "Please check your data:",
+  "save": "Save profile",
+  "loadSaved": "Load saved profile"
+}

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, ChevronRight, ClipboardList, Pencil, Settings, Star } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
+import { formatDate, unitLabel } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadProfile, updateProfile } from '../api/profile.js';
 import { loadAccount, loadTrainingSummary, updateAvatar } from '../api/account.js';
@@ -13,16 +16,7 @@ import { BodyWeightCard, DesignCard, ProgressPhotosCard } from '../components/Bo
 import { loadPhotos, loadWeights } from '../api/body.js';
 // KI-Log Nr. 17
 
-const LABELS = {
-  gender: { male: 'Male', female: 'Female', diverse: 'Diverse' },
-  goal: { muscle_gain: 'Muscle gain', fat_loss: 'Fat loss', health: 'Health' },
-  fitnessLevel: { beginner: 'Beginner', advanced: 'Advanced' },
-  equipment: { gym: 'Gym', home: 'Home (dumbbells)', bodyweight: 'Bodyweight only' },
-};
-const DAY_NAMES = { MON: 'Mon', TUE: 'Tue', WED: 'Wed', THU: 'Thu', FRI: 'Fri', SAT: 'Sat', SUN: 'Sun' };
-
-const longDate = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB',
-  { day: 'numeric', month: 'short', year: 'numeric' });
+const longDate = iso => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
 function Title({ icon: Icon, id, children, aside }) {
   return (
@@ -42,19 +36,19 @@ function useLoad(load, deps) {
     setState(s => ({ ...s, busy: true }));
     load()
       .then(data => { if (active) setState({ data, error: '', busy: false }); })
-      .catch(e => { if (active) setState({ data: null, error: e.message, busy: false }); });
+      .catch(e => { if (active) setState({ data: null, error: e.message, busy: false }); });   // englisch, übersetzt beim Anzeigen
     return () => { active = false; };
   }, deps);
   return [state, data => setState({ data, error: '', busy: false })];
 }
 
 function TrainingNumbers({ state, units }) {
+  const { t } = useTranslation('profile');
   const s = state.data;
-  const title = <Title icon={BarChart3} id="numbers-title" aside={<span className="card-aside">since you joined</span>}>
-    Training in numbers</Title>;
-  if (state.busy) return <section className="dash-card numbers-card" aria-busy="true">{title}<p className="dash-empty">Loading...</p></section>;
-  if (!s) return <section className="dash-card numbers-card">{title}<p role="alert" className="dash-empty">{state.error}</p></section>;
-  const weeks = `${s.weeksWithBeBetter} ${s.weeksWithBeBetter === 1 ? 'week' : 'weeks'}`;
+  const title = <Title icon={BarChart3} id="numbers-title" aside={<span className="card-aside">{t('numbers.since')}</span>}>
+    {t('numbers.title')}</Title>;
+  if (state.busy) return <section className="dash-card numbers-card" aria-busy="true">{title}<p className="dash-empty">{t('common:loading')}</p></section>;
+  if (!s) return <section className="dash-card numbers-card">{title}<p role="alert" className="dash-empty">{tMessage(state.error)}</p></section>;
 
   return (
     <section className="dash-card numbers-card" aria-labelledby="numbers-title">
@@ -62,28 +56,29 @@ function TrainingNumbers({ state, units }) {
       {s.trainings === 0 ? (
         <>
           <ul className="stat-tiles">
-            <li><strong>{s.weeksWithBeBetter}</strong><span>{s.weeksWithBeBetter === 1 ? 'Week' : 'Weeks'} with BeBetter</span></li>
+            <li><strong>{s.weeksWithBeBetter}</strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
           </ul>
           <div className="profile-empty">
-            <p>Your numbers appear after your first training: trainings in total, longest streak and total volume.</p>
-            <Link className="card-link" to="/training">Go to your training<ChevronRight size={16} aria-hidden="true" /></Link>
+            <p>{t('numbers.empty')}</p>
+            <Link className="card-link" to="/training">{t('numbers.goTraining')}<ChevronRight size={16} aria-hidden="true" /></Link>
           </div>
         </>
       ) : (
         <ul className="stat-tiles">
-          <li><strong>{s.trainings}</strong><span>Trainings in total</span></li>
+          <li><strong>{s.trainings}</strong><span>{t('numbers.trainings', { count: s.trainings })}</span></li>
           <li>
-            <strong>{s.longestStreak} wk</strong><span>Longest streak</span>
-            <Link className="card-link" to="/home">Current on Home<ChevronRight size={14} aria-hidden="true" /></Link>
+            <strong>{t('numbers.streakValue', { count: s.longestStreak })}</strong><span>{t('numbers.longestStreak')}</span>
+            <Link className="card-link" to="/home">{t('numbers.currentOnHome')}<ChevronRight size={14} aria-hidden="true" /></Link>
           </li>
-          <li><strong>{s.weeksWithBeBetter}</strong><span>{s.weeksWithBeBetter === 1 ? 'Week' : 'Weeks'} with BeBetter</span></li>
-          <li><strong>{formatVolume(s.volumeKg, units)}</strong><span>Total volume lifted ≈</span></li>
+          <li><strong>{s.weeksWithBeBetter}</strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
+          <li><strong>{formatVolume(s.volumeKg, units)}</strong><span>{t('numbers.volume')}</span></li>
         </ul>
       )}
       <div className="favorites-block">
-        <h3><Star size={16} aria-hidden="true" />Favorite exercises</h3>
+        <h3><Star size={16} aria-hidden="true" />{t('favorites.title')}</h3>
         {s.favorites.length === 0 ? (
-          <p className="dash-muted">No favorites yet. Star exercises in the <Link className="card-link" to="/catalog">Catalog</Link>.</p>
+          <p className="dash-muted"><Trans t={t} i18nKey="favorites.empty"
+            components={{ link: <Link className="card-link" to="/catalog" /> }} /></p>
         ) : (
           <ul className="favorite-list">
             {s.favorites.map(f => (
@@ -92,42 +87,43 @@ function TrainingNumbers({ state, units }) {
               </li>
             ))}
             <li className="favorite-more">
-              <Link className="card-link" to="/catalog">All in Catalog<ChevronRight size={16} aria-hidden="true" /></Link>
+              <Link className="card-link" to="/catalog">{t('favorites.all')}<ChevronRight size={16} aria-hidden="true" /></Link>
             </li>
           </ul>
         )}
       </div>
       {s.trainings > 0 && (
-        <p className="chart-note">Volume = weight × reps × sets of exercises with extra weight (dumbbells counted per hand
-          twice), an estimate. {weeks} since you joined.</p>
+        <p className="chart-note">{t('numbers.volumeNote', { count: s.weeksWithBeBetter })}</p>
       )}
     </section>
   );
 }
 
-function MyData({ state, units, edit }) {
+function MyData({ state, edit }) {
+  const { t } = useTranslation('profile');
   const title = <Title icon={ClipboardList} id="data-title"
-    aside={state.data && <button type="button" className="btn-secondary card-button" onClick={edit}>Edit data</button>}>
-    My data</Title>;
-  if (state.busy) return <section className="dash-card data-card" aria-busy="true">{title}<p className="dash-empty">Loading...</p></section>;
+    aside={state.data && <button type="button" className="btn-secondary card-button" onClick={edit}>{t('data.edit')}</button>}>
+    {t('data.title')}</Title>;
+  if (state.busy) return <section className="dash-card data-card" aria-busy="true">{title}<p className="dash-empty">{t('common:loading')}</p></section>;
   if (!state.data) {
     return (
       <section className="dash-card data-card">
         {title}
         {state.error === 'Profile not found.'
-          ? <div className="profile-empty"><p>You have no profile yet.</p>
-              <Link className="btn-primary link-button" to="/onboarding">Create your profile</Link></div>
-          : <p role="alert" className="dash-empty">{state.error}</p>}
+          ? <div className="profile-empty"><p>{t('data.none')}</p>
+              <Link className="btn-primary link-button" to="/onboarding">{t('data.create')}</Link></div>
+          : <p role="alert" className="dash-empty">{tMessage(state.error)}</p>}
       </section>
     );
   }
   const { personal, training } = state.data;
   const rows = [
-    ['Age', personal.age], ['Gender', LABELS.gender[personal.gender]], ['Height', `${personal.height} cm`],
-    ['Goal', LABELS.goal[training.goal]],
-    ['Level', LABELS.fitnessLevel[training.fitnessLevel]],
-    ['Equipment', LABELS.equipment[training.equipment || 'gym']],
-    ['Training days', training.trainingDays.map(d => DAY_NAMES[d]).join(' · ')],
+    [t('common:fields.age'), personal.age], [t('common:fields.gender'), t(`common:gender.${personal.gender}`)],
+    [t('common:fields.height'), `${personal.height} ${unitLabel('cm')}`],
+    [t('common:fields.goal'), t(`common:goal.${training.goal}`)],
+    [t('data.level'), t(`common:level.${training.fitnessLevel}`)],
+    [t('common:fields.equipment'), t(`common:equipment.${training.equipment || 'gym'}`)],
+    [t('common:fields.trainingDays'), training.trainingDays.map(d => t(`common:dayShort.${d}`)).join(' · ')],
   ];
   return (
     <section className="dash-card data-card" aria-labelledby="data-title">
@@ -135,15 +131,15 @@ function MyData({ state, units, edit }) {
       <dl className="data-grid">
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      {state.data.nextPlanFrom && <p className="dash-muted">New plan from {state.data.nextPlanFrom}.</p>}
-      <p className="chart-note">Weight is kept in Body weight. Changes update your calorie target right away and your
-        training plan from next week.</p>
+      {state.data.nextPlanFrom && <p className="dash-muted">{t('data.newPlanFrom', { date: longDate(state.data.nextPlanFrom) })}</p>}
+      <p className="chart-note">{t('data.note')}</p>
     </section>
   );
 }
 
 export default function ProfilePage() {
   const { user, authorized, setAvatar } = useAuth();
+  const { t } = useTranslation('profile');
   const [account, setAccount] = useLoad(() => loadAccount(authorized), [user.userId]);
   const [profile, setProfile] = useLoad(() => loadProfile(authorized), [user.userId]);
   const [summary] = useLoad(() => loadTrainingSummary(authorized), [user.userId]);
@@ -163,27 +159,28 @@ export default function ProfilePage() {
   async function saveData(body) {
     const data = await updateProfile(authorized, body);
     setProfile(data);
-    setNotice(data.nextPlanFrom ? `Saved. Your new plan starts on ${data.nextPlanFrom}.` : 'Saved.');
+    setNotice(data.nextPlanFrom ? { key: 'data.savedFrom', date: data.nextPlanFrom } : { key: 'common:saved' });
   }
 
   return (
     <div className="dashboard profile-page">
       <header className="dash-card profile-head">
         <button type="button" className="avatar-button" onClick={() => setDialog('avatar')}
-          aria-label="Change avatar" disabled={!account.data}>
+          aria-label={t('avatar.change')} disabled={!account.data}>
           <Avatar account={account.data} name={name} />
           <span className="avatar-edit" aria-hidden="true"><Pencil size={14} /></span>
         </button>
         <div className="profile-name">
           <h1 className={`dash-title${name.length > 20 ? ' dash-title--long' : ''}`}>{name}</h1>
-          {account.data && <p className="dash-sub">Member since {longDate(account.data.memberSince)}</p>}
-          {account.error && <p role="alert">{account.error}</p>}
+          {account.data && <p className="dash-sub">{t('memberSince', { date: longDate(account.data.memberSince) })}</p>}
+          {account.error && <p role="alert">{tMessage(account.error)}</p>}
         </div>
         <Link className="btn-secondary link-button profile-settings" to="/profile/settings">
-          <Settings size={18} aria-hidden="true" />Settings
+          <Settings size={18} aria-hidden="true" />{t('settings:title')}
         </Link>
       </header>
-      {notice && <p role="status" className="dash-status profile-notice">{notice}</p>}
+      {notice && <p role="status" className="dash-status profile-notice">
+        {t(notice.key, { date: notice.date && longDate(notice.date) })}</p>}
 
       <BodyWeightCard state={weights} units={units} profileWeight={profile.data?.personal.weight}
         setData={data => {
@@ -192,7 +189,7 @@ export default function ProfilePage() {
         }} />
       <ProgressPhotosCard state={photos} setData={setPhotos} />
       <TrainingNumbers state={summary} units={units} />
-      <MyData state={profile} units={units} edit={() => setDialog('edit')} />
+      <MyData state={profile} edit={() => setDialog('edit')} />
       {account.data && <DesignCard design={account.data.design} />}
 
       {dialog === 'avatar' && (

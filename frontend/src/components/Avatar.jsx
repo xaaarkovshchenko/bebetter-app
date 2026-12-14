@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { avatarImage } from '../utils/photo.js';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
 
 // Gezeichnete Avatare der App (Namen wie AccountService.PRESETS im Backend)
 const SHAPES = {
@@ -32,14 +34,15 @@ const SHAPES = {
 };
 
 export const PRESETS = [
-  { id: 'flame', bg: '#a3ff12', fg: '#0a1203', label: 'Flame' },
-  { id: 'dumbbell', bg: '#ff9f43', fg: '#1a0e02', label: 'Dumbbell' },
-  { id: 'bolt', bg: '#2f7cf6', fg: '#eaf2ff', label: 'Lightning' },
-  { id: 'mountain', bg: '#c86bff', fg: '#1b0726', label: 'Mountain' },
-  { id: 'leaf', bg: '#22c3a6', fg: '#03201b', label: 'Leaf' },
-  { id: 'heart', bg: '#ff6b81', fg: '#2a0710', label: 'Heart' },
-  { id: 'kettlebell', bg: '#ffd166', fg: '#241a02', label: 'Kettlebell' },
-  { id: 'runner', bg: '#9ba8b5', fg: '#0b1117', label: 'Runner' },
+  // Namen der Avatare: profile.json avatar.presets.<id>
+  { id: 'flame', bg: '#a3ff12', fg: '#0a1203' },
+  { id: 'dumbbell', bg: '#ff9f43', fg: '#1a0e02' },
+  { id: 'bolt', bg: '#2f7cf6', fg: '#eaf2ff' },
+  { id: 'mountain', bg: '#c86bff', fg: '#1b0726' },
+  { id: 'leaf', bg: '#22c3a6', fg: '#03201b' },
+  { id: 'heart', bg: '#ff6b81', fg: '#2a0710' },
+  { id: 'kettlebell', bg: '#ffd166', fg: '#241a02' },
+  { id: 'runner', bg: '#9ba8b5', fg: '#0b1117' },
 ];
 
 function PresetArt({ id }) {
@@ -66,6 +69,7 @@ export default function Avatar({ account, name, size = 96 }) {
 
 /** Fenster: eigenes Foto hochladen oder einen gezeichneten Avatar wählen. */
 export function AvatarDialog({ account, name, save, close }) {
+  const { t } = useTranslation('profile');
   const dialog = useRef(null);
   const file = useRef(null);
   const [choice, setChoice] = useState(
@@ -89,7 +93,7 @@ export function AvatarDialog({ account, name, save, close }) {
     if (!f) return;
     setError('');
     const image = await avatarImage(f);
-    if (!image) setError('This image could not be read. Please choose a JPG or PNG.');
+    if (!image) setError('This image could not be read. Please choose a JPG or PNG.');   // übersetzt beim Anzeigen
     else setChoice({ image });
   }
 
@@ -109,8 +113,8 @@ export function AvatarDialog({ account, name, save, close }) {
   return (
     <dialog ref={dialog} className="exercise-modal avatar-modal" onCancel={close} aria-labelledby="avatar-title">
       <div className="modal-head">
-        <h2 id="avatar-title">Choose your avatar</h2>
-        <button type="button" className="icon-button" onClick={close} aria-label="Close"><X size={20} aria-hidden="true" /></button>
+        <h2 id="avatar-title">{t('avatar.title')}</h2>
+        <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}><X size={20} aria-hidden="true" /></button>
       </div>
       <div className="avatar-body">
         <button type="button" className="avatar-upload" onClick={() => file.current?.click()}>
@@ -118,27 +122,27 @@ export function AvatarDialog({ account, name, save, close }) {
             ? <Avatar account={{ avatarImage: choice.image }} name={name} size={56} />
             : <Upload size={24} aria-hidden="true" />}
           <span>
-            <strong>{choice.image ? 'Your photo is selected' : 'Upload your own photo'}</strong>
-            <small>JPG or PNG. Cropped to a square and kept small. {choice.image ? 'Tap to choose another.' : ''}</small>
+            <strong>{choice.image ? t('avatar.photoSelected') : t('avatar.upload')}</strong>
+            <small>{t('avatar.uploadHint')} {choice.image ? t('avatar.another') : ''}</small>
           </span>
         </button>
         <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden style={{ display: 'none' }} onChange={pick} />
-        <p className="dash-muted">Or pick one of ours</p>
-        <div className="avatar-grid" role="radiogroup" aria-label="Suggested avatars">
+        <p className="dash-muted">{t('avatar.pickOurs')}</p>
+        <div className="avatar-grid" role="radiogroup" aria-label={t('avatar.suggested')}>
           {PRESETS.map(p => (
             <button key={p.id} type="button" role="radio" aria-checked={choice.preset === p.id}
-              aria-label={p.label} className={`avatar-option${choice.preset === p.id ? ' is-active' : ''}`}
+              aria-label={t(`avatar.presets.${p.id}`)} className={`avatar-option${choice.preset === p.id ? ' is-active' : ''}`}
               onClick={() => setChoice({ preset: p.id })}>
               <PresetArt id={p.id} />
             </button>
           ))}
         </div>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{tMessage(error)}</p>}
       </div>
       <div className="modal-foot">
-        <button type="button" className="btn-secondary" onClick={close}>Cancel</button>
+        <button type="button" className="btn-secondary" onClick={close}>{t('common:cancel')}</button>
         <button type="button" className="btn-primary" disabled={!ready || busy} onClick={submit}>
-          {busy ? 'Saving...' : 'Save'}
+          {busy ? t('common:saving') : t('common:save')}
         </button>
       </div>
     </dialog>

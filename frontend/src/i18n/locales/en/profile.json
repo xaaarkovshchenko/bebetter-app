@@ -1,0 +1,106 @@
+{
+  "memberSince": "Member since {{date}}",
+  "avatar": {
+    "change": "Change avatar",
+    "title": "Choose your avatar",
+    "photoSelected": "Your photo is selected",
+    "upload": "Upload your own photo",
+    "uploadHint": "JPG or PNG. Cropped to a square and kept small.",
+    "another": "Tap to choose another.",
+    "pickOurs": "Or pick one of ours",
+    "suggested": "Suggested avatars",
+    "presets": { "flame": "Flame", "dumbbell": "Dumbbell", "bolt": "Lightning", "mountain": "Mountain", "leaf": "Leaf",
+      "heart": "Heart", "kettlebell": "Kettlebell", "runner": "Runner" }
+  },
+  "weight": {
+    "title": "Body weight",
+    "log": "Log weight",
+    "goalWeight": "Goal weight",
+    "goalLabel": "Goal weight ({{units}})",
+    "todayLabel": "Today's weight ({{units}})",
+    "goalHint": "Optional. Shown as a dashed line in your chart.",
+    "logHint": "One entry per day: a new value today replaces the old one. It also updates your profile weight and calorie target.",
+    "removeGoal": "Remove goal",
+    "goalShort": "Goal {{value}}",
+    "toGo": "{{value}} to go",
+    "reached": "reached",
+    "setGoal": "Set goal weight",
+    "setGoalOptional": "Set goal weight (optional)",
+    "today": "today",
+    "emptyTitle": "No weight logged yet",
+    "profileSays": "Your profile says {{weight}}.",
+    "emptyText": "Log your weight regularly to see your trend here.",
+    "noEntries": "No entries in this period.",
+    "range": "Time range",
+    "rangeChip": { "8w": "8 W", "3m": "3 M", "1y": "1 Y", "all": "All" },
+    "rangeText": { "8w": "in 8 weeks", "3m": "in 3 months", "1y": "in 1 year", "all": "in total" },
+    "goalName": { "fat_loss": "fat loss", "muscle_gain": "muscle gain" },
+    "colorNote": {
+      "good": "Green, because your goal is {{goal}}. A new entry also updates your profile weight.",
+      "bad": "Red, because your goal is {{goal}}. A new entry also updates your profile weight.",
+      "neutral": "Grey, because your goal is {{goal}}. A new entry also updates your profile weight."
+    }
+  },
+  "photos": {
+    "title": "Progress photos",
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos",
+    "today": "Today's photo",
+    "replaceToday": "Replace today's photo",
+    "replace": "Replace",
+    "emptyTitle": "No photos yet",
+    "emptyText": "One photo per day shows your change better than any number. Only you can see them.",
+    "openAlbum": "Open album",
+    "alt": "Progress photo {{date}}",
+    "note": "Only you can see them. Take as many as you like, the last one you pick today is kept.",
+    "albumIntro": "One photo per day. You can try as often as you like, the last one you pick is kept. Only you can see them.",
+    "albumEmpty": "Your first photo starts the album.",
+    "openPhoto": "Open photo of {{date}}",
+    "albumNote": "Tap a photo to view it large or delete it. Today's photo can be replaced. The weight shows only if you logged one that day.",
+    "deleteConfirm": "Delete this photo for good?"
+  },
+  "numbers": {
+    "title": "Training in numbers",
+    "since": "since you joined",
+    "weeksWith_one": "Week with BeBetter",
+    "weeksWith_other": "Weeks with BeBetter",
+    "empty": "Your numbers appear after your first training: trainings in total, longest streak and total volume.",
+    "goTraining": "Go to your training",
+    "trainings_one": "Training in total",
+    "trainings_other": "Trainings in total",
+    "streakValue_one": "{{count}} wk",
+    "streakValue_other": "{{count}} wk",
+    "longestStreak": "Longest streak",
+    "currentOnHome": "Current on Home",
+    "volume": "Total volume lifted ≈",
+    "volumeNote_one": "Volume = weight × reps × sets of exercises with extra weight (dumbbells counted per hand twice), an estimate. {{count}} week since you joined.",
+    "volumeNote_other": "Volume = weight × reps × sets of exercises with extra weight (dumbbells counted per hand twice), an estimate. {{count}} weeks since you joined."
+  },
+  "favorites": {
+    "title": "Favorite exercises",
+    "empty": "No favorites yet. Star exercises in the <link>Catalog</link>.",
+    "all": "All in Catalog"
+  },
+  "data": {
+    "title": "My data",
+    "edit": "Edit data",
+    "none": "You have no profile yet.",
+    "create": "Create your profile",
+    "level": "Level",
+    "newPlanFrom": "New plan from {{date}}.",
+    "savedFrom": "Saved. Your new plan starts on {{date}}.",
+    "note": "Weight is kept in Body weight. Changes update your calorie target right away and your training plan from next week."
+  },
+  "edit": {
+    "title": "Edit my data",
+    "daysHint": "exactly three, with a rest day in between",
+    "when": "Your calorie target uses the new values right away. Goal, level, training days, equipment and body data change your training plan from next week; the current week stays as it is.",
+    "scheduled": "New plan already scheduled from {{date}}.",
+    "confirm": "I understand when the changes take effect."
+  },
+  "design": {
+    "title": "Design",
+    "active": "Active",
+    "soon": "More designs coming soon."
+  }
+}

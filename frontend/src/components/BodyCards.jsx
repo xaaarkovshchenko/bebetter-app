@@ -7,11 +7,15 @@ import { progressPhoto } from '../utils/photo.js';
 import { formatWeight, fromUnit, toUnit } from '../utils/units.js';
 import { RANGES, change, inRange, tone, toGoal } from '../utils/weightTrend.js';
 import { THEMES } from '../utils/themes.js';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
+import { formatDate, formatNumber, unitLabel } from '../utils/locale.js';
 
-export const shortDay = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+export const shortDay = iso => formatDate(iso, { day: 'numeric', month: 'short' });
 
 // Liniendiagramm des Körpergewichts, Ziel als gestrichelte Linie
 function WeightChart({ points, goalWeight, units }) {
+  const { t } = useTranslation('profile');
   const W = 520, H = 170, L = 40, R = 12, T = 14, B = 24;
   const values = points.map(p => toUnit(p.weight, units));
   const goal = toUnit(goalWeight, units);
@@ -28,17 +32,17 @@ function WeightChart({ points, goalWeight, units }) {
   const labelIdx = points.length <= 1 ? [0] : [0, Math.floor((points.length - 1) / 2), points.length - 1];
   return (
     <svg className="chart weight-chart" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`Body weight: ${points.map(p => `${shortDay(p.date)} ${formatWeight(p.weight, units)}`).join(', ')}`}>
-      {ticks.map(t => (
-        <g key={t}>
-          <line className="chart-grid" x1={L} x2={W} y1={y(t)} y2={y(t)} />
-          <text className="chart-label" x={L - 8} y={y(t) + 4} textAnchor="end">{Math.round(t * 10) / 10}</text>
+      aria-label={`${t('weight.title')}: ${points.map(p => `${shortDay(p.date)} ${formatWeight(p.weight, units)}`).join(', ')}`}>
+      {ticks.map(tick => (
+        <g key={tick}>
+          <line className="chart-grid" x1={L} x2={W} y1={y(tick)} y2={y(tick)} />
+          <text className="chart-label" x={L - 8} y={y(tick) + 4} textAnchor="end">{formatNumber(Math.round(tick * 10) / 10)}</text>
         </g>
       ))}
       {goal != null && (
         <g>
           <line className="weight-goal-line" x1={L} x2={W} y1={y(goal)} y2={y(goal)} />
-          <text className="chart-label" x={W - R} y={y(goal) - 6} textAnchor="end">Goal {goal}</text>
+          <text className="chart-label" x={W - R} y={y(goal) - 6} textAnchor="end">{t('weight.goalShort', { value: formatNumber(goal) })}</text>
         </g>
       )}
       <path className="chart-line" style={{ '--tone': 'var(--color-accent)' }} d={path} />
@@ -56,10 +60,11 @@ function WeightChart({ points, goalWeight, units }) {
 
 // Kleines Fenster: Gewicht für heute oder Zielgewicht eintragen
 function WeightDialog({ mode, data, units, save, close }) {
+  const { t } = useTranslation('profile');
   const dialog = useRef(null);
   const latest = data.entries.at(-1);
   const start = mode === 'goal' ? data.goalWeight : (latest?.date === data.today ? latest.weight : null);
-  const [value, setValue] = useState(start == null ? '' : String(toUnit(start, units)));
+  const [value, setValue] = useState(start == null ? '' : formatNumber(toUnit(start, units), { useGrouping: false }));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -77,7 +82,7 @@ function WeightDialog({ mode, data, units, save, close }) {
     e.preventDefault();
     const kg = clear ? null : fromUnit(value, units);
     if (!clear && (kg == null || kg < 30 || kg > 250)) {
-      setError(units === 'lb' ? 'Please enter 66 to 551 lb.' : 'Please enter 30 to 250 kg.');
+      setError(units === 'lb' ? 'Please enter 66 to 551 lb.' : 'Please enter 30 to 250 kg.');   // englisch, übersetzt beim Anzeigen
       return;
     }
     setBusy(true);
@@ -91,24 +96,22 @@ function WeightDialog({ mode, data, units, save, close }) {
     <dialog ref={dialog} className="exercise-modal weight-modal" onCancel={close} aria-labelledby="weight-title">
       <form onSubmit={submit} noValidate>
         <div className="modal-head">
-          <h2 id="weight-title">{mode === 'goal' ? 'Goal weight' : 'Log weight'}</h2>
-          <button type="button" className="icon-button" onClick={close} aria-label="Close"><X size={20} aria-hidden="true" /></button>
+          <h2 id="weight-title">{mode === 'goal' ? t('weight.goalWeight') : t('weight.log')}</h2>
+          <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}><X size={20} aria-hidden="true" /></button>
         </div>
         <fieldset className="edit-body" disabled={busy}>
-          <label>{mode === 'goal' ? `Goal weight (${units})` : `Today's weight (${units})`}
+          <label>{mode === 'goal' ? t('weight.goalLabel', { units: units === 'lb' ? 'lb' : unitLabel('kg') }) : t('weight.todayLabel', { units: units === 'lb' ? 'lb' : unitLabel('kg') })}
             <input inputMode="decimal" autoFocus value={value} aria-invalid={Boolean(error)}
               onChange={e => { setValue(e.target.value); setError(''); }} /></label>
-          {error && <p role="alert">{error}</p>}
-          <p className="dash-muted">{mode === 'goal'
-            ? 'Optional. Shown as a dashed line in your chart.'
-            : 'One entry per day: a new value today replaces the old one. It also updates your profile weight and calorie target.'}</p>
+          {error && <p role="alert">{tMessage(error)}</p>}
+          <p className="dash-muted">{mode === 'goal' ? t('weight.goalHint') : t('weight.logHint')}</p>
         </fieldset>
         <div className="modal-foot">
           {mode === 'goal' && data.goalWeight != null && (
-            <button type="button" className="btn-secondary" onClick={e => submit(e, true)}>Remove goal</button>
+            <button type="button" className="btn-secondary" onClick={e => submit(e, true)}>{t('weight.removeGoal')}</button>
           )}
-          <button type="button" className="btn-secondary" onClick={close}>Cancel</button>
-          <button type="submit" className="btn-primary">{busy ? 'Saving...' : 'Save'}</button>
+          <button type="button" className="btn-secondary" onClick={close}>{t('common:cancel')}</button>
+          <button type="submit" className="btn-primary">{busy ? t('common:saving') : t('common:save')}</button>
         </div>
       </form>
     </dialog>
@@ -117,19 +120,20 @@ function WeightDialog({ mode, data, units, save, close }) {
 
 export function BodyWeightCard({ state, setData, units, profileWeight }) {
   const { authorized } = useAuth();
+  const { t } = useTranslation('profile');
   const [range, setRange] = useState('8w');
   const [dialog, setDialog] = useState(null);
   const title = (
     <div className="card-title">
-      <Scale size={20} aria-hidden="true" /><h2 id="weight-card-title">Body weight</h2>
+      <Scale size={20} aria-hidden="true" /><h2 id="weight-card-title">{t('weight.title')}</h2>
       {state.data?.entries.length > 0 && (
         <button type="button" className="btn-primary card-button" onClick={() => setDialog('log')}>
-          <Plus size={16} aria-hidden="true" />Log weight</button>
+          <Plus size={16} aria-hidden="true" />{t('weight.log')}</button>
       )}
     </div>
   );
-  if (state.busy) return <section className="dash-card weight-card" aria-busy="true">{title}<p className="dash-empty">Loading...</p></section>;
-  if (!state.data) return <section className="dash-card weight-card">{title}<p role="alert" className="dash-empty">{state.error}</p></section>;
+  if (state.busy) return <section className="dash-card weight-card" aria-busy="true">{title}<p className="dash-empty">{t('common:loading')}</p></section>;
+  if (!state.data) return <section className="dash-card weight-card">{title}<p role="alert" className="dash-empty">{tMessage(state.error)}</p></section>;
 
   const data = state.data;
   const days = RANGES.find(r => r.key === range).days;
@@ -138,7 +142,7 @@ export function BodyWeightCard({ state, setData, units, profileWeight }) {
   const delta = change(points);
   const mood = tone(delta, data.goal);
   const left = toGoal(latest?.weight, data.goalWeight);
-  const rangeLabel = { '8w': 'in 8 weeks', '3m': 'in 3 months', '1y': 'in 1 year', all: 'in total' }[range];
+  const rangeLabel = t(`weight.rangeText.${range}`);
   const dialogs = dialog && (
     <WeightDialog mode={dialog} data={data} units={units} close={() => setDialog(null)}
       save={async kg => setData(dialog === 'goal' ? await saveGoalWeight(authorized, kg) : await logWeight(authorized, kg))} />
@@ -149,14 +153,14 @@ export function BodyWeightCard({ state, setData, units, profileWeight }) {
       <section className="dash-card weight-card" aria-labelledby="weight-card-title">
         {title}
         <div className="profile-empty">
-          <strong>No weight logged yet</strong>
-          <p>{profileWeight != null ? `Your profile says ${formatWeight(profileWeight, units)}. ` : ''}
-            Log your weight regularly to see your trend here.</p>
+          <strong>{t('weight.emptyTitle')}</strong>
+          <p>{profileWeight != null ? `${t('weight.profileSays', { weight: formatWeight(profileWeight, units) })} ` : ''}
+            {t('weight.emptyText')}</p>
           <div className="settings-row">
             <button type="button" className="btn-primary" onClick={() => setDialog('log')}>
-              <Plus size={16} aria-hidden="true" />Log weight</button>
+              <Plus size={16} aria-hidden="true" />{t('weight.log')}</button>
             <button type="button" className="btn-secondary" onClick={() => setDialog('goal')}>
-              {data.goalWeight != null ? `Goal ${formatWeight(data.goalWeight, units)}` : 'Set goal weight'}</button>
+              {data.goalWeight != null ? t('weight.goalShort', { value: formatWeight(data.goalWeight, units) }) : t('weight.setGoal')}</button>
           </div>
         </div>
         {dialogs}
@@ -169,29 +173,29 @@ export function BodyWeightCard({ state, setData, units, profileWeight }) {
       {title}
       <div className="weight-summary">
         <p><strong>{formatWeight(latest.weight, units)}</strong>
-          <span>{latest.date === data.today ? 'today' : shortDay(latest.date)}</span></p>
+          <span>{latest.date === data.today ? t('weight.today') : shortDay(latest.date)}</span></p>
         {delta != null && (
           <p className={`weight-delta is-${mood}`}>{delta > 0 ? '+' : delta < 0 ? '−' : '±'}
             {formatWeight(Math.abs(delta), units)} {rangeLabel}</p>
         )}
         <button type="button" className="weight-goal" onClick={() => setDialog('goal')}>
           {data.goalWeight != null
-            ? `Goal ${formatWeight(data.goalWeight, units)}${left ? ` · ${formatWeight(left, units)} to go` : ' · reached'}`
-            : 'Set goal weight (optional)'}
+            ? `${t('weight.goalShort', { value: formatWeight(data.goalWeight, units) })} · ${left
+              ? t('weight.toGo', { value: formatWeight(left, units) }) : t('weight.reached')}`
+            : t('weight.setGoalOptional')}
         </button>
       </div>
       {points.length > 0
         ? <WeightChart points={points} goalWeight={data.goalWeight} units={units} />
-        : <p className="dash-empty">No entries in this period.</p>}
-      <div className="muscle-chips" role="group" aria-label="Time range">
+        : <p className="dash-empty">{t('weight.noEntries')}</p>}
+      <div className="muscle-chips" role="group" aria-label={t('weight.range')}>
         {RANGES.map(r => (
           <button key={r.key} type="button" className={`sort-chip${r.key === range ? ' is-active' : ''}`}
-            aria-pressed={r.key === range} onClick={() => setRange(r.key)}>{r.label}</button>
+            aria-pressed={r.key === range} onClick={() => setRange(r.key)}>{t(`weight.rangeChip.${r.key}`)}</button>
         ))}
       </div>
       {delta != null && data.goal !== 'health' && (
-        <p className="chart-note">{mood === 'good' ? 'Green' : mood === 'bad' ? 'Red' : 'Grey'}, because your goal is
-          {data.goal === 'fat_loss' ? ' fat loss' : ' muscle gain'}. A new entry also updates your profile weight.</p>
+        <p className="chart-note">{t(`weight.colorNote.${mood}`, { goal: t(`weight.goalName.${data.goal}`) })}</p>
       )}
       {dialogs}
     </section>
@@ -212,7 +216,7 @@ export function usePhotoUpload(setData) {
     setError('');
     try {
       const photo = await progressPhoto(file);
-      if (!photo) throw new Error('This photo could not be read. Please choose a JPG or PNG.');
+      if (!photo) throw new Error('This photo could not be read. Please choose a JPG or PNG.');   // übersetzt beim Anzeigen
       setData(await savePhoto(authorized, photo));
     } catch (err) {
       setError(Object.values(err.fields || {})[0] || err.message);
@@ -223,62 +227,64 @@ export function usePhotoUpload(setData) {
 }
 
 export function ProgressPhotosCard({ state, setData }) {
+  const { t } = useTranslation('profile');
   const upload = usePhotoUpload(setData);
   const data = state.data;
   const hasToday = data?.photos[0]?.date === data?.today;
   const button = (
     <button type="button" className="btn-primary card-button" disabled={upload.busy} onClick={upload.open}>
-      <Camera size={16} aria-hidden="true" />{upload.busy ? 'Saving...' : hasToday ? 'Replace today\'s photo' : 'Today\'s photo'}
+      <Camera size={16} aria-hidden="true" />{upload.busy ? t('common:saving') : hasToday ? t('photos.replaceToday') : t('photos.today')}
     </button>
   );
   return (
     <section className="dash-card photos-card" aria-labelledby="photos-title">
       <div className="card-title">
-        <Camera size={20} aria-hidden="true" /><h2 id="photos-title">Progress photos</h2>
-        {data?.photos.length > 0 && <span className="card-aside">{data.photos.length} {data.photos.length === 1 ? 'photo' : 'photos'}</span>}
+        <Camera size={20} aria-hidden="true" /><h2 id="photos-title">{t('photos.title')}</h2>
+        {data?.photos.length > 0 && <span className="card-aside">{t('photos.count', { count: data.photos.length })}</span>}
       </div>
-      {state.busy && <p className="dash-empty">Loading...</p>}
-      {!state.busy && !data && <p role="alert" className="dash-empty">{state.error}</p>}
+      {state.busy && <p className="dash-empty">{t('common:loading')}</p>}
+      {!state.busy && !data && <p role="alert" className="dash-empty">{tMessage(state.error)}</p>}
       {data && data.photos.length === 0 && (
         <div className="profile-empty">
-          <strong>No photos yet</strong>
-          <p>One photo per day shows your change better than any number. Only you can see them.</p>
+          <strong>{t('photos.emptyTitle')}</strong>
+          <p>{t('photos.emptyText')}</p>
           {button}
         </div>
       )}
       {data && data.photos.length > 0 && (
         <>
-          <Link to="/profile/photos" className="photo-strip" aria-label="Open album">
+          <Link to="/profile/photos" className="photo-strip" aria-label={t('photos.openAlbum')}>
             {data.photos.slice(0, 3).map(p => (
-              <span key={p.date} className="photo-tile"><img src={p.thumbnail} alt={`Progress photo ${shortDay(p.date)}`} />
+              <span key={p.date} className="photo-tile"><img src={p.thumbnail} alt={t('photos.alt', { date: shortDay(p.date) })} />
                 <span className="photo-date">{shortDay(p.date)}</span></span>
             ))}
           </Link>
           <div className="settings-row">
             {button}
-            <Link className="card-link" to="/profile/photos">Open album<ChevronRight size={16} aria-hidden="true" /></Link>
+            <Link className="card-link" to="/profile/photos">{t('photos.openAlbum')}<ChevronRight size={16} aria-hidden="true" /></Link>
           </div>
-          <p className="chart-note">Only you can see them. Take as many as you like, the last one you pick today is kept.</p>
+          <p className="chart-note">{t('photos.note')}</p>
         </>
       )}
-      {upload.error && <p role="alert">{upload.error}</p>}
+      {upload.error && <p role="alert">{tMessage(upload.error)}</p>}
       {upload.field}
     </section>
   );
 }
 
 export function DesignCard({ design }) {
+  const { t } = useTranslation('profile');
   return (
     <section className="dash-card design-card" aria-labelledby="design-title">
-      <div className="card-title"><Palette size={20} aria-hidden="true" /><h2 id="design-title">Design</h2></div>
+      <div className="card-title"><Palette size={20} aria-hidden="true" /><h2 id="design-title">{t('design.title')}</h2></div>
       <div className="design-options">
-        {THEMES.map(t => (
-          <span key={t.id} className={`design-option${t.id === design ? ' is-active' : ''}`}>
-            <span className="design-swatch" style={{ '--bg': t.bg, '--accent': t.accent }} aria-hidden="true" />
-            {t.name}{t.id === design && <small>Active</small>}
+        {THEMES.map(theme => (
+          <span key={theme.id} className={`design-option${theme.id === design ? ' is-active' : ''}`}>
+            <span className="design-swatch" style={{ '--bg': theme.bg, '--accent': theme.accent }} aria-hidden="true" />
+            {theme.name}{theme.id === design && <small>{t('design.active')}</small>}
           </span>
         ))}
-        <span className="dash-muted">More designs coming soon.</span>
+        <span className="dash-muted">{t('design.soon')}</span>
       </div>
     </section>
   );

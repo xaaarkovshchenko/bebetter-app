@@ -1,4 +1,5 @@
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
+import { language } from '../utils/locale.js';
 // KI-Log Nr. 9, 11, 13, 19
 export { ApiError };
 export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -13,6 +14,7 @@ export async function request(path, { method = 'GET', body, token, timeout = DEF
       method,
       headers: {
         Accept: 'application/json',
+        'Accept-Language': language(),   // Sprache der App (z. B. für KI-Texte im Ernährungsdienst)
         ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },

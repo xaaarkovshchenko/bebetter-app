@@ -68,6 +68,13 @@ class ProfilePageIntegrationTest {
         mvc.perform(as(token, put("/account/settings"), Map.of("units", "lb")))
                 .andExpect(jsonPath("$.units").value("lb"));
 
+        // Sprache: zuerst nicht gewählt, dann eine der vier Sprachen; Einheit bleibt erhalten
+        mvc.perform(as(token, get("/account"), null)).andExpect(jsonPath("$.language").doesNotExist());
+        mvc.perform(as(token, put("/account/settings"), Map.of("language", "fr"))).andExpect(status().isBadRequest());
+        mvc.perform(as(token, put("/account/settings"), Map.of("language", "uk")))
+                .andExpect(jsonPath("$.language").value("uk"))
+                .andExpect(jsonPath("$.units").value("lb"));
+
         mvc.perform(as(token, put("/account/avatar"), Map.of("preset", "unknown"))).andExpect(status().isBadRequest());
         mvc.perform(as(token, put("/account/avatar"), Map.of("preset", "bolt")))
                 .andExpect(jsonPath("$.avatarPreset").value("bolt"))

@@ -1,3 +1,4 @@
+import { locale, unitLabel } from './locale.js';
 // Anzeige von Gewichten in kg oder lb (Einstellung auf der Settings-Seite).
 // Gespeichert wird immer in kg; umgerechnet wird nur für die Anzeige und Eingabe.
 export const LB_PER_KG = 2.20462;
@@ -19,13 +20,13 @@ export function fromUnit(value, units) {
 
 export function formatWeight(kg, units) {
   const v = toUnit(kg, units);
-  return v == null ? '–' : `${v.toLocaleString('en-US')} ${units === 'lb' ? 'lb' : 'kg'}`;
+  return v == null ? '–' : `${v.toLocaleString(locale())} ${units === 'lb' ? 'lb' : unitLabel('kg')}`;
 }
 
 /** Gesamtvolumen: ab 1000 kg in Tonnen, in lb mit Tausendertrennung. */
 export function formatVolume(kg, units) {
   const n = Number(kg) || 0;
-  if (units === 'lb') return `${Math.round(n * LB_PER_KG).toLocaleString('en-US')} lb`;
-  if (n >= 1000) return `${round1(n / 1000).toLocaleString('en-US')} t`;
-  return `${Math.round(n).toLocaleString('en-US')} kg`;
+  if (units === 'lb') return `${Math.round(n * LB_PER_KG).toLocaleString(locale())} lb`;
+  if (n >= 1000) return `${round1(n / 1000).toLocaleString(locale())} ${unitLabel('t')}`;
+  return `${Math.round(n).toLocaleString(locale())} ${unitLabel('kg')}`;
 }

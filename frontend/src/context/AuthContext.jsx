@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react'
 import { login as loginRequest, logout as logoutRequest } from '../api/auth.js'
 import { ApiError, request } from '../api/client.js'
+import { tMessage } from '../i18n/index.js'
 // KI-Log Nr. 10, 11, 13, 18
 const STORAGE_KEY = 'bebetter.session'
 const INVALID_TOKEN_MESSAGE = 'Token is wrong.'
@@ -116,7 +117,7 @@ export function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider value={value}>
-            {storageWarning && <p role="alert">{storageWarning}</p>}
+            {storageWarning && <p role="alert">{tMessage(storageWarning)}</p>}
             {children}
         </AuthContext.Provider>
     )

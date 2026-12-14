@@ -1,0 +1,46 @@
+{
+  "title": "Einstellungen",
+  "language": {
+    "title": "Sprache",
+    "text": "Sprache der App. Sie wird in deinem Konto gespeichert und gilt auf allen deinen Geräten.",
+    "fromBrowser": "Noch nicht gewählt: Die App folgt der Sprache deines Browsers."
+  },
+  "units": {
+    "title": "Einheiten",
+    "text": "Gilt auf deinem Profil für Körpergewicht und Trainingsvolumen. Gespeicherte Werte bleiben gleich."
+  },
+  "ai": {
+    "title": "KI-Hinweis & Einwilligung",
+    "text": "Foto-Schätzungen und Mahlzeitenideen unter Ernährung entstehen mit Google Gemini (kostenlose Stufe), mit Groq als Ersatz. Beide Anbieter dürfen die gesendeten Daten zur Verbesserung ihrer Produkte nutzen. Gesendet werden nur deine Antworten, Körperdaten, dein Ziel und Fotos deiner Mahlzeiten, nie dein Name oder deine E-Mail-Adresse.",
+    "agreedOn": "Zugestimmt am {{date}}",
+    "withdraw": "Einwilligung widerrufen",
+    "notAgreed": "Nicht zugestimmt. Die KI-Funktionen unter Ernährung bleiben aus.",
+    "agree": "Verstanden, ich stimme zu",
+    "afterWithdraw": "Nach dem Widerruf sind die KI-Funktionen unter Ernährung aus, bis du wieder zustimmst. Dein Tagebuch bleibt erhalten."
+  },
+  "account": {
+    "title": "Konto",
+    "passwordForEmail": "Aktuelles Passwort (nötig für eine neue E-Mail-Adresse)"
+  },
+  "password": {
+    "rules": "Mindestens 8 Zeichen mit einem Großbuchstaben, einer Zahl und einem Sonderzeichen.",
+    "submit": "Passwort ändern",
+    "changed": "Passwort geändert."
+  },
+  "export": {
+    "title": "Meine Daten exportieren",
+    "text": "Eine JSON-Datei mit deinem Konto, Profil, Körpergewicht, Fortschrittsfotos, Trainingsplänen, Ergebnissen, Favoriten und deinem Ernährungstagebuch.",
+    "busy": "Wird vorbereitet …",
+    "submit": "Herunterladen (JSON)",
+    "done": "Heruntergeladen.",
+    "withoutNutrition": "Heruntergeladen, aber ohne Ernährungsdaten: Der Ernährungsdienst ist nicht erreichbar."
+  },
+  "delete": {
+    "title": "Konto löschen",
+    "text": "Löscht dein Konto, Profil, Körpergewicht, Fortschrittsfotos, Trainingspläne, Ergebnisse, Favoriten, deinen Avatar und alle Ernährungsdaten. Das kann nicht rückgängig gemacht werden.",
+    "open": "Konto löschen …",
+    "confirm": "Gib zur Bestätigung dein Passwort ein",
+    "busy": "Wird gelöscht …",
+    "submit": "Mein Konto endgültig löschen"
+  }
+}

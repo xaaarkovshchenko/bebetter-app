@@ -19,13 +19,16 @@ import NutritionPage from './pages/NutritionPage.jsx';
 import { CalendarDays, Target, TrendingUp } from 'lucide-react';
 import AppNav, { Brand } from './components/AppNav.jsx';
 import heroImage from './assets/auth-hero.webp';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitch from './components/LanguageSwitch.jsx';
 // KI-Log Nr. 9, 10, 11, 13, 17
 // Quellenhinweis der Übungs-GIFs (ExerciseDB V1 verlangt Attribution, bleibt sichtbar)
 function Attribution() {
+  const { t } = useTranslation();
   return (
     <footer className="app-footer">
       <p>
-        Exercise animations:{' '}
+        {t('footer.animations')}{' '}
         <a href="https://oss.exercisedb.dev/docs" target="_blank" rel="noreferrer">
           ExerciseDB / AscendAPI
         </a>
@@ -38,6 +41,7 @@ function Attribution() {
 // Gäste (Login, Registrierung): Bildbereich und Formular, ohne App-Tabs.
 function Shell({ children }) {
   const { isAuthenticated } = useAuth();
+  const { t } = useTranslation();
 
   if (!isAuthenticated) {
     return (
@@ -47,17 +51,18 @@ function Shell({ children }) {
           <Brand to="/login" />
           <div className="auth-hero-content">
             <h1 className="auth-headline">
-              More than just a plan. <span>Your personal progress.</span>
+              {t('hero.title')} <span>{t('hero.highlight')}</span>
             </h1>
 
             <ul className="auth-benefits">
-              <li><CalendarDays size={24} aria-hidden="true" /> Personal training plan</li>
-              <li><TrendingUp size={24} aria-hidden="true" /> Track your progress</li>
-              <li><Target size={24} aria-hidden="true" /> Reach your goals</li>
+              <li><CalendarDays size={24} aria-hidden="true" /> {t('hero.plan')}</li>
+              <li><TrendingUp size={24} aria-hidden="true" /> {t('hero.progress')}</li>
+              <li><Target size={24} aria-hidden="true" /> {t('hero.goals')}</li>
             </ul>
           </div>
         </section>
         <div className="auth-panel">
+          <LanguageSwitch />
           <main className="auth-main">{children}</main>
           <Attribution />
         </div>
@@ -95,6 +100,11 @@ function WithPlans({ children }) {
   return <PlanProvider key={user?.userId ?? 'guest'}>{children}</PlanProvider>;
 }
 
+function NotFound() {
+  const { t } = useTranslation();
+  return <p>{t('notFound')}</p>;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -116,7 +126,7 @@ export default function App() {
               <Route path="/nutrition" element={<RequireAuth><NutritionPage /></RequireAuth>} />
               <Route path="/session/:id" element={<RequireAuth><SessionPage /></RequireAuth>} />
               <Route path="/session/:id/exercise/:exerciseId" element={<RequireAuth><ExercisePage /></RequireAuth>} />
-              <Route path="*" element={<p>Page not found.</p>} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Shell>
         </WithPlans>

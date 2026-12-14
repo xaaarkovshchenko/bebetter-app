@@ -1,0 +1,106 @@
+{
+  "memberSince": "Mitglied seit {{date}}",
+  "avatar": {
+    "change": "Avatar ändern",
+    "title": "Wähle deinen Avatar",
+    "photoSelected": "Dein Foto ist ausgewählt",
+    "upload": "Eigenes Foto hochladen",
+    "uploadHint": "JPG oder PNG. Wird quadratisch zugeschnitten und klein gespeichert.",
+    "another": "Tippen, um ein anderes zu wählen.",
+    "pickOurs": "Oder nimm einen von unseren",
+    "suggested": "Vorgeschlagene Avatare",
+    "presets": { "flame": "Flamme", "dumbbell": "Hantel", "bolt": "Blitz", "mountain": "Berg", "leaf": "Blatt",
+      "heart": "Herz", "kettlebell": "Kettlebell", "runner": "Läufer" }
+  },
+  "weight": {
+    "title": "Körpergewicht",
+    "log": "Gewicht eintragen",
+    "goalWeight": "Zielgewicht",
+    "goalLabel": "Zielgewicht ({{units}})",
+    "todayLabel": "Gewicht heute ({{units}})",
+    "goalHint": "Optional. Erscheint als gestrichelte Linie im Diagramm.",
+    "logHint": "Ein Eintrag pro Tag: Ein neuer Wert ersetzt den von heute. Er aktualisiert auch dein Profilgewicht und dein Kalorienziel.",
+    "removeGoal": "Ziel entfernen",
+    "goalShort": "Ziel {{value}}",
+    "toGo": "noch {{value}}",
+    "reached": "erreicht",
+    "setGoal": "Zielgewicht festlegen",
+    "setGoalOptional": "Zielgewicht festlegen (optional)",
+    "today": "heute",
+    "emptyTitle": "Noch kein Gewicht eingetragen",
+    "profileSays": "In deinem Profil stehen {{weight}}.",
+    "emptyText": "Trag dein Gewicht regelmäßig ein, um hier deinen Verlauf zu sehen.",
+    "noEntries": "Keine Einträge in diesem Zeitraum.",
+    "range": "Zeitraum",
+    "rangeChip": { "8w": "8 W", "3m": "3 M", "1y": "1 J", "all": "Alle" },
+    "rangeText": { "8w": "in 8 Wochen", "3m": "in 3 Monaten", "1y": "in 1 Jahr", "all": "insgesamt" },
+    "goalName": { "fat_loss": "Fettabbau", "muscle_gain": "Muskelaufbau" },
+    "colorNote": {
+      "good": "Grün, weil dein Ziel {{goal}} ist. Ein neuer Eintrag aktualisiert auch dein Profilgewicht.",
+      "bad": "Rot, weil dein Ziel {{goal}} ist. Ein neuer Eintrag aktualisiert auch dein Profilgewicht.",
+      "neutral": "Grau, weil dein Ziel {{goal}} ist. Ein neuer Eintrag aktualisiert auch dein Profilgewicht."
+    }
+  },
+  "photos": {
+    "title": "Fortschrittsfotos",
+    "count_one": "{{count}} Foto",
+    "count_other": "{{count}} Fotos",
+    "today": "Foto von heute",
+    "replaceToday": "Foto von heute ersetzen",
+    "replace": "Ersetzen",
+    "emptyTitle": "Noch keine Fotos",
+    "emptyText": "Ein Foto pro Tag zeigt deine Veränderung besser als jede Zahl. Nur du kannst sie sehen.",
+    "openAlbum": "Album öffnen",
+    "alt": "Fortschrittsfoto vom {{date}}",
+    "note": "Nur du kannst sie sehen. Mach so viele, wie du willst: Das letzte, das du heute wählst, bleibt.",
+    "albumIntro": "Ein Foto pro Tag. Du kannst es so oft versuchen, wie du willst: Das zuletzt gewählte bleibt. Nur du kannst sie sehen.",
+    "albumEmpty": "Dein erstes Foto startet das Album.",
+    "openPhoto": "Foto vom {{date}} öffnen",
+    "albumNote": "Tippe auf ein Foto, um es groß zu sehen oder zu löschen. Das Foto von heute kannst du ersetzen. Das Gewicht erscheint nur, wenn du an dem Tag eins eingetragen hast.",
+    "deleteConfirm": "Dieses Foto endgültig löschen?"
+  },
+  "numbers": {
+    "title": "Training in Zahlen",
+    "since": "seit deiner Anmeldung",
+    "weeksWith_one": "Woche mit BeBetter",
+    "weeksWith_other": "Wochen mit BeBetter",
+    "empty": "Deine Zahlen erscheinen nach deinem ersten Training: Trainings insgesamt, längste Serie und Gesamtvolumen.",
+    "goTraining": "Zu deinem Training",
+    "trainings_one": "Training insgesamt",
+    "trainings_other": "Trainings insgesamt",
+    "streakValue_one": "{{count}} Wo.",
+    "streakValue_other": "{{count}} Wo.",
+    "longestStreak": "Längste Serie",
+    "currentOnHome": "Aktuelle auf Start",
+    "volume": "Bewegtes Gesamtvolumen ≈",
+    "volumeNote_one": "Volumen = Gewicht × Wiederholungen × Sätze der Übungen mit Zusatzgewicht (Kurzhanteln pro Hand doppelt gezählt), geschätzt. {{count}} Woche seit deiner Anmeldung.",
+    "volumeNote_other": "Volumen = Gewicht × Wiederholungen × Sätze der Übungen mit Zusatzgewicht (Kurzhanteln pro Hand doppelt gezählt), geschätzt. {{count}} Wochen seit deiner Anmeldung."
+  },
+  "favorites": {
+    "title": "Lieblingsübungen",
+    "empty": "Noch keine Favoriten. Markiere Übungen im <link>Katalog</link> mit einem Stern.",
+    "all": "Alle im Katalog"
+  },
+  "data": {
+    "title": "Meine Daten",
+    "edit": "Daten bearbeiten",
+    "none": "Du hast noch kein Profil.",
+    "create": "Profil erstellen",
+    "level": "Level",
+    "newPlanFrom": "Neuer Plan ab {{date}}.",
+    "savedFrom": "Gespeichert. Dein neuer Plan beginnt am {{date}}.",
+    "note": "Das Gewicht wird unter Körpergewicht geführt. Änderungen gelten sofort für dein Kalorienziel und ab nächster Woche für deinen Trainingsplan."
+  },
+  "edit": {
+    "title": "Meine Daten bearbeiten",
+    "daysHint": "genau drei, mit einem Ruhetag dazwischen",
+    "when": "Dein Kalorienziel nutzt die neuen Werte sofort. Ziel, Level, Trainingstage, Ausstattung und Körperdaten ändern deinen Trainingsplan ab nächster Woche; die aktuelle Woche bleibt, wie sie ist.",
+    "scheduled": "Neuer Plan ist bereits ab {{date}} geplant.",
+    "confirm": "Ich habe verstanden, wann die Änderungen gelten."
+  },
+  "design": {
+    "title": "Design",
+    "active": "Aktiv",
+    "soon": "Weitere Designs folgen bald."
+  }
+}

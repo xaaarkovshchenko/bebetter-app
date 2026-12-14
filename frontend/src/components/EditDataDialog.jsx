@@ -2,24 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { profileErrors, profileBody } from '../utils/validation.js';
 import FormErrors from './FormErrors.jsx';
-import { FIELD_LABELS } from './ProfileFields.jsx';
+import { useTranslation } from 'react-i18next';
+import { formatDate } from '../utils/locale.js';
 
-const DAYS = [['MON', 'Mon'], ['TUE', 'Tue'], ['WED', 'Wed'], ['THU', 'Thu'], ['FRI', 'Fri'], ['SAT', 'Sat'], ['SUN', 'Sun']];
+const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+// Werte je Auswahl; die Texte stehen in common.json (z. B. goal.fat_loss, level.beginner)
 const CHOICES = {
-  gender: [['male', 'Male'], ['female', 'Female'], ['diverse', 'Diverse']],
-  goal: [['muscle_gain', 'Muscle gain'], ['fat_loss', 'Fat loss'], ['health', 'Health']],
-  fitnessLevel: [['beginner', 'Beginner'], ['advanced', 'Advanced']],
-  equipment: [['gym', 'Gym'], ['home', 'Home (dumbbells)'], ['bodyweight', 'Bodyweight only']],
+  gender: ['male', 'female', 'diverse'],
+  goal: ['muscle_gain', 'fat_loss', 'health'],
+  fitnessLevel: ['beginner', 'advanced'],
+  equipment: ['gym', 'home', 'bodyweight'],
 };
+const TEXT_KEY = { gender: 'gender', goal: 'goal', fitnessLevel: 'level', equipment: 'equipment' };
 
 function Chips({ name, label, value, change }) {
+  const { t } = useTranslation();
   return (
     <fieldset className="edit-field">
       <legend>{label}</legend>
       <div className="option-chips">
-        {CHOICES[name].map(([v, text]) => (
+        {CHOICES[name].map(v => (
           <button key={v} type="button" className={`option-chip${value === v ? ' is-active' : ''}`}
-            aria-pressed={value === v} onClick={() => change(name, v)}>{text}</button>
+            aria-pressed={value === v} onClick={() => change(name, v)}>{t(`${TEXT_KEY[name]}.${v}`)}</button>
         ))}
       </div>
     </fieldset>
@@ -29,6 +33,7 @@ function Chips({ name, label, value, change }) {
 /** Fenster „Edit data“: Werte als Chips statt Auswahllisten; Gewicht in der gewählten Einheit. */
 // Das Gewicht wird unter „Body weight“ eingetragen und hier unverändert mitgeschickt.
 export default function EditDataDialog({ initial, nextPlanFrom, save, close }) {
+  const { t } = useTranslation('profile');
   const dialog = useRef(null);
   const [form, setForm] = useState(initial);
   const [confirmed, setConfirmed] = useState(false);
@@ -64,7 +69,7 @@ export default function EditDataDialog({ initial, nextPlanFrom, save, close }) {
     setFields(errors);
     if (Object.keys(errors).length) return;
     if (!confirmed) {
-      setMessage('Please confirm that plan changes apply from next week.');
+      setMessage('Please confirm that plan changes apply from next week.');   // übersetzt in FormErrors
       return;
     }
     setBusy(true);
@@ -82,45 +87,45 @@ export default function EditDataDialog({ initial, nextPlanFrom, save, close }) {
     <dialog ref={dialog} className="exercise-modal edit-modal" onCancel={close} aria-labelledby="edit-title">
       <form onSubmit={submit} noValidate>
         <div className="modal-head">
-          <h2 id="edit-title">Edit my data</h2>
-          <button type="button" className="icon-button" onClick={close} aria-label="Close"><X size={20} aria-hidden="true" /></button>
+          <h2 id="edit-title">{t('edit.title')}</h2>
+          <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}><X size={20} aria-hidden="true" /></button>
         </div>
         <fieldset className="edit-body" disabled={busy}>
-          <FormErrors message={message} fields={fields} labels={FIELD_LABELS} />
+          <FormErrors message={message} fields={fields} />
           <div className="edit-numbers">
-            <label>Age (years)
+            <label>{t('common:fields.ageYears')}
               <input inputMode="numeric" value={form.age} aria-invalid={Boolean(fields.age)}
                 onChange={e => change('age', e.target.value)} />
             </label>
-            <label>Height (cm)
+            <label>{t('common:fields.heightCm')}
               <input inputMode="numeric" value={form.height} aria-invalid={Boolean(fields.height)}
                 onChange={e => change('height', e.target.value)} />
             </label>
           </div>
-          <Chips name="gender" label="Gender" value={form.gender} change={change} />
-          <Chips name="goal" label="Goal" value={form.goal} change={change} />
-          <Chips name="fitnessLevel" label="Fitness level" value={form.fitnessLevel} change={change} />
-          <Chips name="equipment" label="Equipment" value={form.equipment} change={change} />
+          <Chips name="gender" label={t('common:fields.gender')} value={form.gender} change={change} />
+          <Chips name="goal" label={t('common:fields.goal')} value={form.goal} change={change} />
+          <Chips name="fitnessLevel" label={t('common:fields.fitnessLevel')} value={form.fitnessLevel} change={change} />
+          <Chips name="equipment" label={t('common:fields.equipment')} value={form.equipment} change={change} />
           <fieldset className="edit-field">
-            <legend>Training days <small>exactly three, with a rest day in between</small></legend>
+            <legend>{t('common:fields.trainingDays')} <small>{t('edit.daysHint')}</small></legend>
             <div className="option-chips">
-              {DAYS.map(([d, text]) => (
+              {DAYS.map(d => (
                 <button key={d} type="button" className={`option-chip${form.trainingDays.includes(d) ? ' is-active' : ''}`}
-                  aria-pressed={form.trainingDays.includes(d)} onClick={() => toggleDay(d)}>{text}</button>
+                  aria-pressed={form.trainingDays.includes(d)} onClick={() => toggleDay(d)}>{t(`common:dayShort.${d}`)}</button>
               ))}
             </div>
           </fieldset>
-          <p className="dash-muted">Your calorie target uses the new values right away. Goal, level, training days,
-            equipment and body data change your training plan from next week; the current week stays as it is.</p>
-          {nextPlanFrom && <p className="dash-muted">New plan already scheduled from {nextPlanFrom}.</p>}
+          <p className="dash-muted">{t('edit.when')}</p>
+          {nextPlanFrom && <p className="dash-muted">{t('edit.scheduled', {
+            date: formatDate(nextPlanFrom, { day: 'numeric', month: 'short', year: 'numeric' }) })}</p>}
           <label>
             <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
-            I understand when the changes take effect.
+            {t('edit.confirm')}
           </label>
         </fieldset>
         <div className="modal-foot">
-          <button type="button" className="btn-secondary" onClick={close}>Cancel</button>
-          <button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Save changes'}</button>
+          <button type="button" className="btn-secondary" onClick={close}>{t('common:cancel')}</button>
+          <button type="submit" className="btn-primary" disabled={busy}>{busy ? t('common:saving') : t('common:saveChanges')}</button>
         </div>
       </form>
     </dialog>

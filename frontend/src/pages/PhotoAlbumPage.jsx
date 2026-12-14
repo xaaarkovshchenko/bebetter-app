@@ -7,13 +7,16 @@ import { loadAccount } from '../api/account.js';
 import { formatWeight } from '../utils/units.js';
 import { saveImage } from '../utils/photo.js';
 import { shortDay, usePhotoUpload } from '../components/BodyCards.jsx';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
+import { formatDate } from '../utils/locale.js';
 
-const longDay = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB',
-  { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const longDay = iso => formatDate(iso, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 // Großansicht eines Fotos mit Löschen (und Ersetzen, wenn es das Foto von heute ist)
 function PhotoViewer({ photo, today, weight, units, replace, remove, close }) {
   const { authorized } = useAuth();
+  const { t } = useTranslation('profile');
   const dialog = useRef(null);
   const [full, setFull] = useState(null);
   const [confirm, setConfirm] = useState(false);
@@ -40,29 +43,29 @@ function PhotoViewer({ photo, today, weight, units, replace, remove, close }) {
           <h2 id="photo-title">{longDay(photo.date)}</h2>
           {weight != null && <p className="stats-sub">{formatWeight(weight, units)}</p>}
         </div>
-        <button type="button" className="icon-button" onClick={close} aria-label="Close"><X size={20} aria-hidden="true" /></button>
+        <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}><X size={20} aria-hidden="true" /></button>
       </div>
       <div className="photo-large">
-        <img src={full || photo.thumbnail} alt={`Progress photo ${longDay(photo.date)}`} />
+        <img src={full || photo.thumbnail} alt={t('photos.alt', { date: longDay(photo.date) })} />
       </div>
-      {error && <p role="alert" className="photo-error">{error}</p>}
+      {error && <p role="alert" className="photo-error">{tMessage(error)}</p>}
       <div className="modal-foot">
         {!confirm ? (
           <>
             <button type="button" className="btn-danger" onClick={() => setConfirm(true)}>
-              <Trash2 size={16} aria-hidden="true" />Delete</button>
+              <Trash2 size={16} aria-hidden="true" />{t('common:delete')}</button>
             <button type="button" className="btn-secondary photo-download" disabled={!full}
               onClick={() => saveImage(full, `bebetter-progress-${photo.date}.jpg`)}>
-              <Download size={16} aria-hidden="true" />{full ? 'Download' : 'Loading...'}</button>
+              <Download size={16} aria-hidden="true" />{full ? t('common:download') : t('common:loading')}</button>
             {photo.date === today && (
-              <button type="button" className="btn-primary" onClick={replace}><Camera size={16} aria-hidden="true" />Replace</button>
+              <button type="button" className="btn-primary" onClick={replace}><Camera size={16} aria-hidden="true" />{t('photos.replace')}</button>
             )}
           </>
         ) : (
           <>
-            <span className="catalog-today-note">Delete this photo for good?</span>
-            <button type="button" className="btn-secondary" onClick={() => setConfirm(false)}>Cancel</button>
-            <button type="button" className="btn-danger" onClick={remove}>Delete</button>
+            <span className="catalog-today-note">{t('photos.deleteConfirm')}</span>
+            <button type="button" className="btn-secondary" onClick={() => setConfirm(false)}>{t('common:cancel')}</button>
+            <button type="button" className="btn-danger" onClick={remove}>{t('common:delete')}</button>
           </>
         )}
       </div>
@@ -72,6 +75,7 @@ function PhotoViewer({ photo, today, weight, units, replace, remove, close }) {
 
 export default function PhotoAlbumPage() {
   const { user, authorized } = useAuth();
+  const { t } = useTranslation('profile');
   const [data, setData] = useState(null);
   const [weights, setWeights] = useState({});
   const [units, setUnits] = useState('kg');
@@ -93,29 +97,28 @@ export default function PhotoAlbumPage() {
   return (
     <div className="dashboard album-page">
       <header className="settings-head">
-        <Link className="back-link" to="/profile"><ArrowLeft size={18} aria-hidden="true" />Profile</Link>
+        <Link className="back-link" to="/profile"><ArrowLeft size={18} aria-hidden="true" />{t('common:nav.profile')}</Link>
         <div className="album-title">
-          <h1 className="dash-title">Progress photos</h1>
+          <h1 className="dash-title">{t('photos.title')}</h1>
           <button type="button" className="btn-primary" disabled={upload.busy || !data} onClick={upload.open}>
-            <Camera size={18} aria-hidden="true" />{upload.busy ? 'Saving...' : hasToday ? 'Replace today\'s photo' : 'Today\'s photo'}
+            <Camera size={18} aria-hidden="true" />{upload.busy ? t('common:saving') : hasToday ? t('photos.replaceToday') : t('photos.today')}
           </button>
         </div>
-        <p className="dash-muted">One photo per day. You can try as often as you like, the last one you pick is kept.
-          Only you can see them.</p>
+        <p className="dash-muted">{t('photos.albumIntro')}</p>
       </header>
-      {upload.error && <p role="alert" className="dash-status">{upload.error}</p>}
-      {error && <p role="alert" className="dash-status">{error}</p>}
-      {!data && !error && <p className="dash-status">Loading...</p>}
+      {upload.error && <p role="alert" className="dash-status">{tMessage(upload.error)}</p>}
+      {error && <p role="alert" className="dash-status">{tMessage(error)}</p>}
+      {!data && !error && <p className="dash-status">{t('common:loading')}</p>}
       {data && data.photos.length === 0 && (
-        <div className="profile-empty album-empty"><strong>No photos yet</strong>
-          <p>Your first photo starts the album.</p></div>
+        <div className="profile-empty album-empty"><strong>{t('photos.emptyTitle')}</strong>
+          <p>{t('photos.albumEmpty')}</p></div>
       )}
       {data && data.photos.length > 0 && (
         <ul className="album-grid">
           {data.photos.map(p => (
             <li key={p.date}>
               <button type="button" className="photo-tile" onClick={() => setOpen(p)}
-                aria-label={`Open photo of ${longDay(p.date)}`}>
+                aria-label={t('photos.openPhoto', { date: longDay(p.date) })}>
                 <img src={p.thumbnail} alt="" />
                 <span className="photo-date">{shortDay(p.date)}{weights[p.date] != null
                   ? ` · ${formatWeight(weights[p.date], units)}` : ''}</span>
@@ -125,8 +128,7 @@ export default function PhotoAlbumPage() {
         </ul>
       )}
       {data && data.photos.length > 0 && (
-        <p className="chart-note album-note">Tap a photo to view it large or delete it. Today's photo can be replaced.
-          The weight shows only if you logged one that day.</p>
+        <p className="chart-note album-note">{t('photos.albumNote')}</p>
       )}
       {open && (
         <PhotoViewer photo={open} today={data.today} weight={weights[open.date]} units={units}

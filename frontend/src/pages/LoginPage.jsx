@@ -7,9 +7,11 @@ import { useSearchParams } from 'react-router-dom';
 import { openAdmin } from '../api/adminSso.js';
 import { Lock, Mail } from 'lucide-react';
 import AuthField from '../components/AuthField.jsx';
+import { useTranslation } from 'react-i18next';
 // KI-Log Nr. 9, 11, 13, 19
 export default function LoginPage() {
     const { login } = useAuth()
+    const { t } = useTranslation('auth')
     const navigate = useNavigate()
     const location = useLocation()
     const justRegistered = location.state?.registered === true
@@ -63,16 +65,16 @@ export default function LoginPage() {
     return (
         <section className="card auth-card">
             <header className="auth-card-header">
-                <h2>Log in</h2>
-                <p>Welcome back. Log in to continue with your plan.</p>
+                <h2>{t('login.title')}</h2>
+                <p>{t('login.intro')}</p>
             </header>
 
-            {params.get('loggedOut') === '1' && <p role="status">Admin logged out.</p>}
-            {params.get('adminError') === '1' && (<p role="alert">Admin login failed. Please log in again.</p>)}
+            {params.get('loggedOut') === '1' && <p role="status">{t('login.adminLoggedOut')}</p>}
+            {params.get('adminError') === '1' && (<p role="alert">{t('login.adminFailed')}</p>)}
 
             {justRegistered && (
                 <p className="success">
-                    Your account has been created. Please log in.
+                    {t('login.registered')}
                 </p>
             )}
 
@@ -81,36 +83,36 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} noValidate>
                 <fieldset disabled={busy}>
                     <AuthField
-                        label="Email"
+                        label={t('common:fields.email')}
                         icon={Mail}
                         type="email"
                         value={form.email}
                         onChange={update('email')}
                         autoComplete="email"
-                        placeholder="you@example.com"
+                        placeholder={t('emailPlaceholder')}
                         aria-invalid={Boolean(fields.email)}
                     />
 
                     <AuthField
-                        label="Password"
+                        label={t('common:fields.password')}
                         icon={Lock}
                         type="password"
                         reveal
                         value={form.password}
                         onChange={update('password')}
                         autoComplete="current-password"
-                        placeholder="Your password"
+                        placeholder={t('login.passwordPlaceholder')}
                         aria-invalid={Boolean(fields.password)}
                     />
 
                     <button type="submit" className="btn-primary auth-submit">
-                        {busy ? 'Logging in …' : 'Log in'}
+                        {busy ? t('login.busy') : t('login.submit')}
                     </button>
                 </fieldset>
             </form>
 
             <p className="auth-switch">
-                No account yet? <Link to="/register">Sign up</Link>
+                {t('login.noAccount')} <Link to="/register">{t('register.title')}</Link>
             </p>
         </section>
     )
