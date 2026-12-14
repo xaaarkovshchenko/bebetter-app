@@ -5,34 +5,11 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { deletePhoto, loadPhoto, loadPhotos, loadWeights } from '../api/body.js';
 import { loadAccount } from '../api/account.js';
 import { formatWeight } from '../utils/units.js';
+import { saveImage } from '../utils/photo.js';
 import { shortDay, usePhotoUpload } from '../components/BodyCards.jsx';
 
 const longDay = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB',
   { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-
-// Foto speichern: auf dem Handy über das Teilen-Menü („Bild sichern“), sonst als Datei-Download
-async function downloadPhoto(dataUrl, date) {
-  const name = `bebetter-progress-${date}.jpg`;
-  const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-  if (touch && navigator.canShare) {
-    try {
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], name, { type: 'image/jpeg' });
-      if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        return;
-      }
-    } catch (e) {
-      if (e?.name === 'AbortError') return;   // Nutzer hat das Teilen-Menü geschlossen
-    }
-  }
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
 
 // Großansicht eines Fotos mit Löschen (und Ersetzen, wenn es das Foto von heute ist)
 function PhotoViewer({ photo, today, weight, units, replace, remove, close }) {
@@ -75,7 +52,7 @@ function PhotoViewer({ photo, today, weight, units, replace, remove, close }) {
             <button type="button" className="btn-danger" onClick={() => setConfirm(true)}>
               <Trash2 size={16} aria-hidden="true" />Delete</button>
             <button type="button" className="btn-secondary photo-download" disabled={!full}
-              onClick={() => downloadPhoto(full, photo.date)}>
+              onClick={() => saveImage(full, `bebetter-progress-${photo.date}.jpg`)}>
               <Download size={16} aria-hidden="true" />{full ? 'Download' : 'Loading...'}</button>
             {photo.date === today && (
               <button type="button" className="btn-primary" onClick={replace}><Camera size={16} aria-hidden="true" />Replace</button>

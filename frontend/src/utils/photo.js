@@ -83,3 +83,28 @@ export async function progressPhoto(file) {
     return null;
   }
 }
+
+// Bild speichern: auf dem Handy über das Teilen-Menü („Bild sichern“), sonst als Datei-Download
+export async function saveImage(url, name) {
+  const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  if (touch && navigator.canShare) {
+    try {
+      const blob = await (await fetch(url)).blob();
+      const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+    } catch (e) {
+      if (e?.name === 'AbortError') return;   // Nutzer hat das Teilen-Menü geschlossen
+    }
+  }
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+export const fileSlug = text => (text || 'meal').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'meal';
