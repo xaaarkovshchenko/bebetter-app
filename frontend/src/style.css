@@ -1644,3 +1644,6 @@ span.alternative-thumb { background: var(--color-border); }
 @media (max-width: 599px) {
   .weight-chart .chart-label { font-size: 17px; }
 }
+.sidebar-avatar { flex: none; display: block; border-radius: 50%; }
+.sidebar-avatar .profile-avatar { border-width: 2px; }
+.sidebar-avatar:hover .profile-avatar { box-shadow: 0 0 0 2px var(--color-accent-muted); }

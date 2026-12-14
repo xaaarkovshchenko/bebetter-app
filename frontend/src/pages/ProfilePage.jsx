@@ -143,7 +143,7 @@ function MyData({ state, units, edit }) {
 }
 
 export default function ProfilePage() {
-  const { user, authorized } = useAuth();
+  const { user, authorized, setAvatar } = useAuth();
   const [account, setAccount] = useLoad(() => loadAccount(authorized), [user.userId]);
   const [profile, setProfile] = useLoad(() => loadProfile(authorized), [user.userId]);
   const [summary] = useLoad(() => loadTrainingSummary(authorized), [user.userId]);
@@ -155,7 +155,9 @@ export default function ProfilePage() {
   const name = account.data?.name ?? user.name;
 
   async function saveAvatar(choice) {
-    setAccount(await updateAvatar(authorized, choice));
+    const data = await updateAvatar(authorized, choice);
+    setAccount(data);
+    setAvatar({ userId: user.userId, avatarPreset: data.avatarPreset, avatarImage: data.avatarImage });
   }
 
   async function saveData(body) {

@@ -1,6 +1,9 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Apple, BookOpen, Dumbbell, House, LogOut, Trophy, User } from 'lucide-react';
+import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { loadAccount } from '../api/account.js';
+import Avatar from './Avatar.jsx';
 
 // Hauptbereiche der App
 const ITEMS = [
@@ -50,7 +53,17 @@ function NavLinks({ path }) {
 
 // Desktop
 export default function AppNav() {
-  const { user, logout } = useAuth();
+  const { user, logout, authorized, avatar, setAvatar } = useAuth();
+
+  // Eigener Avatar (Bild oder gezeichneter Avatar) einmal je Anmeldung laden
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+    loadAccount(authorized)
+      .then(a => { if (active) setAvatar({ userId: user.userId, avatarPreset: a.avatarPreset, avatarImage: a.avatarImage }); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [user?.userId]);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const initial = (user?.name || '').trim().charAt(0).toUpperCase() || '?';
@@ -74,7 +87,9 @@ export default function AppNav() {
           <NavLinks path={pathname} />
         </nav>
         <div className="sidebar-user">
-          <span className="avatar" aria-hidden="true">{initial}</span>
+          {avatar?.userId === user?.userId && (avatar.avatarPreset || avatar.avatarImage)
+            ? <Link to="/profile" className="sidebar-avatar" aria-label="Profile"><Avatar account={avatar} name={user?.name} size={40} /></Link>
+            : <span className="avatar" aria-hidden="true">{initial}</span>}
           <span className="sidebar-user-name">{user?.name}</span>
           {logoutButton}
         </div>

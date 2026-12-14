@@ -40,6 +40,8 @@ function writeSession(value) {
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(readSession)
     const [storageWarning, setStorageWarning] = useState('')
+    // Avatar für die Seitenleiste (nicht im Browser gespeichert, wird bei Bedarf vom Server geladen)
+    const [avatar, setAvatar] = useState(null)
 
     function changeUser(value) {
         setUser(value)
@@ -108,6 +110,8 @@ export function AuthProvider({ children }) {
         authorized,
         markProfileCompleted,
         updateUser,
+        avatar,
+        setAvatar,
     }
 
     return (
