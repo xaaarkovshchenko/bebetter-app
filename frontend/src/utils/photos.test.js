@@ -23,30 +23,3 @@ test('photoErrorMessage explains limit and missing setup', () => {
   assert.equal(photoErrorMessage({ status: 503, message: 'Photo search is not set up.' }), 'Photo search is not set up.');
   assert.match(photoErrorMessage({}), /failed/);
 });
-
-import { loadMotivationPhoto, saveMotivationPhoto } from './photos.js';
-
-function memoryStorage() {
-  const data = new Map();
-  return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
-}
-
-test('motivation photo is stored per user and can be removed', () => {
-  const s = memoryStorage();
-  const photo = { id: 1, medium: 'https://images.pexels.com/m.jpg', large: 'https://images.pexels.com/l.jpg',
-    photographer: 'Jane', extra: 'dropped' };
-  saveMotivationPhoto(s, 7, photo);
-  assert.deepEqual(loadMotivationPhoto(s, 7),
-    { id: 1, medium: 'https://images.pexels.com/m.jpg', large: 'https://images.pexels.com/l.jpg', photographer: 'Jane' });
-  assert.equal(loadMotivationPhoto(s, 8), null);
-  saveMotivationPhoto(s, 7, null);
-  assert.equal(loadMotivationPhoto(s, 7), null);
-});
-
-test('broken or non-https stored data is ignored', () => {
-  const s = memoryStorage();
-  s.setItem('bebetter.motivationPhoto.1', '{oops');
-  assert.equal(loadMotivationPhoto(s, 1), null);
-  s.setItem('bebetter.motivationPhoto.1', JSON.stringify({ medium: 'javascript:alert(1)' }));
-  assert.equal(loadMotivationPhoto(s, 1), null);
-});

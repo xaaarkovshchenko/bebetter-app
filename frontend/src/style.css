@@ -1434,27 +1434,3 @@ span.alternative-thumb { background: var(--color-border); }
 .photo-search-empty, .photo-provider { margin: 0; color: var(--color-muted); font-size: 0.875rem; }
 .photo-provider a { color: var(--color-accent); }
 .photo-search .search-row { align-items: center; }
-
-/* Startseite: Motivationsbild (Pexels), volle Breite unter dem Kopf */
-.motivation-card { padding: 0; overflow: hidden; gap: 0; }
-.motivation-empty { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
-.motivation-hero { position: relative; }
-.motivation-photo img { aspect-ratio: 21 / 8; max-height: 300px; border-radius: 0; }
-.motivation-photo figcaption { position: absolute; right: var(--space-3); bottom: var(--space-2); padding: 2px 8px; color: #e8edf1; background: rgba(8, 13, 18, 0.6); border-radius: 999px; }
-.motivation-photo figcaption a { color: #fff; }
-.motivation-top { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: linear-gradient(180deg, rgba(8, 13, 18, 0.7) 0%, rgba(8, 13, 18, 0) 100%); }
-.motivation-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
-.motivation-actions { display: flex; gap: var(--space-2); }
-.motivation-action { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; font-size: 0.85rem; background: rgba(16, 25, 34, 0.85); }
-.motivation-action.icon-only { padding: 6px 10px; }
-.motivation-empty .motivation-action { background: var(--color-surface-raised); }
-.motivation-picker { padding: var(--space-4) var(--space-5) var(--space-5); border-top: 1px solid var(--color-border); }
-@media (max-width: 599px) {
-  .motivation-photo img { aspect-ratio: 16 / 9; }
-  .motivation-empty { padding: var(--space-4); }
-  .motivation-picker { padding: var(--space-4); }
-  .motivation-picker .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-}
-@media (min-width: 1100px) {
-  .motivation-card { grid-column: 1 / -1; }
-}
