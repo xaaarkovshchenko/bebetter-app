@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dumbbell, Target, User, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { muscleGroupName } from '../utils/planSummary.js';
+import { equipmentName } from '../utils/catalogFilter.js';
 
 // Ausführungsschritte aus ExerciseDB (englisch)
 export function Instructions({ steps }) {
+  const { t } = useTranslation('training');
   if (!steps?.length) return null;
   return (
     <section className="modal-instructions">
-      <h3>How to do it</h3>
+      <h3>{t('exercise.howTo')}</h3>
       <ol>{steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
     </section>
   );
@@ -16,6 +19,7 @@ export function Instructions({ steps }) {
 // KI-Log Nr. 27
 // Natives dialog: Schließen per Button oder Escape
 export default function ExerciseModal({ exercise, close }) {
+  const { t } = useTranslation('training');
   const dialog = useRef(null);
   const [broken, setBroken] = useState(false);
 
@@ -34,28 +38,25 @@ export default function ExerciseModal({ exercise, close }) {
   return (
     <dialog ref={dialog} className="exercise-modal" onCancel={close} aria-labelledby="exercise-title">
       <div className="modal-head">
-        <h2 id="exercise-title">{exercise.name || 'Exercise details not available'}</h2>
-        <button type="button" className="icon-button" onClick={close} aria-label="Close">
+        <h2 id="exercise-title">{exercise.name || t('modal.unavailable')}</h2>
+        <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}>
           <X size={20} aria-hidden="true" />
         </button>
       </div>
       <ul className="modal-facts">
-        <li><User size={20} aria-hidden="true" /><span>Muscle group:</span> {muscleGroupName(exercise.bodyPart)}</li>
-        <li><Target size={20} aria-hidden="true" /><span>Weight means:</span> {{
-          TOTAL: 'total weight', PER_HAND: 'per dumbbell / per side',
-          ASSISTED: 'assistance (more = easier)', BODYWEIGHT: 'no extra weight',
-        }[exercise.loadType] || 'total weight'}</li>
-        <li><Dumbbell size={20} aria-hidden="true" className="icon-dumbbell" /><span>Equipment:</span> {exercise.equipment || <span>Not available</span>}</li>
+        <li><User size={20} aria-hidden="true" /><span>{t('exercise.muscleGroup')}:</span> {muscleGroupName(exercise.bodyPart)}</li>
+        <li><Target size={20} aria-hidden="true" /><span>{t('modal.weightMeans')}:</span> {t(`modal.load.${['TOTAL', 'PER_HAND', 'ASSISTED', 'BODYWEIGHT'].includes(exercise.loadType) ? exercise.loadType : 'TOTAL'}`)}</li>
+        <li><Dumbbell size={20} aria-hidden="true" className="icon-dumbbell" /><span>{t('exercise.equipment')}:</span> {equipmentName(exercise.equipment) || <span>{t('exercise.notAvailable')}</span>}</li>
       </ul>
       <div className={`modal-media${hasImage ? '' : ' is-empty'}`}>
         {hasImage
-          ? <img src={exercise.imageUrl} alt={exercise.name || 'Exercise'}
+          ? <img src={exercise.imageUrl} alt={exercise.name || t('exercise.fallbackShort')}
               onError={() => setBroken(true)} />
-          : <p>No image available.</p>}
+          : <p>{t('modal.noImage')}</p>}
       </div>
       <Instructions steps={exercise.instructions} />
       <div className="modal-foot">
-        <button type="button" className="btn-primary" onClick={close}>Close</button>
+        <button type="button" className="btn-primary" onClick={close}>{t('common:close')}</button>
       </div>
     </dialog>
   );

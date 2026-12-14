@@ -1,0 +1,98 @@
+{
+  "hello": "Hallo {{name}},",
+  "helloAnon": "Hallo,",
+  "goal": "Ziel: {{goal}}",
+  "thousand": "k",
+  "status": {
+    "today": "Einheit {{label}} heute",
+    "next": "Als Nächstes: Einheit {{label}}, {{weekday}}"
+  },
+  "strength": {
+    "title": "Kraftverlauf",
+    "error": "Dein Kraftverlauf ist gerade nicht verfügbar.",
+    "empty": "Dein Kraftverlauf erscheint, sobald du in zwei verschiedenen Wochen Gewichte eingetragen hast.",
+    "note": "Bester Satz pro Woche, bewertet nach Gewicht × (1 + Wdh. ÷ 30), in kg."
+  },
+  "calories": {
+    "chartLabel_one": "Kalorien des letzten Tages",
+    "chartLabel_other": "Kalorien der letzten {{count}} Tage",
+    "target": "Ziel {{value}} kcal",
+    "burnedTitle": "≈ {{value}} kcal im Training verbrannt (Schätzung)",
+    "title": "Kalorien – letzte 7 Tage",
+    "error": "Dein Kalorienverlauf ist gerade nicht verfügbar.",
+    "eaten": "Gegessen",
+    "burned": "Verbrannt (Training)",
+    "estimate": "kcal, Schätzung",
+    "balance": "Gegessen − verbrannt",
+    "logMeals": "Trage deine Mahlzeiten ein, um deine Kalorien der letzten 7 Tage zu sehen.",
+    "noteTarget": "Gestrichelte Linie: dein Tagesziel. Gestreifte Balken liegen darüber.",
+    "noteBurned": "Dünne orange Balken: im Training verbrannte Kalorien.",
+    "noteEstimate": "Die Trainingskalorien sind eine Schätzung (MET × Körpergewicht × Zeit, ±20 %) und enthalten deinen Grundumsatz nicht.",
+    "noteShort": "Die Trainingskalorien sind eine Schätzung (MET × Körpergewicht × Zeit, ±20 %)."
+  },
+  "next": {
+    "title": "Nächstes Training",
+    "allRecorded": "Alle Einheiten sind eingetragen",
+    "none": "Keine Einheit zum Starten",
+    "allRecordedText": "Für jede Einheit dieser Woche gibt es ein gespeichertes Ergebnis.",
+    "noneText": "Öffne den Trainingsplan, um deine Einheiten zu sehen.",
+    "viewPlan": "Trainingsplan ansehen",
+    "viewSession": "Einheit ansehen",
+    "continue": "Training fortsetzen",
+    "start": "Training starten",
+    "today": "Heute",
+    "exercises_one": "{{count}} Übung",
+    "exercises_other": "{{count}} Übungen",
+    "minutes": "~{{count}} Min.",
+    "stillOpen": "Noch offen. Du kannst sie bis Sonntag eintragen.",
+    "carried": "Aus der letzten Woche übernommen (es wurde nichts eingetragen)."
+  },
+  "nutrition": {
+    "title": "Ernährung heute",
+    "unreachable": "Der Ernährungsdienst ist gerade nicht erreichbar.",
+    "setup": "Richte deine Ernährung einmal ein, um hier Kalorien und Makros zu sehen.",
+    "open": "Ernährung öffnen",
+    "setupButton": "Ernährung einrichten",
+    "ringLabel": "{{eaten}} von {{goal}} kcal gegessen",
+    "left": "kcal übrig",
+    "over": "kcal drüber",
+    "snap": "Mahlzeit fotografieren",
+    "mealsToday": "Heute eingetragene Mahlzeiten"
+  },
+  "macro": {
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett"
+  },
+  "week": {
+    "title": "Diese Woche",
+    "rest": "Ruhetag",
+    "ringLabel": "{{done}} von {{total}} Übungen eingetragen",
+    "exercisesWord": "Übungen",
+    "sessionsDone": "{{done}} von {{total}} Einheiten geschafft"
+  },
+  "bests": {
+    "all": "Alle Rekorde",
+    "title": "Neue Rekorde diese Woche",
+    "error": "Deine Rekorde konnten gerade nicht geladen werden.",
+    "empty": "Diese Woche noch kein neuer Rekord. Übertriff ein früheres Ergebnis, dann erscheint es hier.",
+    "newBest": "Neuer Rekord",
+    "first": "Erstes Ergebnis"
+  },
+  "muscles": {
+    "title": "Sätze pro Muskelgruppe diese Woche",
+    "note": "Eingetragene Sätze von den geplanten Sätzen dieser Woche."
+  },
+  "consistency": {
+    "title": "Regelmäßigkeit",
+    "error": "Dein Trainingsverlauf ist gerade nicht verfügbar.",
+    "note": "Trainingstage pro Woche",
+    "weekLabel": "Woche ab {{date}}: {{trained}} von {{planned}} Einheiten",
+    "streak_one": "{{count}} Woche in Folge",
+    "streak_other": "{{count}} Wochen in Folge",
+    "noStreak": "Noch keine Serie",
+    "all": "Alle Einheiten trainiert",
+    "train": "Trainiere alle Einheiten einer Woche",
+    "chartNote": "Trainingstage pro Woche (Umriss: geplante Einheiten)."
+  }
+}

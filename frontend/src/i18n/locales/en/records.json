@@ -1,0 +1,25 @@
+{
+  "title": "Personal bests",
+  "intro": {
+    "e1rm": "Your best set per exercise, rated by weight × (1 + reps ÷ 30). Bodyweight exercises: most repetitions.",
+    "weight": "Your heaviest set per exercise. Bodyweight exercises: most repetitions."
+  },
+  "search": "Search your exercises",
+  "sort": {
+    "label": "Sort",
+    "most": "Most trained",
+    "recent": "Recently trained",
+    "name": "Name A–Z"
+  },
+  "loading": "Loading results...",
+  "empty": "No results yet. Enter your best set after each exercise and your personal bests will appear here.",
+  "trainings_one": "{{count}} training",
+  "trainings_other": "{{count}} trainings",
+  "recordLabel": "Record: {{result}}",
+  "assistance": "assistance",
+  "other": {
+    "heaviest": "Heaviest",
+    "bestSet": "Best set"
+  },
+  "last": "Last"
+}

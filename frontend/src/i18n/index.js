@@ -3,22 +3,63 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { LANGUAGE_CODES, pickLanguage, setLanguage } from '../utils/locale.js';
+import en_common from './locales/en/common.json' with { type: 'json' };
+import en_auth from './locales/en/auth.json' with { type: 'json' };
+import en_onboarding from './locales/en/onboarding.json' with { type: 'json' };
+import en_settings from './locales/en/settings.json' with { type: 'json' };
+import en_profile from './locales/en/profile.json' with { type: 'json' };
+import en_messages from './locales/en/messages.json' with { type: 'json' };
+import en_training from './locales/en/training.json' with { type: 'json' };
+import en_home from './locales/en/home.json' with { type: 'json' };
+import en_records from './locales/en/records.json' with { type: 'json' };
+import en_catalog from './locales/en/catalog.json' with { type: 'json' };
+import de_common from './locales/de/common.json' with { type: 'json' };
+import de_auth from './locales/de/auth.json' with { type: 'json' };
+import de_onboarding from './locales/de/onboarding.json' with { type: 'json' };
+import de_settings from './locales/de/settings.json' with { type: 'json' };
+import de_profile from './locales/de/profile.json' with { type: 'json' };
+import de_messages from './locales/de/messages.json' with { type: 'json' };
+import de_training from './locales/de/training.json' with { type: 'json' };
+import de_home from './locales/de/home.json' with { type: 'json' };
+import de_records from './locales/de/records.json' with { type: 'json' };
+import de_catalog from './locales/de/catalog.json' with { type: 'json' };
+import ru_common from './locales/ru/common.json' with { type: 'json' };
+import ru_auth from './locales/ru/auth.json' with { type: 'json' };
+import ru_onboarding from './locales/ru/onboarding.json' with { type: 'json' };
+import ru_settings from './locales/ru/settings.json' with { type: 'json' };
+import ru_profile from './locales/ru/profile.json' with { type: 'json' };
+import ru_messages from './locales/ru/messages.json' with { type: 'json' };
+import ru_training from './locales/ru/training.json' with { type: 'json' };
+import ru_home from './locales/ru/home.json' with { type: 'json' };
+import ru_records from './locales/ru/records.json' with { type: 'json' };
+import ru_catalog from './locales/ru/catalog.json' with { type: 'json' };
+import uk_common from './locales/uk/common.json' with { type: 'json' };
+import uk_auth from './locales/uk/auth.json' with { type: 'json' };
+import uk_onboarding from './locales/uk/onboarding.json' with { type: 'json' };
+import uk_settings from './locales/uk/settings.json' with { type: 'json' };
+import uk_profile from './locales/uk/profile.json' with { type: 'json' };
+import uk_messages from './locales/uk/messages.json' with { type: 'json' };
+import uk_training from './locales/uk/training.json' with { type: 'json' };
+import uk_home from './locales/uk/home.json' with { type: 'json' };
+import uk_records from './locales/uk/records.json' with { type: 'json' };
+import uk_catalog from './locales/uk/catalog.json' with { type: 'json' };
 
 const STORAGE_KEY = 'bebetter.language';
 
-const files = import.meta.glob('./locales/*/*.json', { eager: true, import: 'default' });
-const resources = {};
-for (const [path, texts] of Object.entries(files)) {
-  const [, lng, ns] = path.match(/locales\/(\w+)\/(\w+)\.json$/);
-  (resources[lng] ??= {})[ns] = texts;
-}
+// Explizite Importe (statt import.meta.glob), damit auch die Tests unter Node die Texte nutzen können
+const resources = {
+  en: { common: en_common, auth: en_auth, onboarding: en_onboarding, settings: en_settings, profile: en_profile, messages: en_messages, training: en_training, home: en_home, records: en_records, catalog: en_catalog },
+  de: { common: de_common, auth: de_auth, onboarding: de_onboarding, settings: de_settings, profile: de_profile, messages: de_messages, training: de_training, home: de_home, records: de_records, catalog: de_catalog },
+  ru: { common: ru_common, auth: ru_auth, onboarding: ru_onboarding, settings: ru_settings, profile: ru_profile, messages: ru_messages, training: ru_training, home: ru_home, records: ru_records, catalog: ru_catalog },
+  uk: { common: uk_common, auth: uk_auth, onboarding: uk_onboarding, settings: uk_settings, profile: uk_profile, messages: uk_messages, training: uk_training, home: uk_home, records: uk_records, catalog: uk_catalog },
+};
 
 function storedLanguage() {
   try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
 }
 
 // Zuerst die zuletzt gewählte Sprache dieses Browsers, sonst die Browsersprache
-const initial = LANGUAGE_CODES.includes(storedLanguage())
+const initial = typeof window === 'undefined' ? 'en' : LANGUAGE_CODES.includes(storedLanguage())
   ? storedLanguage()
   : pickLanguage(typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]);
 

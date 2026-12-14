@@ -1,0 +1,98 @@
+{
+  "hello": "Hello {{name}},",
+  "helloAnon": "Hello,",
+  "goal": "Goal: {{goal}}",
+  "thousand": "k",
+  "status": {
+    "today": "Session {{label}} today",
+    "next": "Next: Session {{label}}, {{weekday}}"
+  },
+  "strength": {
+    "title": "Strength trend",
+    "error": "Your strength trend is not available right now.",
+    "empty": "Your strength trend appears once you have recorded weights in two different weeks.",
+    "note": "Best set per week, rated by weight × (1 + reps ÷ 30), in kg."
+  },
+  "calories": {
+    "chartLabel_one": "Calories of the last day",
+    "chartLabel_other": "Calories of the last {{count}} days",
+    "target": "target {{value}} kcal",
+    "burnedTitle": "≈ {{value}} kcal burned in training (estimate)",
+    "title": "Calories – last 7 days",
+    "error": "Your calorie history is not available right now.",
+    "eaten": "Eaten",
+    "burned": "Burned (training)",
+    "estimate": "kcal, estimate",
+    "balance": "Eaten − burned",
+    "logMeals": "Log your meals to see your calories of the last 7 days.",
+    "noteTarget": "Dashed line: your daily target. Striped bars are above it.",
+    "noteBurned": "Thin orange bars: calories burned in training.",
+    "noteEstimate": "Training calories are an estimate (MET × body weight × time, ±20 %) and do not include your resting metabolism.",
+    "noteShort": "Training calories are an estimate (MET × body weight × time, ±20 %)."
+  },
+  "next": {
+    "title": "Next training",
+    "allRecorded": "All sessions are recorded",
+    "none": "No session to start",
+    "allRecordedText": "Every session of this week has a saved result.",
+    "noneText": "Open the training plan to see your sessions.",
+    "viewPlan": "View training plan",
+    "viewSession": "View session",
+    "continue": "Continue training",
+    "start": "Start training",
+    "today": "Today",
+    "exercises_one": "{{count}} exercise",
+    "exercises_other": "{{count}} exercises",
+    "minutes": "~{{count}} min",
+    "stillOpen": "Still open. You can record it until Sunday.",
+    "carried": "Carried over from last week (nothing was recorded)."
+  },
+  "nutrition": {
+    "title": "Nutrition today",
+    "unreachable": "The nutrition service is not reachable right now.",
+    "setup": "Set up your nutrition once to see calories and macros here.",
+    "open": "Open nutrition",
+    "setupButton": "Set up nutrition",
+    "ringLabel": "{{eaten}} of {{goal}} kcal eaten",
+    "left": "kcal left",
+    "over": "kcal over",
+    "snap": "Snap your meal",
+    "mealsToday": "Meals logged today"
+  },
+  "macro": {
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat"
+  },
+  "week": {
+    "title": "This week",
+    "rest": "rest day",
+    "ringLabel": "{{done}} of {{total}} exercises recorded",
+    "exercisesWord": "exercises",
+    "sessionsDone": "{{done}} of {{total}} sessions done"
+  },
+  "bests": {
+    "all": "All bests",
+    "title": "New bests this week",
+    "error": "Your bests could not be loaded right now.",
+    "empty": "No new best this week yet. Beat a previous result to see it here.",
+    "newBest": "New best",
+    "first": "First result"
+  },
+  "muscles": {
+    "title": "Sets per muscle group this week",
+    "note": "Recorded sets of the sets planned this week."
+  },
+  "consistency": {
+    "title": "Consistency",
+    "error": "Your training history is not available right now.",
+    "note": "Training days per week",
+    "weekLabel": "Week of {{date}}: {{trained}} of {{planned}} sessions",
+    "streak_one": "{{count}}-week streak",
+    "streak_other": "{{count}}-week streak",
+    "noStreak": "No streak yet",
+    "all": "All sessions trained",
+    "train": "Train all sessions of a week",
+    "chartNote": "Training days per week (outline: planned sessions)."
+  }
+}

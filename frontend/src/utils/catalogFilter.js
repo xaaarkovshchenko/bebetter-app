@@ -1,4 +1,12 @@
 // Filter und Texte für die Katalogseite
+import i18n from '../i18n/index.js';
+
+// Anzeigename der Ausstattung in der aktuellen Sprache (unbekannte Werte: großgeschrieben wie geliefert)
+export function equipmentName(code) {
+  if (!code) return '';
+  return i18n.t(`common:exerciseEquipment.${code}`, { defaultValue: code[0].toUpperCase() + code.slice(1) });
+}
+
 export const EQUIPMENT_LABELS = {
   barbell: 'Barbell',
   dumbbell: 'Dumbbells',
@@ -38,7 +46,7 @@ export function matchesQuery(name, query) {
 }
 
 function normalize(text) {
-  return (text ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return (text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
 // Alle Suchwörter müssen im Namen vorkommen ("db press" findet nichts, "bench press" schon)

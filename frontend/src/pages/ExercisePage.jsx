@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, Dumbbell, Info, Lock, Repeat, Target, Trophy, User,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
+import { equipmentName } from '../utils/catalogFilter.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { loadAlternatives, swapExercise } from '../api/plan.js';
@@ -15,8 +18,6 @@ import {
   availability, exerciseTarget, loadText, muscleGroupName, resultText,
 } from '../utils/planSummary.js';
 import { isNewBest, nextOpenExercise } from '../utils/exerciseStats.js';
-
-const capitalize = text => (text ? text[0].toUpperCase() + text.slice(1) : text);
 
 // Kachel oben auf der Übungsseite; fehlender Wert = „–“ mit Hinweis darunter
 function Tile({ icon: Icon, label, value, note }) {
@@ -31,19 +32,20 @@ function Tile({ icon: Icon, label, value, note }) {
 
 // Großes, bewegtes Übungsbild (GIF aus ExerciseDB)
 function Animation({ exercise }) {
+  const { t } = useTranslation('training');
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [exercise.imageUrl]);
   if (!exercise.imageUrl || broken) {
     return (
       <div className="ex-animation is-empty">
         <Dumbbell size={40} aria-hidden="true" className="icon-dumbbell" />
-        <p>No animation available.</p>
+        <p>{t('exercise.noAnimation')}</p>
       </div>
     );
   }
   return (
     <div className="ex-animation">
-      <img src={exercise.imageUrl} alt={`${exercise.name}: how it is done`} onError={() => setBroken(true)} />
+      <img src={exercise.imageUrl} alt={t('exercise.animationAlt', { name: exercise.name })} onError={() => setBroken(true)} />
     </div>
   );
 }
@@ -52,6 +54,7 @@ function Animation({ exercise }) {
 function Alternatives({ exercise }) {
   const { authorized } = useAuth();
   const { refresh } = usePlan();
+  const { t } = useTranslation('training');
   const [list, setList] = useState(null);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
@@ -82,10 +85,10 @@ function Alternatives({ exercise }) {
 
   return (
     <section className="ex-section" aria-labelledby="alt-title">
-      <h2 id="alt-title" className="ex-section-title">Alternatives · {muscleGroupName(exercise.bodyPart)}</h2>
-      {list === null && !message && <p role="status" className="dash-empty">Loading alternatives...</p>}
-      {message && <p role="alert" className="mark-message">{message}</p>}
-      {list && list.length === 0 && <p className="ex-empty">No other exercise fits your equipment and level.</p>}
+      <h2 id="alt-title" className="ex-section-title">{t('alt.title', { group: muscleGroupName(exercise.bodyPart) })}</h2>
+      {list === null && !message && <p role="status" className="dash-empty">{t('alt.loading')}</p>}
+      {message && <p role="alert" className="mark-message">{tMessage(message)}</p>}
+      {list && list.length === 0 && <p className="ex-empty">{t('alt.none')}</p>}
       {list && list.length > 0 && (
         <ul className="ex-alternatives">
           {list.map(a => (
@@ -95,12 +98,12 @@ function Alternatives({ exercise }) {
                 : <span className="ex-alt-image is-empty" aria-hidden="true"><Dumbbell size={24} /></span>}
               <strong>{a.name}</strong>
               <small>
-                {a.repTarget} reps{loadText(a.weight, a.loadType) ? ` · ${loadText(a.weight, a.loadType)}` : ''}
-                {a.best && ` · Best ${resultText(a.best, a.loadType)}`}
+                {a.repTarget} {t('repsShort')}{loadText(a.weight, a.loadType) ? ` · ${loadText(a.weight, a.loadType)}` : ''}
+                {a.best && ` · ${t('alt.best', { result: resultText(a.best, a.loadType) })}`}
               </small>
-              {a.favorite && <small className="ex-alt-favorite">Favorite</small>}
+              {a.favorite && <small className="ex-alt-favorite">{t('alt.favorite')}</small>}
               <button type="button" className="ex-alt-use" disabled={pending} onClick={() => choose(a.exerciseId)}>
-                <Repeat size={15} aria-hidden="true" /> Use instead
+                <Repeat size={15} aria-hidden="true" /> {t('alt.useInstead')}
               </button>
             </li>
           ))}
@@ -113,6 +116,7 @@ function Alternatives({ exercise }) {
 // Übungsseite einer Einheit: Bild, Kacheln, Eintragen mit „Save & next“, Alternativen, Verlauf, Anleitung
 export default function ExercisePage() {
   const { id, exerciseId } = useParams();
+  const { t } = useTranslation('training');
   const navigate = useNavigate();
   const { plan, busy, error, refresh } = usePlan();
   const reload = () => refresh().catch(() => {});
@@ -134,11 +138,10 @@ export default function ExercisePage() {
   if (!exercise) {
     return (
       <div className="session-detail">
-        <Link className="back-link" to={back}><ArrowLeft size={18} aria-hidden="true" />Back to session</Link>
+        <Link className="back-link" to={back}><ArrowLeft size={18} aria-hidden="true" />{t('exercise.backToSession')}</Link>
         {busy
-          ? <p role="status" className="detail-status">Loading exercise...</p>
-          : <p className="detail-empty">Exercise not found in this session. After a week change,
-              please go back to the training overview.</p>}
+          ? <p role="status" className="detail-status">{t('exercise.loading')}</p>
+          : <p className="detail-empty">{t('exercise.notFound')}</p>}
       </div>
     );
   }
@@ -148,20 +151,21 @@ export default function ExercisePage() {
   const last = exercise.previous ? resultText(exercise.previous, exercise.loadType) : '';
   const afterSave = () => navigate(following ? link(following) : back);
   // Nur bei der ersten Eingabe weiterspringen; beim Korrigieren auf der Seite bleiben
-  const saveLabel = exercise.result ? 'Update result' : following ? 'Save & next exercise' : 'Save & finish';
+  const saveLabel = exercise.result ? t('form.update') : following ? t('exercise.saveNext') : t('exercise.saveFinish');
+  const equipment = equipmentName(exercise.equipment);
 
   return (
     <div className="session-detail exercise-page">
-      <nav className="ex-nav" aria-label="Exercises of this session">
+      <nav className="ex-nav" aria-label={t('exercise.navLabel')}>
         <Link className="back-link" to={back}>
           <ArrowLeft size={18} aria-hidden="true" />
-          Session {session.label}
+          {t('session.title', { label: session.label })}
         </Link>
-        <span className="ex-count">Exercise {index + 1} of {list.length}</span>
+        <span className="ex-count">{t('exercise.count', { index: index + 1, total: list.length })}</span>
         <ol className="ex-dots">
           {list.map((e, i) => (
             <li key={e.planExerciseId}>
-              <Link to={link(e)} aria-label={`Exercise ${i + 1}: ${e.name || 'exercise'}${e.mark ? ' (recorded)' : ''}`}
+              <Link to={link(e)} aria-label={`${t('exercise.dot', { index: i + 1, name: e.name || t('exercise.fallbackShort') })}${e.mark ? ` (${t('exercise.recorded')})` : ''}`}
                 aria-current={i === index ? 'step' : undefined}
                 className={`${e.mark ? 'is-done' : ''}${i === index ? ' is-current' : ''}`} />
             </li>
@@ -179,7 +183,7 @@ export default function ExercisePage() {
             <div>
               <h1 className="detail-title">{name}</h1>
               <p className="ex-subtitle">
-                {[muscleGroupName(exercise.bodyPart), capitalize(exercise.equipment), scheme].filter(Boolean).join(' · ')}
+                {[muscleGroupName(exercise.bodyPart), equipment, scheme].filter(Boolean).join(' · ')}
               </p>
             </div>
             {exercise.name && (
@@ -189,25 +193,25 @@ export default function ExercisePage() {
           </header>
 
           <ul className="ex-tiles">
-            <Tile icon={Target} label="Target" value={scheme.replace(' reps', '')} note={load} />
-            <Tile icon={Clock} label="Last time" value={last} note={last ? '' : 'first time'} />
-            <Tile icon={Trophy} label="Personal best" value={best}
-              note={best ? (isNewBest(exercise) ? 'new today' : '') : 'no result yet'} />
-            <Tile icon={User} label="Muscle group" value={muscleGroupName(exercise.bodyPart)} />
-            <Tile icon={Dumbbell} label="Equipment" value={capitalize(exercise.equipment)} note={exercise.equipment ? '' : 'not available'} />
+            <Tile icon={Target} label={t('exercise.target')} value={scheme.replace(` ${t('repsShort')}`, '')} note={load} />
+            <Tile icon={Clock} label={t('row.lastTime')} value={last} note={last ? '' : t('exercise.firstTimeNote')} />
+            <Tile icon={Trophy} label={t('exercise.best')} value={best}
+              note={best ? (isNewBest(exercise) ? t('exercise.newToday') : '') : t('exercise.noResult')} />
+            <Tile icon={User} label={t('exercise.muscleGroup')} value={muscleGroupName(exercise.bodyPart)} />
+            <Tile icon={Dumbbell} label={t('exercise.equipment')} value={equipment} note={exercise.equipment ? '' : t('exercise.notAvailable')} />
           </ul>
 
           <div className="ex-media-row">
             <Animation exercise={exercise} />
             <div className="ex-side">
               <details className="ex-howto">
-                <summary><Info size={16} aria-hidden="true" /> How to do it</summary>
+                <summary><Info size={16} aria-hidden="true" /> {t('exercise.howTo')}</summary>
                 {exercise.instructions?.length
                   ? <Instructions steps={exercise.instructions} />
-                  : <p className="ex-empty">No instructions available for this exercise.</p>}
+                  : <p className="ex-empty">{t('exercise.noInstructions')}</p>}
               </details>
               <section className="ex-section" aria-labelledby="progress-title">
-                <h2 id="progress-title" className="ex-section-title">Progress</h2>
+                <h2 id="progress-title" className="ex-section-title">{t('exercise.progress')}</h2>
                 <ExerciseProgress exercise={exercise} today={plan.today} />
               </section>
             </div>
@@ -215,11 +219,11 @@ export default function ExercisePage() {
         </div>
 
         <aside className="ex-entry" aria-labelledby="entry-title">
-          <h2 id="entry-title" className="ex-section-title">Your result today</h2>
+          <h2 id="entry-title" className="ex-section-title">{t('form.legend')}</h2>
           {exercise.result && (
             <p className="ex-today">
               <Check size={15} strokeWidth={3} aria-hidden="true" />
-              Saved: {resultText(exercise.result, exercise.loadType)}
+              {t('exercise.saved')}: {resultText(exercise.result, exercise.loadType)}
             </p>
           )}
           {session.available
@@ -227,14 +231,14 @@ export default function ExercisePage() {
                 sessionId={session.sessionId} exercise={exercise} available
                 saveLabel={saveLabel} onSaved={exercise.result ? undefined : afterSave} />
             : <p className="session-availability is-locked"><Lock size={14} aria-hidden="true" />{access.text}</p>}
-          <p className="chart-note">The app works out your next weight from the repetitions.</p>
+          <p className="chart-note">{t('exercise.nextWeightNote')}</p>
           <div className="ex-step-nav">
             {prev
-              ? <Link className="muscle-chip" to={link(prev)}><ChevronLeft size={16} aria-hidden="true" />Previous</Link>
+              ? <Link className="muscle-chip" to={link(prev)}><ChevronLeft size={16} aria-hidden="true" />{t('exercise.previous')}</Link>
               : <span />}
             {next
-              ? <Link className="muscle-chip" to={link(next)}>Next<ChevronRight size={16} aria-hidden="true" /></Link>
-              : <Link className="muscle-chip" to={back}>Overview<ChevronRight size={16} aria-hidden="true" /></Link>}
+              ? <Link className="muscle-chip" to={link(next)}>{t('common:next')}<ChevronRight size={16} aria-hidden="true" /></Link>
+              : <Link className="muscle-chip" to={back}>{t('exercise.overview')}<ChevronRight size={16} aria-hidden="true" /></Link>}
           </div>
         </aside>
 

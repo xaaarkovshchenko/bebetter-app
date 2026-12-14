@@ -1,4 +1,5 @@
 import { BicepsFlexed, Footprints, LayoutGrid } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { MUSCLE_CATEGORIES } from '../utils/catalogFilter.js';
 
 // Eigene Linien-Icons im Stil von lucide (24 × 24, Strichstärke 2)
@@ -45,8 +46,9 @@ const ICONS = {
 
 // Chips für die Muskelbereiche (Katalog und Bestleistungen)
 export default function MuscleChips({ value, onChange, counts }) {
+  const { t } = useTranslation();
   return (
-    <div className="muscle-chips" role="radiogroup" aria-label="Muscle group">
+    <div className="muscle-chips" role="radiogroup" aria-label={t('exercise.muscleGroup', { ns: 'training' })}>
       {MUSCLE_CATEGORIES.map(c => {
         const Icon = ICONS[c.key];
         const active = value === c.key;
@@ -54,7 +56,7 @@ export default function MuscleChips({ value, onChange, counts }) {
           <button key={c.key} type="button" role="radio" aria-checked={active}
             className={`muscle-chip${active ? ' is-active' : ''}`} onClick={() => onChange(c.key)}>
             <Icon />
-            <span>{c.label}</span>
+            <span>{t(`category.${c.key}`)}</span>
             {counts && <small>{counts[c.key] ?? 0}</small>}
           </button>
         );

@@ -1,0 +1,42 @@
+{
+  "title": "Übungskatalog",
+  "intro": "Alle Übungen nach Muskelgruppe. Tippe auf eine Übung für Animation, Anleitung und dein vorgeschlagenes Gewicht.",
+  "filters": "Filter",
+  "search": "Übung suchen (z. B. Bankdrücken, Kniebeuge ...)",
+  "equipment": "Ausstattung",
+  "all": "Alle",
+  "level": "Level",
+  "levels": {
+    "all": "Alle Level",
+    "beginner": "Anfängerfreundlich",
+    "advanced": "Nur Fortgeschrittene"
+  },
+  "show": "Anzeigen",
+  "favoritesOnly": "Nur Favoriten",
+  "fitsOnly": "Passt zu meiner Ausstattung",
+  "reset": "Filter zurücksetzen",
+  "loading": "Übungen werden geladen ...",
+  "count": "{{shown}} von {{total}} Übungen",
+  "noMatch": "Keine Übung passt zu diesen Filtern.",
+  "advanced": "fortgeschritten",
+  "inToday": "im heutigen Training",
+  "filter": "Filter",
+  "favorite": {
+    "remove": "{{name}} aus den Favoriten entfernen",
+    "add": "{{name}} zu den Favoriten hinzufügen",
+    "is": "Lieblingsübung",
+    "addShort": "Zu Favoriten hinzufügen"
+  },
+  "modal": {
+    "muscleGroup": "Muskelgruppe",
+    "equipment": "Ausstattung",
+    "suggestion": "Dein Vorschlag",
+    "notForYou": "nicht für deine Ausstattung oder dein Level",
+    "best": "Rekord",
+    "last": "zuletzt {{result}}",
+    "noImage": "Kein Bild verfügbar.",
+    "alreadyToday": "Schon im heutigen Training.",
+    "useToday": "Heute statt {{name}} nehmen",
+    "currentExercise": "der aktuellen Übung"
+  }
+}

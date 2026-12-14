@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CircleCheck, RotateCcw, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { tMessage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadCatalog } from '../api/plan.js';
 import { muscleGroupName } from '../utils/planSummary.js';
 import {
-  EMPTY_FILTER, EQUIPMENT_LABELS, PANEL_KEYS, activeFilterCount, filterCatalog, groupByMuscle,
+  EMPTY_FILTER, EQUIPMENT_LABELS, PANEL_KEYS, activeFilterCount, equipmentName, filterCatalog, groupByMuscle,
 } from '../utils/catalogFilter.js';
 import CatalogModal from '../components/CatalogModal.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
@@ -13,6 +15,7 @@ import MuscleChips from '../components/MuscleChips.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 
 function CatalogCard({ item, open, reload }) {
+  const { t } = useTranslation('catalog');
   return (
     <li className={`catalog-card${item.fits ? '' : ' is-unavailable'}`}>
       <FavoriteButton exerciseId={item.exerciseId} favorite={item.favorite} label={item.name}
@@ -21,9 +24,9 @@ function CatalogCard({ item, open, reload }) {
         <StillImage url={item.imageUrl} />
         <span className="catalog-name">{item.name}</span>
         <span className="catalog-meta">
-          {EQUIPMENT_LABELS[item.equipment] || item.equipment}
-          {item.advancedOnly && ' · advanced'}
-          {item.inToday && ' · in today\'s training'}
+          {equipmentName(item.equipment)}
+          {item.advancedOnly && ` · ${t('advanced')}`}
+          {item.inToday && ` · ${t('inToday')}`}
         </span>
       </button>
     </li>
@@ -33,6 +36,7 @@ function CatalogCard({ item, open, reload }) {
 // Übungskatalog mit Suche und Filtern
 export default function CatalogPage() {
   const { authorized } = useAuth();
+  const { t } = useTranslation('catalog');
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState(EMPTY_FILTER);
@@ -58,42 +62,41 @@ export default function CatalogPage() {
     <div className="catalog">
       <header className="training-header">
         <div>
-          <h1 className="training-title">Exercise catalog</h1>
-          <p className="training-sub">All exercises by muscle group. Tap an exercise for the
-            animation, instructions and your suggested weight.</p>
+          <h1 className="training-title">{t('title')}</h1>
+          <p className="training-sub">{t('intro')}</p>
         </div>
       </header>
 
-      <section className="catalog-filters" aria-label="Filters">
+      <section className="catalog-filters" aria-label={t('filters')}>
         <SearchBar value={filter.query} onChange={v => set('query', v)}
-          placeholder="Search exercise (e.g. bench press, squat ...)"
+          placeholder={t('search')}
           filterOpen={panel} onToggleFilter={() => setPanel(o => !o)}
           activeFilters={activeFilterCount(filter, PANEL_KEYS)} />
         {panel && (
           <div className="filter-panel">
-            <OptionGroup label="Equipment" value={filter.equipment} onChange={v => set('equipment', v)}
-              options={[['all', 'All'], ...Object.entries(EQUIPMENT_LABELS)]} />
-            <OptionGroup label="Level" value={filter.level} onChange={v => set('level', v)}
-              options={[['all', 'All levels'], ['beginner', 'Beginner friendly'], ['advanced', 'Advanced only']]} />
+            <OptionGroup label={t('equipment')} value={filter.equipment} onChange={v => set('equipment', v)}
+              options={[['all', t('all')], ...Object.keys(EQUIPMENT_LABELS).map(k => [k, equipmentName(k)])]} />
+            <OptionGroup label={t('level')} value={filter.level} onChange={v => set('level', v)}
+              options={[['all', t('levels.all')], ['beginner', t('levels.beginner')], ['advanced', t('levels.advanced')]]} />
             <div className="option-group">
-              <span className="option-label">Show</span>
+              <span className="option-label">{t('show')}</span>
               <div className="option-chips">
                 <button type="button" aria-pressed={filter.favoritesOnly}
                   className={`option-chip${filter.favoritesOnly ? ' is-active' : ''}`}
                   onClick={() => set('favoritesOnly', !filter.favoritesOnly)}>
-                  <Star size={16} aria-hidden="true" /> Favorites only
+                  <Star size={16} aria-hidden="true" /> {t('favoritesOnly')}
                 </button>
                 <button type="button" aria-pressed={filter.fitsOnly}
                   className={`option-chip${filter.fitsOnly ? ' is-active' : ''}`}
                   onClick={() => set('fitsOnly', !filter.fitsOnly)}>
-                  <CircleCheck size={16} aria-hidden="true" /> Fits my equipment
+                  <CircleCheck size={16} aria-hidden="true" /> {t('fitsOnly')}
                 </button>
               </div>
             </div>
             {activeFilterCount(filter, PANEL_KEYS) > 0 && (
               <button type="button" className="filter-reset"
                 onClick={() => setFilter(f => ({ ...EMPTY_FILTER, category: f.category, query: f.query }))}>
-                <RotateCcw size={15} aria-hidden="true" /> Reset filters
+                <RotateCcw size={15} aria-hidden="true" /> {t('reset')}
               </button>
             )}
           </div>
@@ -101,12 +104,12 @@ export default function CatalogPage() {
         <MuscleChips value={filter.category} onChange={v => set('category', v)} />
       </section>
 
-      {items === null && !error && <p role="status">Loading exercises...</p>}
-      {error && <p role="alert" className="form-errors">{error}</p>}
+      {items === null && !error && <p role="status">{t('loading')}</p>}
+      {error && <p role="alert" className="form-errors">{tMessage(error)}</p>}
       {items && (
-        <p className="catalog-count" role="status">{shown.length} of {items.length} exercises</p>
+        <p className="catalog-count" role="status">{t('count', { shown: shown.length, total: items.length })}</p>
       )}
-      {items && shown.length === 0 && <p className="detail-empty">No exercise matches these filters.</p>}
+      {items && shown.length === 0 && <p className="detail-empty">{t('noMatch')}</p>}
       {groupByMuscle(shown).map(([group, list]) => (
         <section key={group} className="catalog-group">
           <h2>{muscleGroupName(group)}</h2>

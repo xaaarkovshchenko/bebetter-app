@@ -1,17 +1,12 @@
+import { useTranslation } from 'react-i18next';
+import { statusLabel } from '../utils/planSummary.js';
 // KI-Log Nr. 16
-const LABELS = {
-  OPEN: 'Open',
-  IN_PROGRESS: 'Started',
-  DONE: 'Done',
-  FAILED: 'Not done',
-  PARTIAL: 'Partially done',
-};
-
 export default function SessionStatus({ session }) {
+  const { t } = useTranslation('training');
   return (
     <>
-      <p><strong>{LABELS[session.status] || 'Open'}</strong></p>
-      {session.carried && <p>Carried over from a completely unmarked previous week.</p>}
+      <p><strong>{statusLabel(session.status)}</strong></p>
+      {session.carried && <p>{t('card.carriedLong')}</p>}
     </>
   );
 }

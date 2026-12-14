@@ -1,13 +1,18 @@
 // Reine Hilfsfunktionen für das Dashboard. Sie rechnen nur mit den Daten aus
+import i18n from '../i18n/index.js';
+import { formatDate, formatNumber, unitLabel } from './locale.js';
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const t = (key, options) => i18n.t(key, options);
 
+const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+
+// Texte in der aktuellen Sprache (training.json: status.*)
 export const STATUS_LABELS = {
-  OPEN: 'Open',
-  IN_PROGRESS: 'Started',
-  DONE: 'Done',
-  FAILED: 'Not done',
-  PARTIAL: 'Partially done',
+  get OPEN() { return t('training:status.OPEN'); },
+  get IN_PROGRESS() { return t('training:status.IN_PROGRESS'); },
+  get DONE() { return t('training:status.DONE'); },
+  get FAILED() { return t('training:status.FAILED'); },
+  get PARTIAL() { return t('training:status.PARTIAL'); },
 };
 
 // Anzeigezustand pro Wochentag
@@ -34,12 +39,24 @@ export function addDays(iso, days) {
   return isoOf(date);
 }
 
+const weekdayCode = iso => WEEKDAYS[(parseDate(iso).getDay() + 6) % 7];
+
 export function weekdayName(iso) {
-  return WEEKDAYS[(parseDate(iso).getDay() + 6) % 7];
+  return t(`common:day.${weekdayCode(iso)}`);
 }
 
+export function weekdayShort(iso) {
+  return t(`common:dayShort.${weekdayCode(iso)}`);
+}
+
+// Tag und Monat, z. B. 14/12 (Englisch) oder 14.12. (Deutsch)
 export function shortDate(iso) {
-  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+  return formatDate(iso, { day: '2-digit', month: '2-digit' });
+}
+
+// Mit Jahr, z. B. 20/12/2026
+export function fullDate(iso) {
+  return formatDate(iso, { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function sortedSessions(plan) {
@@ -64,12 +81,12 @@ export function nextSession(plan) {
 export function weekDays(plan) {
   if (!plan) return [];
   const sessions = plan.sessions ?? [];
-  return WEEKDAYS.map((name, i) => {
+  return WEEKDAYS.map((code, i) => {
     const date = addDays(plan.weekStart, i);
     const session = sessions.find(s => s.date === date) ?? null;
     return {
       date,
-      label: name.slice(0, 3),
+      label: t(`common:dayShort.${code}`),
       day: Number(date.slice(8, 10)),
       isToday: date === plan.today,
       session,
@@ -106,26 +123,24 @@ export function sessionProgress(session) {
 }
 
 // Anzeigestatus einer Einheit.zeigen zusätzlich die Lage zum heutigen Datum
-const UNKNOWN_STATUS = 'Status unknown';
-
 export function sessionState(session, today) {
   const status = session.status;
-  if (!Object.hasOwn(STATUS_LABELS, status)) return { key: 'unknown', label: UNKNOWN_STATUS };
+  if (!Object.hasOwn(STATUS_LABELS, status)) return { key: 'unknown', label: t('training:status.unknown') };
   if (status !== 'OPEN') return { key: DAY_STATES[status], label: STATUS_LABELS[status] };
   if (!today) return { key: 'open', label: STATUS_LABELS.OPEN };
   const when = timing(session, today);
-  if (when === 'today') return { key: 'today', label: 'Today' };
-  if (when === 'later') return { key: 'planned', label: 'Planned' };
+  if (when === 'today') return { key: 'today', label: t('training:status.today') };
+  if (when === 'later') return { key: 'planned', label: t('training:status.planned') };
   return { key: 'open', label: STATUS_LABELS.OPEN };
 }
 
 // Bearbeitbarkeit laut Backend. Gesperrte kommende Einheiten öffnen an ihrem Tag.
 export function availability(session, today) {
-  if (session.available) return { open: true, text: 'Recording open until Sunday' };
+  if (session.available) return { open: true, text: t('training:availability.openUntilSunday') };
   if (today && timing(session, today) === 'later') {
-    return { open: false, text: `Opens ${weekdayName(session.date)}, ${shortDate(session.date)}` };
+    return { open: false, text: t('training:availability.opensOn', { weekday: weekdayName(session.date), date: shortDate(session.date) }) };
   }
-  return { open: false, text: 'Recording closed' };
+  return { open: false, text: t('training:availability.closed') };
 }
 
 // Anzeige einer Übung in der Trainingsübersicht: Name, Satzschema und Zielgewicht.
@@ -133,23 +148,24 @@ export function availability(session, today) {
 // (Kurzhantel = pro Hand).
 export function loadText(weight, loadType, equipment) {
   const kg = Number(weight);
-  if (loadType === 'BODYWEIGHT') return 'Bodyweight';
+  if (loadType === 'BODYWEIGHT') return t('training:load.bodyweight');
   if (weight == null || !Number.isFinite(kg)) return '';
-  if (loadType === 'PER_HAND') return `${kg} kg per hand`;
-  if (loadType === 'ASSISTED') return `${kg} kg assistance`;
-  if (!loadType && equipment === 'dumbbell') return `${kg} kg per hand`;
-  return `${kg} kg`;
+  const value = formatNumber(kg);
+  if (loadType === 'PER_HAND') return t('training:load.perHand', { value });
+  if (loadType === 'ASSISTED') return t('training:load.assistance', { value });
+  if (!loadType && equipment === 'dumbbell') return t('training:load.perHand', { value });
+  return `${value} ${unitLabel('kg')}`;
 }
 
 export function exerciseTarget(exercise) {
   const range = String(exercise.reps).replace('-', '–');
   const load = exercise.bodyweight
-    ? 'Bodyweight'
+    ? t('training:load.bodyweight')
     : loadText(exercise.weight, exercise.loadType, exercise.equipment);
   return {
-    name: exercise.name || `Exercise ${exercise.exerciseId}`,
+    name: exercise.name || t('training:exercise.fallbackName', { id: exercise.exerciseId }),
     scheme: exercise.repTarget
-      ? `${exercise.sets} × ${exercise.repTarget} reps`
+      ? `${exercise.sets} × ${exercise.repTarget} ${t('training:repsShort')}`
       : `${exercise.sets} × ${range}`,
     load,
   };
@@ -158,38 +174,29 @@ export function exerciseTarget(exercise) {
 // Tatsächliche Leistung, z. B. "50 kg × 10" oder "12 reps"
 export function resultText(result, loadType) {
   if (!result) return '';
-  if (result.weight == null || loadType === 'BODYWEIGHT') return `${result.reps} reps`;
-  const kg = Number(result.weight);
-  if (loadType === 'ASSISTED') return `${kg} kg assistance × ${result.reps}`;
-  return `${kg} kg × ${result.reps}`;
+  if (result.weight == null || loadType === 'BODYWEIGHT') return `${result.reps} ${t('training:repsShort')}`;
+  const value = formatNumber(Number(result.weight));
+  if (loadType === 'ASSISTED') return `${t('training:load.assistance', { value })} × ${result.reps}`;
+  return `${value} ${unitLabel('kg')} × ${result.reps}`;
 }
 
-export const MUSCLE_GROUPS = {
-  quads: 'Legs (front)',
-  glutes_hamstrings: 'Glutes & hamstrings',
-  chest: 'Chest',
-  back: 'Back',
-  shoulders: 'Shoulders',
-  biceps: 'Biceps',
-  triceps: 'Triceps',
-  core: 'Core',
-};
+const MUSCLE_CODES = ['quads', 'glutes_hamstrings', 'chest', 'back', 'shoulders', 'biceps', 'triceps', 'core'];
 
 export function muscleGroupName(code) {
-  return Object.hasOwn(MUSCLE_GROUPS, code ?? '') ? MUSCLE_GROUPS[code] : (code || 'Other');
+  return MUSCLE_CODES.includes(code) ? t(`common:muscle.${code}`) : (code || t('common:muscle.other'));
 }
 
 // Statustext für bekannte und unbekannte Statuswerte
 export function statusLabel(status) {
   return Object.hasOwn(STATUS_LABELS, status)
     ? STATUS_LABELS[status]
-    : 'Status unknown';
+    : t('training:status.unknown');
 }
 
 // KI-Log Nr. 27, 32
 // Ergebnistext einer Übung (ohne Istwerte, nur geschafft / nicht geschafft)
 export function markSummary(mark) {
-    if (!mark) return { key: 'none', text: 'Not marked yet' };
-    if (mark.automatic) return { key: 'automatic', text: 'Automatically not done' };
-    return mark.done ? { key: 'done', text: 'Done' } : { key: 'failed', text: 'Not done' };
+    if (!mark) return { key: 'none', text: t('training:mark.none') };
+    if (mark.automatic) return { key: 'automatic', text: t('training:mark.automatic') };
+    return mark.done ? { key: 'done', text: t('training:status.DONE') } : { key: 'failed', text: t('training:status.FAILED') };
 }
