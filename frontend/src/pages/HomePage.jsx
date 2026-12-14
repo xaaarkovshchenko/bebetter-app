@@ -7,7 +7,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { loadProfile } from '../api/profile.js';
-import { loadProgress, loadRecords } from '../api/plan.js';
+import { loadProgress, loadRecords, loadTrainingCalories } from '../api/plan.js';
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import {
@@ -133,12 +133,13 @@ function LineChart({ weeks, series }) {
   );
 }
 
-function CalorieBars({ days, target }) {
+function CalorieBars({ days, target, burned = {} }) {
   const narrow = useNarrow();
   const W = narrow ? 340 : 420, H = 180, T = 22, B = 24;
-  const max = Math.max(target || 0, ...days.map(d => d.eaten.kcal)) * 1.08 || 1;
+  const max = Math.max(target || 0, ...days.map(d => d.eaten.kcal), ...Object.values(burned)) * 1.08 || 1;
   const slot = W / days.length;
   const bw = Math.min(30, slot * 0.5);
+  const fw = Math.max(5, bw * 0.3); // schmaler Balken für den Trainingsverbrauch
   const y = v => T + (H - T - B) * (1 - v / max);
   const short = v => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v));
   return (
@@ -160,6 +161,12 @@ function CalorieBars({ days, target }) {
               ? <rect className={`chart-bar${over ? ' chart-bar--over' : ''}`} x={cx - bw / 2} y={y(kcal)}
                   width={bw} height={H - B - y(kcal)} rx="4" />
               : <rect className="chart-bar chart-bar--empty" x={cx - bw / 2} y={H - B - 3} width={bw} height="3" rx="1.5" />}
+            {burned[d.date] > 0 && (
+              <rect className="chart-bar chart-bar--burned" x={cx + bw / 2 + 2} y={y(burned[d.date])}
+                width={fw} height={H - B - y(burned[d.date])} rx="2">
+                <title>{`≈ ${fmt(burned[d.date])} kcal burned in training (estimate)`}</title>
+              </rect>
+            )}
             <text className="chart-label chart-label--value" x={cx} y={d.logged ? y(kcal) - 6 : H - B - 8}
               textAnchor="middle">{d.logged ? short(kcal) : '–'}</text>
             <text className="chart-label" x={cx} y={H - 6} textAnchor="middle">{weekdayName(d.date).slice(0, 3)}</text>
@@ -433,10 +440,16 @@ function StrengthTrend({ state }) {
   );
 }
 
-function CaloriesWeek({ state, today }) {
+function CaloriesWeek({ state, today, training }) {
   const target = today.data?.targets?.daily?.kcal ?? 0;
   const days = state.data ?? [];
   const logged = days.some(d => d.logged);
+  // Trainingsverbrauch (Schätzung) je Tag; null, wenn das Körpergewicht fehlt
+  const burnedList = training.data ?? [];
+  const burnKnown = burnedList.some(d => d.kcal != null);
+  const burned = Object.fromEntries(burnedList.map(d => [d.date, d.kcal ?? 0]));
+  const burnedTotal = burnedList.reduce((sum, d) => sum + (d.kcal ?? 0), 0);
+  const eatenTotal = days.filter(d => d.logged).reduce((sum, d) => sum + d.eaten.kcal, 0);
   return (
     <section className="dash-card calories-card" aria-labelledby="calories-title">
       <CardTitle icon={Flame}><span id="calories-title">Calories – last 7 days</span></CardTitle>
@@ -444,10 +457,34 @@ function CaloriesWeek({ state, today }) {
       {!state.loading && state.error && (
         <Empty>{state.status === 0 ? 'The nutrition service is not reachable right now.' : 'Your calorie history is not available right now.'}</Empty>
       )}
+      {(state.data || burnKnown) && (
+        <ul className="balance-tiles">
+          <li>
+            <span>Eaten</span>
+            <strong>{state.data && logged ? fmt(eatenTotal) : '–'}</strong><small>kcal</small>
+          </li>
+          <li className="is-burned">
+            <span>Burned (training)</span>
+            <strong>{burnKnown ? `≈ ${fmt(burnedTotal)}` : '–'}</strong><small>kcal, estimate</small>
+          </li>
+          <li>
+            <span>Eaten − burned</span>
+            <strong>{state.data && logged && burnKnown ? `≈ ${fmt(eatenTotal - burnedTotal)}` : '–'}</strong><small>kcal</small>
+          </li>
+        </ul>
+      )}
       {state.data && !logged && <Empty>Log your meals to see your calories of the last 7 days.</Empty>}
-      {state.data && logged && <CalorieBars days={days} target={target} />}
-      {state.data && logged && target > 0 && (
-        <p className="chart-note">Dashed line: your daily target. Striped bars are above it.</p>
+      {state.data && logged && <CalorieBars days={days} target={target} burned={burnKnown ? burned : {}} />}
+      {state.data && logged && (
+        <p className="chart-note">
+          {target > 0 && 'Dashed line: your daily target. Striped bars are above it. '}
+          {burnKnown && 'Thin orange bars: calories burned in training. '}
+          Training calories are an estimate (MET × body weight × time, ±20 %) and do not include your
+          resting metabolism.
+        </p>
+      )}
+      {!(state.data && logged) && burnKnown && (
+        <p className="chart-note">Training calories are an estimate (MET × body weight × time, ±20 %).</p>
       )}
     </section>
   );
@@ -540,6 +577,7 @@ export default function HomePage() {
   const progress = useLoad(() => loadProgress(authorized, 12), [user?.userId]);
   const nutrition = useLoad(() => loadToday(authorized), [user?.userId]);
   const history = useLoad(() => loadNutritionHistory(authorized, 7), [user?.userId]);
+  const training = useLoad(() => loadTrainingCalories(authorized, 7), [user?.userId, plan]);
 
   const next = plan ? nextSession(plan) : null;
   const days = weekDays(plan);
@@ -584,7 +622,7 @@ export default function HomePage() {
       {plan && <WeekCard plan={plan} days={days} stats={stats} />}
       <NewBests state={records} plan={plan} />
       <StrengthTrend state={progress} />
-      <CaloriesWeek state={history} today={nutrition} />
+      <CaloriesWeek state={history} today={nutrition} training={training} />
       {plan && <MuscleGroups plan={plan} />}
       <Consistency state={progress} />
     </div>

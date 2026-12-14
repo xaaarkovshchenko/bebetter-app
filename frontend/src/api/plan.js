@@ -25,3 +25,10 @@ export const putIntoToday = (authorized, exerciseId) =>
 
 // Verlauf für die Startseite: Trainings je Woche, Serie, Kraftverlauf
 export const loadProgress = (authorized, weeks = 12) => authorized(`/records/progress?weeks=${weeks}`);
+
+// Statistik-Fenster: Verlauf einer Übung (Werte, Bestleistung, kcal-Schätzung)
+export const loadExerciseHistory = (authorized, exerciseId, weeks = 12) =>
+  authorized(`/records/history/${encodeURIComponent(exerciseId)}?weeks=${weeks}`);
+// Geschätzter Trainingsverbrauch je Tag (MET-Schätzung)
+export const loadTrainingCalories = (authorized, days = 7) =>
+  authorized(`/records/calories?days=${days}`, { list: true });

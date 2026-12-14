@@ -1421,3 +1421,78 @@ span.alternative-thumb { background: var(--color-border); }
 .entry-image { position: relative; flex: none; width: 56px; height: 56px; }
 .entry-image img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md, 10px); display: block; background: var(--color-accent-tint); }
 .entry-image-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; color: var(--color-accent); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 50%; }
+
+/* Schlanke Übungskarte (Session-Seite): Bild, Name, Sätze, „Letztes Mal“, Diagramm-Knopf */
+.ex-card { display: grid; gap: var(--space-3); padding: var(--space-3); grid-template-columns: minmax(0, 1fr) !important; }
+.ex-card.is-current { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent) inset, 0 0 24px rgba(163, 255, 18, 0.08); }
+.ex-card.is-done:not(.is-current) { background: rgba(16, 25, 34, 0.6); }
+.ex-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.ex-card .exercise-thumb { width: 64px; height: 64px; border-radius: var(--radius-sm); }
+.ex-card.is-current .exercise-thumb { width: 88px; height: 88px; border-radius: var(--radius-md); }
+.ex-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.ex-text .exercise-name { margin: 0; font-size: 1.02rem; }
+.ex-card.is-done:not(.is-current) .exercise-name { font-size: 0.95rem; }
+.ex-meta { margin: 0; font-size: 0.85rem; color: var(--color-muted); }
+.ex-last { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 0.85rem; color: var(--color-muted); }
+.ex-last strong { color: var(--color-text); font-weight: 600; }
+.ex-trend.is-up { color: var(--color-accent); }
+.ex-trend.is-down { color: var(--color-faint); }
+.ex-today { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--color-accent); }
+.ex-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; font-size: 0.72rem; font-weight: 700; color: var(--color-on-accent); background: var(--color-accent); border-radius: 999px; }
+.ex-card .mark-state { margin-top: 2px; font-size: 0.85rem; }
+.ex-tools { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); flex: none; align-self: flex-start; }
+.ex-stats-button { display: inline-grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; color: var(--color-accent); background: var(--color-accent-tint); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.ex-stats-button:hover { border-color: var(--color-accent); }
+.ex-tools .favorite-star { width: 32px; height: 32px; }
+.ex-body { display: grid; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+.ex-body .exercise-actions { gap: var(--space-4); }
+.ex-expand { justify-self: start; min-height: 32px; margin-top: -4px; font-size: 0.85rem; }
+@container exercises (min-width: 760px) {
+  .ex-body { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+}
+
+/* Zusammenfassung nach dem Training */
+.session-summary { display: grid; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-4); background: var(--color-accent-tint); border: 1px solid var(--color-accent-muted); border-radius: var(--radius-lg); }
+.session-summary h2 { margin: 0; font-size: 1.15rem; }
+.summary-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.summary-tiles li { display: grid; gap: 2px; padding: var(--space-3); background: rgba(8, 13, 18, 0.55); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.summary-tiles svg { color: var(--color-accent); }
+.summary-tiles strong { font-size: 1.2rem; line-height: 1.2; }
+.summary-tiles span { font-size: 0.78rem; color: var(--color-muted); }
+.summary-tiles .is-kcal strong { color: var(--color-accent); }
+@media (max-width: 599px) {
+  .summary-tiles { grid-template-columns: 1fr 1fr; }
+  .summary-tiles .is-kcal { grid-column: 1 / -1; }
+}
+
+/* Statistik-Fenster einer Übung */
+.stats-modal { width: min(94vw, 520px); }
+.stats-sub { font-size: 0.85rem; color: var(--color-muted); }
+.stats-body { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-5); }
+.stats-body .chart-note { margin: 0 !important; }
+.stats-chart { margin-top: var(--space-1); }
+.stats-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.stats-tiles li { display: grid; gap: 2px; align-content: start; padding: var(--space-3); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.stats-tiles svg { color: var(--color-accent); }
+.stats-tiles span { font-size: 0.75rem; color: var(--color-muted); }
+.stats-tiles strong { font-size: 0.98rem; line-height: 1.25; overflow-wrap: anywhere; }
+.stats-tiles strong.is-up { color: var(--color-accent); }
+.stats-tiles small { font-size: 0.72rem; color: var(--color-faint); }
+.stats-recent h3 { margin: 0 0 var(--space-2); font-size: 0.95rem; }
+.stats-recent li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: var(--space-2); padding: var(--space-2) 0; font-size: 0.88rem; border-top: 1px solid var(--color-border); }
+.stats-date { color: var(--color-muted); }
+.stats-kcal { color: var(--color-muted); }
+@media (max-width: 599px) {
+  .stats-body { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .stats-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stats-tiles li:last-child { grid-column: 1 / -1; }
+}
+
+/* Startseite: gegessen, im Training verbrannt (Schätzung), Differenz */
+.balance-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.balance-tiles li { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.balance-tiles span { font-size: 0.72rem; color: var(--color-muted); }
+.balance-tiles strong { font-size: 1.05rem; line-height: 1.25; white-space: nowrap; }
+.balance-tiles small { font-size: 0.72rem; font-weight: 500; color: var(--color-muted); }
+.balance-tiles .is-burned strong { color: #ffa94d; }
+.chart-bar--burned { fill: #ffa94d; }

@@ -121,6 +121,8 @@ class UserGraphQlIntegrationTest extends Sprint5Support {
                     swappable
                     favorite
                     instructions
+                    previous { weight reps targetMet allSetsTopRange date }
+                    kcal
                   }
                 }
                 simulation { allowed offsetDays }

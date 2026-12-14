@@ -18,6 +18,10 @@ public interface ExerciseResultRepository extends JpaRepository<ExerciseResult, 
     List<ExerciseResult> findByUserIdAndExerciseIdOrderByTrainingDateAscIdAsc(Long userId,
                                                                              String exerciseId);
 
+    /** Alle Ergebnisse zu mehreren Übungen, älteste zuerst (für „Letztes Mal“). */
+    List<ExerciseResult> findByUserIdAndExerciseIdInOrderByTrainingDateAscIdAsc(Long userId,
+                                                                               Collection<String> exerciseIds);
+
     @Query("select distinct r.exerciseId from ExerciseResult r where r.userId = :user")
     List<String> findExerciseIds(@Param("user") Long userId);
 }
