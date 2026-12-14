@@ -8,6 +8,7 @@ import OnboardingPage from './pages/OnboardingPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import TrainingPage from './pages/TrainingPage.jsx';
 import SessionPage from './pages/SessionPage.jsx';
+import ExercisePage from './pages/ExercisePage.jsx';
 import './style.css';
 import ProfilePage from './pages/ProfilePage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
@@ -114,6 +115,7 @@ export default function App() {
               <Route path="/catalog" element={<RequireAuth><CatalogPage /></RequireAuth>} />
               <Route path="/nutrition" element={<RequireAuth><NutritionPage /></RequireAuth>} />
               <Route path="/session/:id" element={<RequireAuth><SessionPage /></RequireAuth>} />
+              <Route path="/session/:id/exercise/:exerciseId" element={<RequireAuth><ExercisePage /></RequireAuth>} />
               <Route path="*" element={<p>Page not found.</p>} />
             </Routes>
           </Shell>

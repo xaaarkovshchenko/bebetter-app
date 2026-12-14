@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  currentExerciseId, historyStats, isNewBest, score, sessionSummary, trend, volume,
+  currentExerciseId, historyStats, isNewBest, score, sessionSummary, trend, volume, nextOpenExercise,
 } from './exerciseStats.js';
 
 const set = (weight, reps, date = '2026-12-10') => ({ weight, reps, date });
@@ -65,4 +65,14 @@ test('history stats for the chosen weeks', () => {
   assert.equal(s.gainPercent, 10);
   assert.equal(s.kcal, 51);
   assert.equal(historyStats([], '2026-12-12', 4).gain, null);
+});
+
+test('next open exercise skips recorded ones and wraps around', () => {
+  const session = { exercises: [
+    { planExerciseId: 1, mark: null }, { planExerciseId: 2, mark: {} },
+    { planExerciseId: 3, mark: null }, { planExerciseId: 4, mark: {} },
+  ] };
+  assert.equal(nextOpenExercise(session, 1).planExerciseId, 3);
+  assert.equal(nextOpenExercise(session, 3).planExerciseId, 1);
+  assert.equal(nextOpenExercise({ exercises: [{ planExerciseId: 1, mark: null }] }, 1), null);
 });

@@ -1,13 +1,33 @@
 import { useState } from 'react';
-import { Check, Save } from 'lucide-react';
+import { Check, Minus, Plus, Save } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { saveMark } from '../api/marks.js';
-import { initialResultForm, resultErrors, resultPayload } from '../utils/markValidation.js';
+import {
+  initialResultForm, resultErrors, resultPayload, stepValue, weightStep,
+} from '../utils/markValidation.js';
 
 // Eingabe nach der Übung: nur Gewicht und erreichte Wiederholungen.
 // „Ziel erreicht“ und das nächste Gewicht berechnet der Server aus den Wiederholungen.
-export default function MarkForm({ sessionId, exercise, available }) {
+// −/+ Knöpfe für die Bedienung im Studio; Tippen bleibt möglich.
+// saveLabel: Text des Speichern-Knopfs; onSaved: danach z. B. zur nächsten Übung wechseln.
+function Stepper({ id, label, value, step, decimals, invalid, onChange }) {
+  return (
+    <label htmlFor={id}>
+      {label}
+      <span className="stepper">
+        <button type="button" onClick={() => onChange(stepValue(value, -step, decimals))}
+          aria-label={`${label}: less`}><Minus size={18} aria-hidden="true" /></button>
+        <input id={id} inputMode={decimals ? 'decimal' : 'numeric'} value={value}
+          aria-invalid={invalid} onChange={e => onChange(e.target.value)} />
+        <button type="button" onClick={() => onChange(stepValue(value, step, decimals))}
+          aria-label={`${label}: more`}><Plus size={18} aria-hidden="true" /></button>
+      </span>
+    </label>
+  );
+}
+
+export default function MarkForm({ sessionId, exercise, available, saveLabel, onSaved }) {
   const { authorized } = useAuth();
   const { refresh } = usePlan();
   const [form, setForm] = useState(() => initialResultForm(exercise));
@@ -31,6 +51,7 @@ export default function MarkForm({ sessionId, exercise, available }) {
       await saveMark(authorized, resultPayload(sessionId, exercise, form));
       saved = true;
       await refresh(true);
+      onSaved?.();
     } catch (error) {
       setMessage(saved
         ? 'Saved, but the view could not be refreshed. Please reload.'
@@ -46,20 +67,13 @@ export default function MarkForm({ sessionId, exercise, available }) {
         <legend className="result-legend">Your result today</legend>
         <div className="result-inputs">
           {!exercise.bodyweight && (
-            <label htmlFor={`${id}-weight`}>
-              {exercise.loadType === 'ASSISTED' ? 'Assistance (kg)'
-                : exercise.loadType === 'PER_HAND' ? 'Weight per hand (kg)' : 'Weight (kg)'}
-              <input id={`${id}-weight`} inputMode="decimal" value={form.weight}
-                aria-invalid={Boolean(errors.weight)}
-                onChange={e => change('weight', e.target.value)} />
-            </label>
+            <Stepper id={`${id}-weight`} value={form.weight} step={weightStep(exercise.loadType)} decimals
+              invalid={Boolean(errors.weight)} onChange={v => change('weight', v)}
+              label={exercise.loadType === 'ASSISTED' ? 'Assistance (kg)'
+                : exercise.loadType === 'PER_HAND' ? 'Weight per hand (kg)' : 'Weight (kg)'} />
           )}
-          <label htmlFor={`${id}-reps`}>
-            Repetitions
-            <input id={`${id}-reps`} inputMode="numeric" value={form.reps}
-              aria-invalid={Boolean(errors.reps)}
-              onChange={e => change('reps', e.target.value)} />
-          </label>
+          <Stepper id={`${id}-reps`} label="Repetitions" value={form.reps} step={1}
+            invalid={Boolean(errors.reps)} onChange={v => change('reps', v)} />
         </div>
         {(errors.weight || errors.reps) && (
           <p role="alert" className="mark-message">{errors.weight || errors.reps}</p>
@@ -68,7 +82,7 @@ export default function MarkForm({ sessionId, exercise, available }) {
           <span className="mark-check" aria-hidden="true">
             {exercise.result ? <Check size={16} strokeWidth={3} /> : <Save size={16} />}
           </span>
-          {pending ? 'Saving...' : exercise.result ? 'Update result' : 'Save result'}
+          {pending ? 'Saving...' : saveLabel ?? (exercise.result ? 'Update result' : 'Save result')}
         </button>
       </fieldset>
       {message && <p role="status" className="mark-message">{message}</p>}

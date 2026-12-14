@@ -96,8 +96,8 @@ export default function SessionPage() {
             <aside className="notice">
               <span className="notice-icon"><Info size={20} aria-hidden="true" /></span>
               <div>
-                <p>After each exercise, enter the weight and the repetitions you managed. The app
-                  works out the next weight from your repetitions.</p>
+                <p>Tap an exercise to see its details and to enter the weight and the repetitions
+                  you managed. The app works out the next weight from your repetitions.</p>
                 <p>Corrections are possible from the training day until Sunday of this week.</p>
                 {!session.available && <p className="notice-strong">This session cannot be edited right now.</p>}
               </div>
@@ -106,9 +106,8 @@ export default function SessionPage() {
             <h2 className="visually-hidden">Exercises</h2>
             <ul className="exercise-list">
               {(session.exercises ?? []).map(e => (
-                <ExerciseRow key={e.planExerciseId} exercise={e} today={plan.today}
-                  current={e.planExerciseId === current}
-                  sessionId={session.sessionId} available={session.available} />
+                <ExerciseRow key={e.planExerciseId} exercise={e}
+                  current={e.planExerciseId === current} sessionId={session.sessionId} />
               ))}
             </ul>
             {progress.total > 0 && progress.recorded === progress.total && <SessionSummary session={session} />}

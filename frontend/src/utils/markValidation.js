@@ -53,3 +53,16 @@ export function initialResultForm(exercise) {
     reps: r?.reps ?? exercise.repTarget ?? '',
   };
 }
+
+/** Schrittweite der −/+ Knöpfe: pro Hand 1 kg, sonst 2,5 kg (übliche Scheiben). */
+export function weightStep(loadType) {
+  return loadType === 'PER_HAND' ? 1 : 2.5;
+}
+
+/** Wert um step ändern, nie unter 0; leere oder ungültige Eingabe startet bei 0. */
+export function stepValue(value, step, decimals = false) {
+  const current = Number(String(value ?? '').trim().replace(',', '.'));
+  const base = Number.isFinite(current) ? current : 0;
+  const next = Math.max(0, Math.round((base + step) * 100) / 100);
+  return String(decimals ? next : Math.round(next));
+}
