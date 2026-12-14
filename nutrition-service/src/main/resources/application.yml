@@ -1,6 +1,12 @@
 spring:
   application:
     name: bebetter-nutrition
+  # Lokale .env (nicht im Repo) optional einlesen, z. B. für PEXELS_API_KEY (gleiche Datei wie das Backend).
+  # Echte Umgebungsvariablen haben Vorrang. Start im Hauptordner oder in nutrition-service/.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   datasource:
     url: ${NUTRITION_DB_URL:jdbc:postgresql://localhost:5434/bebetter_nutrition}
     username: ${NUTRITION_DB_USERNAME:bebetter}

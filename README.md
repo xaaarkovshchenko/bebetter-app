@@ -47,8 +47,9 @@ Datenbank `nutrition-db` (Port 5434).
 
 Bildersuche (optional, kostenlose Pexels API): eigenen Key unter https://www.pexels.com/api/ holen
 und als `PEXELS_API_KEY=...` in die lokale `.env` im Hauptordner eintragen (Vorlage `.env.example`,
-`.env` ist in `.gitignore`). Das Backend liest die `.env` beim Start; danach Backend neu starten.
-Ohne Key läuft alles normal, nur `GET /photos/search` meldet „nicht eingerichtet“ (siehe docs/API.md).
+`.env` ist in `.gitignore`). Backend und Ernährungsdienst lesen die `.env` beim Start; danach beide neu starten. Damit
+bekommen die Meal ideas Beispielfotos, und je Gericht lässt sich ein eigenes Foto wählen. Ohne Key läuft
+alles normal, nur ohne Fotos (siehe docs/API.md und docs/ERNAEHRUNG.md).
 
 Browser: http://localhost:5173. Lokal bleibt `VITE_API_URL` leer (Vite-Proxy); die Admin-Übergabe
 nutzt dann http://localhost:8080. `FRONTEND_URL` ist lokal http://localhost:5173.

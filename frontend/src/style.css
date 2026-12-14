@@ -1434,3 +1434,20 @@ span.alternative-thumb { background: var(--color-border); }
 .photo-search-empty, .photo-provider { margin: 0; color: var(--color-muted); font-size: 0.875rem; }
 .photo-provider a { color: var(--color-accent); }
 .photo-search .search-row { align-items: center; }
+
+/* Meal ideas: eigenes Pexels-Foto je Gericht wählen */
+.meal-image.pexels-photo { gap: 4px; }
+.meal-image.pexels-photo img { border-radius: var(--radius-sm); }
+.meal-image.pexels-photo figcaption { color: var(--color-faint); }
+.meal-image.pexels-photo figcaption a { color: inherit; }
+.meal-photo-picker { grid-column: 1 / -1; margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.meal-photo-picker .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); }
+@media (max-width: 599px) {
+  .meal-photo-picker .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Innerhalb von .card (Meal ideas) keine Listen-Einrückung und Abstände für das Bildraster */
+.card .photo-grid { padding: 0; }
+.card .photo-grid > li { margin: 0; }
+/* Schmale Container: Suchfeld behält seine Breite, Knopf rutscht darunter */
+.photo-search .search-row { flex-wrap: wrap; }
+.photo-search .search-field { flex: 1 1 220px; }

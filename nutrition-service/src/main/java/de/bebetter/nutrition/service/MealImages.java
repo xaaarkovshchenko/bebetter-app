@@ -14,26 +14,32 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * Beispielfoto zu einem Gericht von Pixabay (kostenlos, Key über PIXABAY_API_KEY).
- * Pixabay erlaubt kein dauerhaftes Direktverlinken: Das Bild wird einmal geladen, in der eigenen Datenbank
- * gespeichert und über GET /nutrition/images/{id} ausgeliefert. Ein Bild je Suchbegriff, also kostet ein
- * Gericht nur einmal eine Pixabay-Anfrage. Ohne Key oder bei Fehlern gibt es einfach kein Bild.
- * Angezeigt werden Fotograf und Pixabay als Quelle.
+ * Beispielfoto zu einem Gericht von Pexels (kostenlos, Key über PEXELS_API_KEY, Header Authorization).
+ * Das Bild wird einmal geladen (nur von images.pexels.com), in der eigenen Datenbank gespeichert und über
+ * GET /nutrition/images/{id} ausgeliefert. Ein Bild je Suchbegriff, also kostet ein Gericht nur einmal eine
+ * Pexels-Anfrage; gesucht wird nur, wenn der Nutzer Meal ideas anfordert. Ohne Key, ohne Treffer oder bei
+ * Fehlern gibt es einfach kein Bild. Angezeigt werden Fotograf und Pexels als Quelle (Pflicht laut Pexels).
+ * Rate-Limit: meldet Pexels 429 oder X-Ratelimit-Remaining 0, wird bis zum Reset nicht mehr gefragt.
+ * Früher gespeicherte Pixabay-Bilder bleiben erhalten (Quelle steht in der Spalte quelle).
  */
 @Component
 public class MealImages {
 
     private static final Logger log = LoggerFactory.getLogger(MealImages.class);
     static final int MAX_BYTES = 1_500_000;
-    /** Nach einem Treffer ohne Bild 24 h nicht erneut fragen (Pixabay bittet um Zwischenspeichern) */
+    /** Nach einer Suche ohne Bild 24 h nicht erneut fragen */
     private static final Duration MISS_TTL = Duration.ofHours(24);
+    private static final Duration LIMIT_PAUSE = Duration.ofMinutes(15);
 
     private final RestClient client;
     private final String apiKey;
@@ -41,11 +47,12 @@ public class MealImages {
     private final JdbcClient db;
     private final Clock clock;
     private final Map<String, Instant> misses = new ConcurrentHashMap<>();
+    private volatile Instant blockedUntil = Instant.MIN;
 
     @Autowired
     public MealImages(RestClient.Builder builder, JdbcClient db, Clock clock,
-                      @Value("${PIXABAY_API_KEY:}") String apiKey,
-                      @Value("${PIXABAY_BASE_URL:https://pixabay.com}") String baseUrl) {
+                      @Value("${PEXELS_API_KEY:}") String apiKey,
+                      @Value("${PEXELS_API_URL:https://api.pexels.com/v1}") String baseUrl) {
         this(builder.clone().requestFactory(timeouts()), db, clock, apiKey, baseUrl, true);
     }
 
@@ -83,6 +90,7 @@ public class MealImages {
         if (stored.isPresent() || !enabled) return stored.orElse(null);
         Instant miss = misses.get(query);
         if (miss != null && miss.plus(MISS_TTL).isAfter(clock.instant())) return null;
+        if (clock.instant().isBefore(blockedUntil)) return null;
         Optional<MealImage> loaded = load(query);
         if (loaded.isEmpty()) misses.put(query, clock.instant());
         return loaded.orElse(null);
@@ -97,22 +105,25 @@ public class MealImages {
 
     private Optional<MealImage> load(String query) {
         try {
-            JsonNode result = client.get()
-                    .uri(u -> u.path("/api/").queryParam("key", apiKey).queryParam("q", query)
-                            .queryParam("image_type", "photo").queryParam("category", "food")
-                            .queryParam("safesearch", "true").queryParam("per_page", 3).build())
-                    .retrieve().body(JsonNode.class);
-            JsonNode hit = result == null ? null : result.path("hits").path(0);
+            ResponseEntity<JsonNode> response = client.get()
+                    .uri(u -> u.path("/search").queryParam("query", query).queryParam("per_page", 3)
+                            .queryParam("orientation", "landscape").build())
+                    .header(HttpHeaders.AUTHORIZATION, apiKey)
+                    .retrieve().toEntity(JsonNode.class);
+            readLimit(response.getHeaders());
+            JsonNode result = response.getBody();
+            JsonNode hit = result == null ? null : result.path("photos").path(0);
             if (hit == null || hit.isMissingNode()) return Optional.empty();
-            String imageUrl = hit.path("webformatURL").asText("");
+            String imageUrl = hit.path("src").path("medium").asText("");
             if (!allowedHost(imageUrl)) return Optional.empty();
             byte[] data = client.get().uri(URI.create(imageUrl)).retrieve().body(byte[].class);
             if (data == null || data.length == 0 || data.length > MAX_BYTES) return Optional.empty();
             String mime = PhotoCheck.mimeType(data, null);
             if (mime.equals("image/webp")) return Optional.empty();
-            String user = hit.path("user").asText("Pixabay");
-            String page = hit.path("pageURL").asText("https://pixabay.com");
-            if (!page.startsWith("https://pixabay.com/")) page = "https://pixabay.com/";
+            String user = hit.path("photographer").asText("").trim();
+            if (user.isEmpty()) user = "Pexels";
+            String page = hit.path("url").asText("https://www.pexels.com/");
+            if (!page.startsWith("https://www.pexels.com/")) page = "https://www.pexels.com/";
             long id = db.sql("""
                     INSERT INTO gericht_bild (suchbegriff, daten, mime, fotograf, quelle, geladen_am)
                     VALUES (?, ?, ?, ?, ?, ?)
@@ -121,19 +132,39 @@ public class MealImages {
                     """).params(query, data, mime, user.length() > 120 ? user.substring(0, 120) : user, page,
                     OffsetDateTime.now(clock)).query(Long.class).single();
             return Optional.of(new MealImage("/nutrition/images/" + id, user, page));
+        } catch (HttpClientErrorException.TooManyRequests e) {
+            readLimit(e.getResponseHeaders());
+            Instant pause = clock.instant().plus(LIMIT_PAUSE);
+            if (pause.isAfter(blockedUntil)) blockedUntil = pause;
+            log.info("Pexels rate limit reached, meal images follow later.");
+            return Optional.empty();
         } catch (RestClientException | de.bebetter.nutrition.web.ApiException e) {
-            log.warn("Pixabay image not loaded: {}", e.getClass().getSimpleName());
+            log.warn("Pexels image not loaded: {}", e.getClass().getSimpleName());
             return Optional.empty();
         }
     }
 
-    /** Nur Bilder von Pixabays eigenen Servern laden */
+    /** X-Ratelimit-Remaining 0 → bis X-Ratelimit-Reset (Unix-Sekunden) keine neuen Anfragen */
+    private void readLimit(HttpHeaders headers) {
+        if (headers == null) return;
+        try {
+            String remaining = headers.getFirst("X-Ratelimit-Remaining");
+            String reset = headers.getFirst("X-Ratelimit-Reset");
+            if (remaining != null && reset != null && Long.parseLong(remaining.trim()) <= 0) {
+                Instant until = Instant.ofEpochSecond(Long.parseLong(reset.trim()));
+                if (until.isAfter(blockedUntil)) blockedUntil = until;
+            }
+        } catch (NumberFormatException ignored) {
+            // Unbekanntes Format: dann eben ohne Sperre
+        }
+    }
+
+    /** Nur Bilder von Pexels' eigenem Bildserver laden */
     static boolean allowedHost(String url) {
         try {
             URI uri = URI.create(url);
             String host = uri.getHost();
-            return "https".equals(uri.getScheme()) && host != null
-                    && (host.equals("pixabay.com") || host.endsWith(".pixabay.com"));
+            return "https".equals(uri.getScheme()) && "images.pexels.com".equals(host);
         } catch (IllegalArgumentException e) {
             return false;
         }
