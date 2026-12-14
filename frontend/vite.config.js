@@ -22,6 +22,7 @@ export default defineConfig({
       '/auth': api,
       '/profile': api,
       '/account': api,
+      '/body': api,
       '/plans': api,
       '/marks': api,
       '/records': api,

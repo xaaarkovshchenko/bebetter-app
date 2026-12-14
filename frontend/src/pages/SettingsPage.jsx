@@ -190,8 +190,8 @@ function Export() {
   }
   return (
     <Section icon={Download} title="Export my data" className="settings-full">
-      <p className="dash-muted">One JSON file with your account, profile, training plans, results, favorites and your
-        nutrition diary.</p>
+      <p className="dash-muted">One JSON file with your account, profile, body weight, progress photos, training plans,
+        results, favorites and your nutrition diary.</p>
       <div className="settings-row">
         <button type="button" className="btn-secondary" disabled={state.busy} onClick={download}>
           {state.busy ? 'Preparing...' : 'Download (JSON)'}</button>
@@ -225,8 +225,8 @@ function DeleteAccount() {
   }
   return (
     <Section icon={Trash2} title="Delete account" className="settings-full settings-danger">
-      <p className="dash-muted">Deletes your account, profile, training plans, results, favorites, avatar and all
-        nutrition data. This cannot be undone.</p>
+      <p className="dash-muted">Deletes your account, profile, body weight, progress photos, training plans, results,
+        favorites, avatar and all nutrition data. This cannot be undone.</p>
       {!open ? (
         <div><button type="button" className="btn-danger" onClick={() => setOpen(true)}>Delete account...</button></div>
       ) : (

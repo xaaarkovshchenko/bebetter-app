@@ -11,6 +11,7 @@ import SessionPage from './pages/SessionPage.jsx';
 import './style.css';
 import ProfilePage from './pages/ProfilePage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
+import PhotoAlbumPage from './pages/PhotoAlbumPage.jsx';
 import RecordsPage from './pages/RecordsPage.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
 import NutritionPage from './pages/NutritionPage.jsx';
@@ -106,6 +107,7 @@ export default function App() {
               <Route path="/onboarding" element={<RequireAuth><OnboardingRoute /></RequireAuth>} />
               <Route path="/profile" element={<RequireAuth><ProfileRoute /></RequireAuth>} />
               <Route path="/profile/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+              <Route path="/profile/photos" element={<RequireAuth><PhotoAlbumPage /></RequireAuth>} />
               <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
               <Route path="/training" element={<RequireAuth><TrainingPage /></RequireAuth>} />
               <Route path="/records" element={<RequireAuth><RecordsPage /></RequireAuth>} />

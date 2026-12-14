@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { profileErrors, profileBody } from '../utils/validation.js';
-import { fromUnit, toUnit } from '../utils/units.js';
 import FormErrors from './FormErrors.jsx';
 import { FIELD_LABELS } from './ProfileFields.jsx';
 
@@ -28,9 +27,10 @@ function Chips({ name, label, value, change }) {
 }
 
 /** Fenster „Edit data“: Werte als Chips statt Auswahllisten; Gewicht in der gewählten Einheit. */
-export default function EditDataDialog({ initial, units, nextPlanFrom, save, close }) {
+// Das Gewicht wird unter „Body weight“ eingetragen und hier unverändert mitgeschickt.
+export default function EditDataDialog({ initial, nextPlanFrom, save, close }) {
   const dialog = useRef(null);
-  const [form, setForm] = useState({ ...initial, weight: String(toUnit(initial.weight, units) ?? '') });
+  const [form, setForm] = useState(initial);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -59,10 +59,8 @@ export default function EditDataDialog({ initial, units, nextPlanFrom, save, clo
   async function submit(e) {
     e.preventDefault();
     setMessage('');
-    const kg = fromUnit(form.weight, units);
-    const values = { ...form, weight: kg == null ? form.weight : String(kg) };
+    const values = form;
     const errors = profileErrors(values);
-    if (errors.weight && units === 'lb') errors.weight = 'Weight: 66 to 551 lb, at most one decimal place.';
     setFields(errors);
     if (Object.keys(errors).length) return;
     if (!confirmed) {
@@ -97,10 +95,6 @@ export default function EditDataDialog({ initial, units, nextPlanFrom, save, clo
             <label>Height (cm)
               <input inputMode="numeric" value={form.height} aria-invalid={Boolean(fields.height)}
                 onChange={e => change('height', e.target.value)} />
-            </label>
-            <label>Weight ({units})
-              <input inputMode="decimal" value={form.weight} aria-invalid={Boolean(fields.weight)}
-                onChange={e => change('weight', e.target.value)} />
             </label>
           </div>
           <Chips name="gender" label="Gender" value={form.gender} change={change} />

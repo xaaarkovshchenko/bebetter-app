@@ -28,6 +28,8 @@ public class AccountService {
     public static final Set<String> PRESETS =
             Set.of("flame", "dumbbell", "bolt", "mountain", "leaf", "heart", "kettlebell", "runner");
     /** Das Bild wird im Browser auf 256 × 256 verkleinert; mehr wird nicht angenommen. */
+    /** Designs der App; weitere kommen später dazu (frontend/src/utils/themes.js). */
+    public static final Set<String> DESIGNS = Set.of("night-lime");
     static final int MAX_IMAGE_BYTES = 150 * 1024;
 
     private final UserRepository users;
@@ -61,20 +63,22 @@ public class AccountService {
     public AccountResponse load(Long userId) {
         User u = user(userId);
         var rows = jdbc.queryForList("""
-                select einheit, avatar_vorlage, avatar_bild, avatar_mime from nutzer_einstellung
+                select einheit, avatar_vorlage, avatar_bild, avatar_mime, design from nutzer_einstellung
                 where nutzer_id = ?""", userId);
         String units = "kg";
         String preset = null;
         String image = null;
+        String design = "night-lime";
         if (!rows.isEmpty()) {
             var row = rows.get(0);
+            design = (String) row.get("design");
             units = (String) row.get("einheit");
             preset = (String) row.get("avatar_vorlage");
             if (row.get("avatar_bild") instanceof byte[] bytes)
                 image = "data:" + row.get("avatar_mime") + ";base64," + Base64.getEncoder().encodeToString(bytes);
         }
         return new AccountResponse(u.getName(), u.getEmail(), u.getRegisteredAt().toLocalDate(), units,
-                preset, image);
+                preset, image, design);
     }
 
     @Transactional
@@ -119,14 +123,19 @@ public class AccountService {
 
     @Transactional
     public AccountResponse updateSettings(Long userId, AccountRequests.Settings request) {
-        String units = request == null ? null : request.units();
-        if (!"kg".equals(units) && !"lb".equals(units))
+        if (request == null || (request.units() == null && request.design() == null))
+            throw new InvalidInputException(Map.of());
+        if (request.units() != null && !"kg".equals(request.units()) && !"lb".equals(request.units()))
             throw new InvalidInputException(Map.of("units", "Please choose kg or lb."));
+        if (request.design() != null && !DESIGNS.contains(request.design()))
+            throw new InvalidInputException(Map.of("design", "This design is not available yet."));
         user(userId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        jdbc.update("insert into nutzer_einstellung (nutzer_id, aktualisiert_am) values (?, ?) on conflict do nothing",
+                userId, now);
         jdbc.update("""
-                insert into nutzer_einstellung (nutzer_id, einheit, aktualisiert_am) values (?, ?, ?)
-                on conflict (nutzer_id) do update set einheit = excluded.einheit,
-                    aktualisiert_am = excluded.aktualisiert_am""", userId, units, OffsetDateTime.now(clock));
+                update nutzer_einstellung set einheit = coalesce(?, einheit), design = coalesce(?, design),
+                    aktualisiert_am = ? where nutzer_id = ?""", request.units(), request.design(), now, userId);
         return load(userId);
     }
 
@@ -189,6 +198,15 @@ public class AccountService {
                 from trainingsergebnis where nutzer_id = ? order by trainingsdatum, id""", userId));
         out.put("favorites", jdbc.queryForList(
                 "select uebung_id, erstellt_am from lieblingsuebung where nutzer_id = ? order by erstellt_am", userId));
+        out.put("goalWeight", jdbc.queryForList(
+                "select zielgewicht_kg from nutzer_einstellung where nutzer_id = ?", userId));
+        out.put("bodyWeight", jdbc.queryForList(
+                "select datum, gewicht_kg from koerpergewicht where nutzer_id = ? order by datum", userId));
+        out.put("progressPhotos", jdbc.queryForList(
+                "select datum, bild from fortschrittsfoto where nutzer_id = ? order by datum", userId).stream()
+                .map(row -> Map.of("date", row.get("datum"), "image",
+                        "data:image/jpeg;base64," + Base64.getEncoder().encodeToString((byte[]) row.get("bild"))))
+                .toList());
         return out;
     }
 
