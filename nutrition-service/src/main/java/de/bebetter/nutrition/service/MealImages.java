@@ -9,7 +9,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -22,7 +21,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -38,7 +36,6 @@ import org.springframework.web.util.UriBuilder;
  *   <li>Vorschlag je Gericht ({@link #find}): nur wenn der Nutzer Meal ideas anfordert. Das Vorschaubild
  *       (Openverse-Thumbnail) wird einmal geladen, in gericht_bild gespeichert und über
  *       GET /nutrition/images/{id} ausgeliefert. Ein Gericht kostet also nur einmal eine Anfrage.</li>
- *   <li>Eigene Suche ({@link #search}, 24 h Zwischenspeicher) und Übernahme eines Treffers ({@link #pick}).</li>
  *   <li>Namensnennung: Fotograf, Link zur Quelle und Lizenz mit Link werden mitgespeichert und angezeigt.</li>
  *   <li>Meldet Openverse 429, wird 15 Minuten nicht mehr gefragt; die App läuft ohne Fotos weiter.</li>
  * </ul>
@@ -50,9 +47,6 @@ public class MealImages {
     private static final Logger log = LoggerFactory.getLogger(MealImages.class);
     static final int MAX_BYTES = 1_500_000;
     private static final Duration MISS_TTL = Duration.ofHours(24);
-    static final Duration SEARCH_TTL = Duration.ofHours(24);
-    private static final int MAX_SEARCHES = 300;
-    static final int MAX_QUERY = 80;
     private static final Duration LIMIT_PAUSE = Duration.ofMinutes(15);
     private static final String HOST = "api.openverse.org";
     private static final Pattern ID = Pattern.compile("^[0-9a-fA-F-]{36}$");
@@ -63,16 +57,7 @@ public class MealImages {
     private final JdbcClient db;
     private final Clock clock;
     private final Map<String, Instant> misses = new ConcurrentHashMap<>();
-    private final Map<String, CachedSearch> searches = new ConcurrentHashMap<>();
     private volatile Instant blockedUntil = Instant.MIN;
-
-    /** Ein Suchtreffer; thumbnail nur zum Anzeigen der Treffer */
-    public record Hit(String id, String thumbnail, int width, int height, String photographer, String sourceUrl,
-                      String license, String licenseUrl) {
-    }
-
-    private record CachedSearch(List<Hit> hits, Instant expires) {
-    }
 
     @Autowired
     public MealImages(RestClient.Builder builder, JdbcClient db, Clock clock,
@@ -150,62 +135,6 @@ public class MealImages {
         return terms.stream().limit(3).toList();
     }
 
-    /** Eigene Suche des Nutzers („Change photo“). 400 Eingabe, 429 Limit, 503 aus oder nicht erreichbar. */
-    public List<Hit> search(String term) {
-        String q = query(term);
-        if (q.isEmpty() || q.length() > MAX_QUERY)
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Please enter a search term (1–" + MAX_QUERY + " characters).");
-        if (!enabled) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Photo search is turned off.");
-        Instant now = clock.instant();
-        CachedSearch cached = searches.get(q);
-        if (cached != null && cached.expires().isAfter(now)) return cached.hits();
-        if (limited()) throw tooMany();
-        JsonNode result;
-        try {
-            result = api(u -> u.path("/images/").queryParam("q", q).queryParam("page_size", 12)
-                    .queryParam("mature", "false"));
-        } catch (HttpClientErrorException.TooManyRequests e) {
-            throw tooMany();
-        } catch (RestClientException e) {
-            throw unavailable(e);
-        }
-        List<Hit> hits = new ArrayList<>();
-        for (JsonNode r : result.path("results")) {
-            String id = r.path("id").asText("");
-            String thumb = r.path("thumbnail").asText("");
-            if (!ID.matcher(id).matches() || !allowedHost(thumb)) continue;
-            hits.add(new Hit(id, thumb, r.path("width").asInt(), r.path("height").asInt(), creator(r), source(r),
-                    licenseLabel(r), licenseUrl(r)));
-        }
-        if (searches.size() >= MAX_SEARCHES) searches.entrySet().removeIf(e -> !e.getValue().expires().isAfter(now));
-        if (searches.size() >= MAX_SEARCHES) searches.clear();
-        List<Hit> copy = List.copyOf(hits);
-        searches.put(q, new CachedSearch(copy, now.plus(SEARCH_TTL)));
-        return copy;
-    }
-
-    /** Übernimmt einen Suchtreffer: einmal laden, speichern, ab dann aus der eigenen Datenbank */
-    public MealImage pick(String openverseId) {
-        if (openverseId == null || !ID.matcher(openverseId).matches())
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid input.");
-        String key = "openverse:" + openverseId.toLowerCase(Locale.ROOT);
-        Optional<MealImage> stored = stored(key);
-        if (stored.isPresent()) return stored.get();
-        if (!enabled) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Photo search is turned off.");
-        if (limited()) throw tooMany();
-        try {
-            JsonNode detail = api(u -> u.path("/images/" + openverseId + "/"));
-            return store(key, detail).orElseThrow(() ->
-                    new ApiException(HttpStatus.BAD_REQUEST, "This photo cannot be used. Please choose another one."));
-        } catch (HttpClientErrorException.TooManyRequests e) {
-            throw tooMany();
-        } catch (HttpClientErrorException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "This photo cannot be used. Please choose another one.");
-        } catch (RestClientException e) {
-            throw unavailable(e);
-        }
-    }
-
     private JsonNode api(Consumer<UriBuilder> path) {
         try {
             JsonNode body = client.get().uri(u -> {
@@ -223,15 +152,6 @@ public class MealImages {
 
     private boolean limited() {
         return clock.instant().isBefore(blockedUntil);
-    }
-
-    private static ApiException tooMany() {
-        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many photo searches right now. Please try again later.");
-    }
-
-    private static ApiException unavailable(RestClientException e) {
-        log.info("Openverse not reachable: {}", e.getClass().getSimpleName());
-        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Photo search is temporarily unavailable. Please try again later.");
     }
 
     private static String cut(String text, int max) {

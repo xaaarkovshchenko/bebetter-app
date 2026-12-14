@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, ChevronDown, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react';
+import { Camera, Check, ChevronDown, Lightbulb, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import NutritionAssistant from '../components/NutritionAssistant.jsx';
 import PhotoCapture from '../components/PhotoCapture.jsx';
-import PhotoSearch, { PhotoCredit } from '../components/PhotoSearch.jsx';
-import { loadMealPhoto, saveMealPhoto } from '../utils/photos.js';
+import PhotoCredit from '../components/PhotoCredit.jsx';
 import {
-  addLogEntry, chooseMealPhoto, createPlan, deleteLogEntry, giveAiConsent, loadNutritionStatus, loadToday, markEaten,
-  savePreferences, searchMealPhotos,
+  addLogEntry, createPlan, deleteLogEntry, giveAiConsent, loadNutritionStatus, loadToday, markEaten,
+  savePreferences,
 } from '../api/nutrition.js';
 import { GOAL_LABELS, SLOT_LABELS, mealTimes, macroLine, parseManualEntry, percent, toAnswers, usageText } from '../utils/nutrition.js';
 
@@ -237,32 +236,14 @@ function PlanSection({ today, refresh, authorized }) {
   );
 }
 
-// Eigene Fotowahl liegt im Browser (localStorage), je Nutzer und Gericht
-const browserStorage = () => (typeof window === 'undefined' ? null : window.localStorage);
-
 function MealCard({ meal, time, done, onEaten }) {
-  const { user, authorized } = useAuth();
   const [open, setOpen] = useState(false);
-  const [picking, setPicking] = useState(false);
-  const [own, setOwn] = useState(() => loadMealPhoto(browserStorage(), user?.userId, meal.name));
-  const image = own ?? meal.image;
-
-  async function choose(hit) {
-    const stored = await chooseMealPhoto(authorized, hit.id);
-    setOwn(saveMealPhoto(browserStorage(), user?.userId, meal.name, stored));
-    setPicking(false);
-  }
-
-  function reset() {
-    setOwn(saveMealPhoto(browserStorage(), user?.userId, meal.name, null));
-  }
-
   return (
-    <li className={`card meal-card${image ? ' has-image' : ''}`}>
-      {image && (
+    <li className={`card meal-card${meal.image ? ' has-image' : ''}`}>
+      {meal.image && (
         <figure className="meal-image">
-          <img src={image.url} alt={`Example: ${meal.name}`} loading="lazy" />
-          <figcaption><PhotoCredit image={image} /></figcaption>
+          <img src={meal.image.url} alt={`Example: ${meal.name}`} loading="lazy" />
+          <figcaption><PhotoCredit image={meal.image} /></figcaption>
         </figure>
       )}
       <div className="meal-main">
@@ -276,15 +257,6 @@ function MealCard({ meal, time, done, onEaten }) {
         <button type="button" className={done ? 'btn-secondary' : 'btn-primary'} disabled={done} onClick={onEaten}>
           <Check size={16} aria-hidden="true" /> {done ? 'Added to diary' : 'I ate this'}
         </button>
-        <button type="button" className="btn-secondary" aria-expanded={picking} onClick={() => setPicking(p => !p)}>
-          {picking ? <X size={16} aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
-          {picking ? 'Close' : image ? 'Change photo' : 'Choose photo'}
-        </button>
-        {own && (
-          <button type="button" className="btn-secondary" onClick={reset}>
-            {meal.image ? 'Use suggested photo' : 'Remove photo'}
-          </button>
-        )}
       </div>
       {open && (
         <div className="recipe">
@@ -295,11 +267,6 @@ function MealCard({ meal, time, done, onEaten }) {
         </div>
       )}
       </div>
-      {picking && (
-        <div className="meal-photo-picker">
-          <PhotoSearch initialQuery={meal.name} search={q => searchMealPhotos(authorized, q)} onSelect={choose} />
-        </div>
-      )}
     </li>
   );
 }

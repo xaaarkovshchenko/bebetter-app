@@ -64,6 +64,7 @@ function Shell({ children }) {
 
   return (
     <div className="app-shell">
+      <div className="app-backdrop" aria-hidden="true"><img src={heroImage} alt="" /></div>
       <AppNav />
       <div className="app-content">
         <main className="app-main">{children}</main>

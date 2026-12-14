@@ -332,48 +332,6 @@ class NutritionApiIntegrationTest {
     }
 
     @Test
-    void ownPhotoSearchIsCachedAndPickedPhotoIsStored() throws Exception {
-        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 1, 2, 3, 4, 5, 6, 7, 8, 9};
-        RestClient.Builder builder = RestClient.builder();
-        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
-        String thumb = "https://api.openverse.org/v1/images/" + ID2 + "/thumb/";
-        server.expect(requestTo(startsWith(OV + "/images/")))
-                .andExpect(queryParam("q", "green%20salad"))
-                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(
-                        result(ID2, "Ann", thumb), result("not-a-uuid", "Bad", thumb)))), MediaType.APPLICATION_JSON));
-        server.expect(requestTo(OV + "/images/" + ID2 + "/"))
-                .andRespond(withSuccess(json.writeValueAsString(result(ID2, "Ann", thumb)), MediaType.APPLICATION_JSON));
-        server.expect(requestTo(thumb)).andRespond(withSuccess(png, MediaType.IMAGE_PNG));
-
-        var hits = images.search("Green  Salad");
-        assertThat(hits).hasSize(1);
-        assertThat(hits.get(0).license()).isEqualTo("CC BY 2.0");
-        assertThat(images.search("green salad")).isEqualTo(hits);   // 24 h aus dem Speicher
-        MealImage picked = images.pick(ID2);
-        assertThat(images.pick(ID2)).isEqualTo(picked);             // zweites Mal ohne Openverse
-        server.verify();
-        assertThat(picked.photographer()).isEqualTo("Ann");
-        byte[] served = mvc.perform(get(picked.url())).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsByteArray();
-        assertThat(served).isEqualTo(png);
-    }
-
-    @Test
-    void photoSearchEndpointsValidateInputAndNeedLogin() throws Exception {
-        mvc.perform(as(1, get("/nutrition/photo-search").param("query", " ")))
-                .andExpect(status().isBadRequest());
-        // Im Test ist die Bildersuche abgeschaltet: klare 503 statt Absturz
-        mvc.perform(as(1, get("/nutrition/photo-search").param("query", "salad")))
-                .andExpect(status().isServiceUnavailable());
-        mvc.perform(as(1, post("/nutrition/photo-choice")).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"id\":\"../../x\"}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(get("/nutrition/photo-search").param("query", "salad"))
-                .andExpect(status().is4xxClientError());
-    }
-
-    @Test
     void openverseRateLimitPausesFurtherRequests() throws Exception {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
@@ -382,8 +340,6 @@ class NutritionApiIntegrationTest {
                 .andRespond(withStatus(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS));
         assertThat(images.find("Limit dish one")).isNull();
         assertThat(images.find("Limit dish two")).isNull();          // keine zweite Anfrage
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> images.search("anything"))
-                .hasMessageContaining("Too many");
         server.verify();
     }
 

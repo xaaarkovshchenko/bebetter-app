@@ -33,11 +33,8 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
    Anfrage, ohne Treffer wird 24 h nicht erneut gefragt. Namensnennung nach Lizenz: Fotograf (Link zur Quelle),
    Lizenz (Link, gespeichert seit V5) und „via Openverse“. Ältere Pixabay-Bilder bleiben und werden weiter mit
    „Pixabay“ genannt.
-   „Change photo“: eigene Suche `GET /nutrition/photo-search?query=` (12 Treffer, gleiche Suche 24 h aus dem
-   Speicher) und Übernahme `POST /nutrition/photo-choice` mit `{ "id": "<Openverse-ID>" }`; das Bild wird wie oben
-   gespeichert (`openverse:<id>`). Welches Foto der Nutzer je Gericht gewählt hat, merkt sich der Browser
-   (localStorage); „Use suggested photo“ setzt zurück. Ohne Anmeldung hat Openverse ein kleineres Anfrage-Limit:
-   bei 429 wird 15 Minuten nicht gefragt (Meal ideas dann ohne Foto, die Suche meldet 429).
+   Fotos kommen nur automatisch, eine eigene Fotowahl gibt es nicht. Ohne Anmeldung hat Openverse ein kleineres
+   Anfrage-Limit: bei 429 wird 15 Minuten nicht gefragt (Meal ideas dann ohne Foto).
 6. Tagebuch: Einträge aus Foto, manuell oder aus „Meal ideas“ („I ate this“). Foto-Einträge zeigen ihr
    Vorschaubild, Einträge aus Meal ideas das Beispielfoto der Idee (`bild_url`), sonst ein Symbol.
 

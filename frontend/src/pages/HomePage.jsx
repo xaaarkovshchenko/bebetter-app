@@ -15,7 +15,6 @@ import {
 } from '../utils/planSummary.js';
 import { MUSCLE_CATEGORIES } from '../utils/catalogFilter.js';
 import nextImage from '../assets/dashboard-next.webp';
-import backdropImage from '../assets/auth-hero.webp';
 // KI-Log Nr. 13
 
 const GOALS = { muscle_gain: 'Muscle gain', fat_loss: 'Fat loss', health: 'Health' };
@@ -557,8 +556,6 @@ export default function HomePage() {
 
   return (
     <div className="dashboard">
-      <div className="dash-backdrop" aria-hidden="true"><img src={backdropImage} alt="" /></div>
-
       <header className="dash-header">
         <div>
           {plan && <p className="dash-date">{weekdayName(plan.today)}, {shortDate(plan.today)}</p>}
