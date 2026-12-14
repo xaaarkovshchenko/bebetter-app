@@ -406,3 +406,13 @@ Da das Root-Feld der Query nicht-null sein kann, kann GraphQL in diesem Fall zus
 GraphQL-Introspection ist für authentifizierte Nutzer möglich. Die verfügbaren Operationen und deren Berechtigungen werden weiterhin serverseitig geprüft.
 
 Die GraphiQL-Browseroberfläche wird im Deployment nicht aktiviert. Der Zugriff auf die API erfolgt über `POST /graphql`, beispielsweise mit einem HTTP-Client oder über die Anwendung.
+## Bildersuche (Pexels)
+
+### GET /photos/search?query=&perPage=&orientation= (Token nötig, nur Rolle USER)
+Sucht Fotos über die kostenlose Pexels API. Nur auf Nutzeraktion aufrufen (Suchknopf), nie automatisch.
+
+- `query` Pflicht, 1–80 Zeichen; `perPage` 1–30 (Standard 12); `orientation` optional: `landscape`, `portrait`, `square`.
+- Antwort 200: `{ query, providerName: "Pexels", providerUrl, photos: [{ id, alt, width, height, avgColor, small, medium, large, photographer, photographerUrl, pexelsUrl }] }`.
+- Namensnennung ist Pflicht: im Frontend „Photo by <Fotograf> on Pexels“ mit Links sowie „Photos provided by Pexels“ (Komponenten `PexelsPhoto` und `PhotoSearch`).
+- Gleiche Suche wird 24 Stunden aus dem Speicher beantwortet. Eigenes Limit 150 Anfragen/Stunde (`PEXELS_HOURLY_LIMIT`, Pexels erlaubt 200), zusätzlich werden `X-Ratelimit-Remaining`/`X-Ratelimit-Reset` und HTTP 429 von Pexels beachtet.
+- Fehler: 400 ungültige Eingabe, 429 Limit erreicht, 503 `PEXELS_API_KEY` fehlt, Key abgelehnt oder Pexels nicht erreichbar (jeweils mit `message`).

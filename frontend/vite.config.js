@@ -27,6 +27,7 @@ export default defineConfig({
       '/favorites': api,
       '/catalog': api,
       '/simulation': api,
+      '/photos': api,
       '/nutrition': { ...api, target: nutritionTarget },
     },
   },

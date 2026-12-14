@@ -1,6 +1,12 @@
 spring:
   application:
     name: bebetter-backend
+  # Lokale .env (nicht im Repo) optional einlesen, z. B. für PEXELS_API_KEY.
+  # Echte Umgebungsvariablen haben Vorrang. Start im Hauptordner oder in backend/.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/bebetter}
     username: ${DB_USERNAME:bebetter}
