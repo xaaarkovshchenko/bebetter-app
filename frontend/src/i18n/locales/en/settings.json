@@ -1,0 +1,46 @@
+{
+  "title": "Settings",
+  "language": {
+    "title": "Language",
+    "text": "Language of the app. Saved in your account, so it applies on all your devices.",
+    "fromBrowser": "Not chosen yet: the app follows your browser language."
+  },
+  "units": {
+    "title": "Units",
+    "text": "Used on your profile for body weight and training volume. Saved values stay the same."
+  },
+  "ai": {
+    "title": "AI notice & consent",
+    "text": "Photo estimates and meal ideas in Nutrition are made with Google Gemini (free tier), with Groq as a backup. Both providers may use what is sent to improve their products. Only your answers, body data, goal and food photos are sent, never your name or email.",
+    "agreedOn": "Agreed on {{date}}",
+    "withdraw": "Withdraw consent",
+    "notAgreed": "Not agreed. AI features in Nutrition stay off.",
+    "agree": "I understand and agree",
+    "afterWithdraw": "After withdrawing, AI features in Nutrition stop until you agree again. Your diary stays."
+  },
+  "account": {
+    "title": "Account",
+    "passwordForEmail": "Current password (needed for a new email)"
+  },
+  "password": {
+    "rules": "At least 8 characters with an uppercase letter, a number and a special character.",
+    "submit": "Change password",
+    "changed": "Password changed."
+  },
+  "export": {
+    "title": "Export my data",
+    "text": "One JSON file with your account, profile, body weight, progress photos, training plans, results, favorites and your nutrition diary.",
+    "busy": "Preparing...",
+    "submit": "Download (JSON)",
+    "done": "Downloaded.",
+    "withoutNutrition": "Downloaded, but without nutrition data: the nutrition service is not reachable."
+  },
+  "delete": {
+    "title": "Delete account",
+    "text": "Deletes your account, profile, body weight, progress photos, training plans, results, favorites, avatar and all nutrition data. This cannot be undone.",
+    "open": "Delete account...",
+    "confirm": "Enter your password to confirm",
+    "busy": "Deleting...",
+    "submit": "Delete my account for good"
+  }
+}

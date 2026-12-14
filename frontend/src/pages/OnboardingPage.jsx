@@ -5,45 +5,32 @@ import { profileErrors, profileBody } from '../utils/validation.js';
 import { loadDraft, saveDraft, clearDraft } from '../utils/onboardingDraft.js';
 import { Check, Dumbbell, Flame, HeartPulse } from 'lucide-react';
 import FormErrors from '../components/FormErrors.jsx';
+import { useTranslation } from 'react-i18next';
+import { unitLabel } from '../utils/locale.js';
 // KI-Log Nr. 11, 13, 17
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-const DAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const GENDERS = [['male', 'Male'], ['female', 'Female'], ['diverse', 'Diverse']];
-const GOALS = [['muscle_gain', 'Muscle gain'], ['fat_loss', 'Fat loss'], ['health', 'Health']];
-const LEVELS = [['beginner', 'Beginner'], ['advanced', 'Advanced']];
-const EQUIPMENT = [['gym', 'Gym'], ['home', 'Home (dumbbells)'], ['bodyweight', 'Bodyweight only']];
+// Werte je Auswahl; die Texte stehen in common.json (gender.*, goal.*, level.*, equipment.*, day.*)
+const GENDERS = ['male', 'female', 'diverse'];
+const GOALS = ['muscle_gain', 'fat_loss', 'health'];
+const LEVELS = ['beginner', 'advanced'];
+const EQUIPMENT = ['gym', 'home', 'bodyweight'];
 const GOAL_ICONS = { muscle_gain: Dumbbell, fat_loss: Flame, health: HeartPulse };
-const STEPS = ['Personal details', 'Training', 'Review'];
-
-const FIELD_LABELS = {
-    age: 'Age',
-    gender: 'Gender',
-    height: 'Height',
-    weight: 'Weight',
-    goal: 'Goal',
-    fitnessLevel: 'Fitness level',
-    trainingDays: 'Training days',
-    equipment: 'Equipment',
-};
-
-const text = (list, value) =>
-    (list.find(([v]) => v === value) || [value, value])[1];
-
-// Nur für die Anzeige: Tage in Wochenreihenfolge und ausgeschrieben
-const dayText = days =>
-    DAYS.filter(d => days.includes(d)).map(d => DAY_LABELS[DAYS.indexOf(d)]).join(', ');
+const STEPS = ['steps.personal', 'steps.training', 'steps.review'];
 
 // Übersicht der Profildaten (Schritt 3 und nach dem Speichern)
 function Summary({ personal, training }) {
+    const { t } = useTranslation();
+    // Nur für die Anzeige: Tage in Wochenreihenfolge und ausgeschrieben
+    const dayText = days => DAYS.filter(d => days.includes(d)).map(d => t(`day.${d}`)).join(', ');
     const rows = [
-        ['Age', `${personal.age} years`],
-        ['Height', `${personal.height} cm`],
-        ['Weight', `${personal.weight} kg`],
-        ['Gender', text(GENDERS, personal.gender)],
-        ['Goal', text(GOALS, training.goal)],
-        ['Fitness level', text(LEVELS, training.fitnessLevel)],
-        ['Equipment', text(EQUIPMENT, training.equipment || 'gym')],
-        ['Training days', dayText(training.trainingDays)],
+        [t('fields.age'), t('onboarding:years', { count: Number(personal.age) })],
+        [t('fields.height'), `${personal.height} ${unitLabel('cm')}`],
+        [t('fields.weight'), `${personal.weight} ${unitLabel('kg')}`],
+        [t('fields.gender'), personal.gender ? t(`gender.${personal.gender}`) : ''],
+        [t('fields.goal'), training.goal ? t(`goal.${training.goal}`) : ''],
+        [t('fields.fitnessLevel'), training.fitnessLevel ? t(`level.${training.fitnessLevel}`) : ''],
+        [t('fields.equipment'), t(`equipment.${training.equipment || 'gym'}`)],
+        [t('fields.trainingDays'), dayText(training.trainingDays)],
     ];
     return (
         <dl className="summary">
@@ -60,6 +47,7 @@ function Summary({ personal, training }) {
 export default function OnboardingPage() {
     const { user, authorized, markProfileCompleted } = useAuth();
     const navigate = useNavigate();
+    const { t } = useTranslation('onboarding');
 
     const [form, setForm] = useState(() => loadDraft(user.userId));
     const [step, setStep] = useState(1);
@@ -104,9 +92,7 @@ export default function OnboardingPage() {
         setForm(next);
 
         if (!saveDraft(user.userId, next)) {
-            setWarning(
-                'Draft could not be saved in this browser. Please keep this page open.'
-            );
+            setWarning(t('draftWarning'));
         }
     }
 
@@ -172,7 +158,7 @@ export default function OnboardingPage() {
         }
     }
 
-    function select(name, label, values) {
+    function select(name, label, values, textKey) {
         return (
             <label>
                 {label}
@@ -180,10 +166,10 @@ export default function OnboardingPage() {
                     value={form[name]}
                     onChange={e => change(name, e.target.value)}
                 >
-                    <option value="">Please select</option>
-                    {values.map(([value, t]) => (
+                    <option value="">{t('pleaseSelect')}</option>
+                    {values.map(value => (
                         <option key={value} value={value}>
-                            {t}
+                            {t(`common:${textKey}.${value}`)}
                         </option>
                     ))}
                 </select>
@@ -192,12 +178,12 @@ export default function OnboardingPage() {
     }
 
     // Auswahlkarten (Radio-Buttons): gleiche Werte wie die bisherigen Auswahllisten
-    function choices(name, label, values, icons = {}) {
+    function choices(name, label, values, textKey, icons = {}) {
         return (
             <fieldset className="choice-group">
                 <legend>{label}</legend>
                 <div className="choice-grid">
-                    {values.map(([value, t]) => {
+                    {values.map(value => {
                         const Icon = icons[value];
                         return (
                             <label key={value} className="choice">
@@ -215,7 +201,7 @@ export default function OnboardingPage() {
                                         className={Icon === Dumbbell ? 'icon-dumbbell' : undefined}
                                     />
                                 )}
-                                <span>{t}</span>
+                                <span>{t(`common:${textKey}.${value}`)}</span>
                             </label>
                         );
                     })}
@@ -227,14 +213,14 @@ export default function OnboardingPage() {
     if (saved) {
         return (
             <section className="card onboarding">
-                <h2>Profile saved</h2>
+                <h2>{t('saved')}</h2>
 
                 <Summary personal={saved.personal} training={saved.training} />
 
                 {/*Link zur Trainingsseite */}
                 <div className="form-actions">
-                    <Link className="link-button" to="/profile">Edit profile</Link>
-                    <Link className="link-button btn-primary" to="/training">Go to training plan</Link>
+                    <Link className="link-button" to="/profile">{t('editProfile')}</Link>
+                    <Link className="link-button btn-primary" to="/training">{t('goTraining')}</Link>
                 </div>
             </section>
         );
@@ -243,8 +229,8 @@ export default function OnboardingPage() {
     return (
         <section className="card onboarding">
             <header className="onboarding-header">
-                <h2>Personal profile</h2>
-                <ol className="steps" aria-label={`Step ${step} of 3`}>
+                <h2>{t('title')}</h2>
+                <ol className="steps" aria-label={t('stepOf', { step, total: 3 })}>
                     {STEPS.map((label, i) => {
                         const number = i + 1;
                         return (
@@ -256,7 +242,7 @@ export default function OnboardingPage() {
                                 <span className="step-number">
                                     {number < step ? <Check size={14} aria-hidden="true" /> : number}
                                 </span>
-                                <span className="step-label">{label}</span>
+                                <span className="step-label">{t(label)}</span>
                             </li>
                         );
                     })}
@@ -266,19 +252,18 @@ export default function OnboardingPage() {
             <FormErrors
                 message={message}
                 fields={fields}
-                labels={FIELD_LABELS}
             />
 
             {warning && <p role="alert">{warning}</p>}
 
             {!ready && !busy && (
                 <p>
-                    Profile could not be loaded.{' '}
+                    {t('loadFailed')}{' '}
                     <button
                         type="button"
                         onClick={() => window.location.reload()}
                     >
-                        Reload
+                        {t('reload')}
                     </button>
                 </p>
             )}
@@ -289,11 +274,7 @@ export default function OnboardingPage() {
                         <div className="form-grid">
                             {['age', 'height', 'weight'].map(name => (
                                 <label key={name}>
-                                    {{
-                                        age: 'Age (years)',
-                                        height: 'Height (cm)',
-                                        weight: 'Weight (kg)',
-                                    }[name]}
+                                    {t(`common:fields.${name}${name === 'age' ? 'Years' : name === 'height' ? 'Cm' : 'Kg'}`)}
 
                                     <input
                                         inputMode={name === 'weight' ? 'decimal' : 'numeric'}
@@ -303,24 +284,24 @@ export default function OnboardingPage() {
                                 </label>
                             ))}
 
-                            {select('gender', 'Gender', GENDERS)}
+                            {select('gender', t('common:fields.gender'), GENDERS, 'gender')}
                         </div>
                     )}
 
                     {step === 2 && (
                         <>
-                            {choices('goal', 'Goal', GOALS, GOAL_ICONS)}
-                            {choices('fitnessLevel', 'Fitness level', LEVELS)}
-                            {choices('equipment', 'Equipment', EQUIPMENT)}
+                            {choices('goal', t('common:fields.goal'), GOALS, 'goal', GOAL_ICONS)}
+                            {choices('fitnessLevel', t('common:fields.fitnessLevel'), LEVELS, 'level')}
+                            {choices('equipment', t('common:fields.equipment'), EQUIPMENT, 'equipment')}
 
                             <fieldset className="choice-group">
-                                <legend>Training days</legend>
+                                <legend>{t('common:fields.trainingDays')}</legend>
                                 <p className="hint">
-                                    Select three training days with at least one rest day in between.
+                                    {t('daysHint')}
                                 </p>
 
                                 <div className="day-options">
-                                    {DAYS.map((day, i) => (
+                                    {DAYS.map(day => (
                                         <label key={day}>
                                             <input
                                                 type="checkbox"
@@ -334,7 +315,7 @@ export default function OnboardingPage() {
                                                     )
                                                 }
                                             />
-                                            {DAY_LABELS[i]}
+                                            {t(`common:day.${day}`)}
                                         </label>
                                     ))}
                                 </div>
@@ -344,7 +325,7 @@ export default function OnboardingPage() {
 
                     {step === 3 && (
                         <>
-                            <p>Please check your data:</p>
+                            <p>{t('check')}</p>
                             <Summary
                                 personal={form}
                                 training={form}
@@ -361,18 +342,18 @@ export default function OnboardingPage() {
                                     setStep(step - 1);
                                 }}
                             >
-                                Back
+                                {t('common:back')}
                             </button>
                         )}
 
                         {/* key: getrennte Buttons, damit der Klick auf "Next" nie als "Save profile" gilt */}
                         {step < 3 ? (
                             <button key="next" type="button" className="btn-primary" onClick={next}>
-                                Next
+                                {t('common:next')}
                             </button>
                         ) : (
                             <button key="save" type="submit" className="btn-primary">
-                                {busy ? 'Saving...' : 'Save profile'}
+                                {busy ? t('common:saving') : t('save')}
                             </button>
                         )}
                     </div>
@@ -384,7 +365,7 @@ export default function OnboardingPage() {
                     type="button"
                     onClick={() => window.location.reload()}
                 >
-                    Load saved profile
+                    {t('loadSaved')}
                 </button>
             )}
         </section>

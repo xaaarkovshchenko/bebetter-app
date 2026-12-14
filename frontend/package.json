@@ -15,9 +15,11 @@
     "node": "22.x"
   },
   "dependencies": {
+    "i18next": "^27.2.12",
     "lucide-react": "^1.66.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.4",
     "serve": "^14.2.6"
   },

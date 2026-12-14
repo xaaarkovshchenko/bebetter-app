@@ -5,9 +5,12 @@ import { Lock, Mail, User } from 'lucide-react'
 import AuthField from '../components/AuthField.jsx'
 import FormErrors from '../components/FormErrors.jsx'
 import { NAME_MAX_LENGTH, passwordChecks, registrationErrors } from '../utils/validation.js'
+import { useTranslation } from 'react-i18next'
+import { tMessage } from '../i18n/index.js'
 // KI-Log Nr. 9, 11
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation('auth')
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
   const [fields, setFields] = useState({})
   const [message, setMessage] = useState('')
@@ -39,34 +42,34 @@ export default function RegisterPage() {
   return (
     <section className="card auth-card">
       <header className="auth-card-header">
-        <h2>Sign up</h2>
-        <p>Create your account and get started.</p>
+        <h2>{t('register.title')}</h2>
+        <p>{t('register.intro')}</p>
       </header>
       <FormErrors message={message} fields={fields} />
       <form onSubmit={handleSubmit} noValidate>
         <fieldset disabled={busy}>
-          <AuthField label="Name" icon={User} type="text" value={form.name} onChange={update('name')}
-            maxLength={NAME_MAX_LENGTH} autoComplete="name" placeholder="Your name"
+          <AuthField label={t('common:fields.name')} icon={User} type="text" value={form.name} onChange={update('name')}
+            maxLength={NAME_MAX_LENGTH} autoComplete="name" placeholder={t('register.namePlaceholder')}
             aria-invalid={Boolean(fields.name)} />
-          <AuthField label="Email" icon={Mail} type="email" value={form.email} onChange={update('email')}
-            autoComplete="email" placeholder="you@example.com" aria-invalid={Boolean(fields.email)} />
-          <AuthField label="Password" icon={Lock} type="password" reveal value={form.password}
-            onChange={update('password')} autoComplete="new-password" placeholder="8 to 64 characters"
+          <AuthField label={t('common:fields.email')} icon={Mail} type="email" value={form.email} onChange={update('email')}
+            autoComplete="email" placeholder={t('emailPlaceholder')} aria-invalid={Boolean(fields.email)} />
+          <AuthField label={t('common:fields.password')} icon={Lock} type="password" reveal value={form.password}
+            onChange={update('password')} autoComplete="new-password" placeholder={t('register.passwordPlaceholder')}
             aria-invalid={Boolean(fields.password)} />
           <ul className="password-checks">
             {passwordChecks(form.password).map((check) => (
               <li key={check.label} className={check.ok ? 'ok' : ''}>
-                {check.ok ? '✓' : '○'} {check.label}
+                {check.ok ? '✓' : '○'} {tMessage(check.label)}
               </li>
             ))}
           </ul>
-          <AuthField label="Confirm password" icon={Lock} type="password" reveal value={form.confirm}
-            onChange={update('confirm')} autoComplete="new-password" placeholder="Repeat your password"
+          <AuthField label={t('common:fields.confirm')} icon={Lock} type="password" reveal value={form.confirm}
+            onChange={update('confirm')} autoComplete="new-password" placeholder={t('register.confirmPlaceholder')}
             aria-invalid={Boolean(fields.confirm)} />
-          <button type="submit" className="btn-primary auth-submit">{busy ? 'Sending …' : 'Create account'}</button>
+          <button type="submit" className="btn-primary auth-submit">{busy ? t('register.busy') : t('register.submit')}</button>
         </fieldset>
       </form>
-      <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+      <p className="auth-switch">{t('register.haveAccount')} <Link to="/login">{t('login.submit')}</Link></p>
     </section>
   )
 }

@@ -30,6 +30,8 @@ public class AccountService {
     /** Das Bild wird im Browser auf 256 × 256 verkleinert; mehr wird nicht angenommen. */
     /** Designs der App; weitere kommen später dazu (frontend/src/utils/themes.js). */
     public static final Set<String> DESIGNS = Set.of("night-lime");
+    /** Sprachen der App (frontend/src/i18n). */
+    public static final Set<String> LANGUAGES = Set.of("en", "de", "ru", "uk");
     static final int MAX_IMAGE_BYTES = 150 * 1024;
 
     private final UserRepository users;
@@ -63,14 +65,16 @@ public class AccountService {
     public AccountResponse load(Long userId) {
         User u = user(userId);
         var rows = jdbc.queryForList("""
-                select einheit, avatar_vorlage, avatar_bild, avatar_mime, design from nutzer_einstellung
+                select einheit, avatar_vorlage, avatar_bild, avatar_mime, design, sprache from nutzer_einstellung
                 where nutzer_id = ?""", userId);
         String units = "kg";
         String preset = null;
         String image = null;
         String design = "night-lime";
+        String language = null;
         if (!rows.isEmpty()) {
             var row = rows.get(0);
+            language = (String) row.get("sprache");
             design = (String) row.get("design");
             units = (String) row.get("einheit");
             preset = (String) row.get("avatar_vorlage");
@@ -78,7 +82,7 @@ public class AccountService {
                 image = "data:" + row.get("avatar_mime") + ";base64," + Base64.getEncoder().encodeToString(bytes);
         }
         return new AccountResponse(u.getName(), u.getEmail(), u.getRegisteredAt().toLocalDate(), units,
-                preset, image, design);
+                preset, image, design, language);
     }
 
     @Transactional
@@ -123,8 +127,10 @@ public class AccountService {
 
     @Transactional
     public AccountResponse updateSettings(Long userId, AccountRequests.Settings request) {
-        if (request == null || (request.units() == null && request.design() == null))
+        if (request == null || (request.units() == null && request.design() == null && request.language() == null))
             throw new InvalidInputException(Map.of());
+        if (request.language() != null && !LANGUAGES.contains(request.language()))
+            throw new InvalidInputException(Map.of("language", "This language is not available."));
         if (request.units() != null && !"kg".equals(request.units()) && !"lb".equals(request.units()))
             throw new InvalidInputException(Map.of("units", "Please choose kg or lb."));
         if (request.design() != null && !DESIGNS.contains(request.design()))
@@ -135,7 +141,8 @@ public class AccountService {
                 userId, now);
         jdbc.update("""
                 update nutzer_einstellung set einheit = coalesce(?, einheit), design = coalesce(?, design),
-                    aktualisiert_am = ? where nutzer_id = ?""", request.units(), request.design(), now, userId);
+                    sprache = coalesce(?, sprache), aktualisiert_am = ? where nutzer_id = ?""",
+                request.units(), request.design(), request.language(), now, userId);
         return load(userId);
     }
 

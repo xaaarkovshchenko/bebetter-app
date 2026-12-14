@@ -438,6 +438,11 @@ dialog img { display: block; margin: var(--space-3) 0; border-radius: var(--radi
 .auth-main { flex: 1; width: 100%; max-width: 480px; margin: 0 auto; padding-bottom: var(--space-5); }
 .auth-panel .app-footer { width: 100%; max-width: 480px; margin: 0 auto; padding: 0 0 calc(var(--space-5) + env(safe-area-inset-bottom)); }
 
+/* Sprachwahl vor dem Login (über der Formularkarte) */
+.language-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2);
+  width: 100%; max-width: 480px; margin: 0 auto; padding: var(--space-3) 0; color: var(--color-muted); }
+.language-switch .sort-chip { min-height: 30px; padding: 0 var(--space-2); font-size: 0.8rem; }
+
 /* Formularkarte (Login, Registrierung) */
 .auth-card { border-color: rgba(163, 255, 18, 0.28); }
 .auth-card > form { max-width: none; }

@@ -1,0 +1,18 @@
+{
+  "title": "Persönliches Profil",
+  "steps": { "personal": "Persönliche Daten", "training": "Training", "review": "Überprüfen" },
+  "stepOf": "Schritt {{step}} von {{total}}",
+  "years_one": "{{count}} Jahr",
+  "years_other": "{{count}} Jahre",
+  "draftWarning": "Der Entwurf konnte in diesem Browser nicht gespeichert werden. Bitte lass diese Seite geöffnet.",
+  "pleaseSelect": "Bitte wählen",
+  "saved": "Profil gespeichert",
+  "editProfile": "Profil bearbeiten",
+  "goTraining": "Zum Trainingsplan",
+  "loadFailed": "Das Profil konnte nicht geladen werden.",
+  "reload": "Neu laden",
+  "daysHint": "Wähle drei Trainingstage mit mindestens einem Ruhetag dazwischen.",
+  "check": "Bitte prüfe deine Angaben:",
+  "save": "Profil speichern",
+  "loadSaved": "Gespeichertes Profil laden"
+}
