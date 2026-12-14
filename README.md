@@ -13,7 +13,7 @@ und serverseitig gerenderte Thymeleaf-Adminseiten (MPA).
 | SPA | React 19 + React Router: Registrierung, Login, Onboarding, Training, Markierungen, Profil |
 | Backend | Spring Boot 3.5, JPA, Flyway V1–V14, Spring Security mit JWT, Planlogik, Wochenwechsel-Job |
 | GraphQL | POST /graphql: Admin-Queries/Mutation nur ADMIN; myProfile/currentPlan nur USER |
-| Integration | Eigener Übungskatalog in der Datenbank (V8), Übungs-GIFs aus ExerciseDB (V9, gecacht), Bildersuche über Pexels (24 h Cache), Frontend↔Backend, Integrationstests mit PostgreSQL |
+| Integration | Eigener Übungskatalog in der Datenbank (V8), Übungs-GIFs aus ExerciseDB (V9, gecacht), Frontend↔Backend, Integrationstests mit PostgreSQL |
 | Infrastruktur | Docker-PostgreSQL, GitHub-CI (Backend, Frontend, statische Probe), zwei Heroku-Apps, Heroku-Profil mit HTTPS-Cookies, Release mit Backup |
 
 ## Voraussetzungen
@@ -45,11 +45,10 @@ Ernährungsdienst (drittes Terminal, gleicher `JWT_SECRET` wie das Backend; Deta
 Health: http://localhost:8081/nutrition/health. `docker compose up -d` startet dafür die zweite
 Datenbank `nutrition-db` (Port 5434).
 
-Bildersuche (optional, kostenlose Pexels API): eigenen Key unter https://www.pexels.com/api/ holen
-und als `PEXELS_API_KEY=...` in die lokale `.env` im Hauptordner eintragen (Vorlage `.env.example`,
-`.env` ist in `.gitignore`). Backend und Ernährungsdienst lesen die `.env` beim Start; danach beide neu starten. Damit
-bekommen die Meal ideas Beispielfotos, und je Gericht lässt sich ein eigenes Foto wählen. Ohne Key läuft
-alles normal, nur ohne Fotos (siehe docs/API.md und docs/ERNAEHRUNG.md).
+Fotos für Meal ideas (optional, kostenlose Pixabay API): Key unter https://pixabay.com/api/docs/ holen
+(der normale Key reicht, keine Hi-Res-Freigabe) und als `PIXABAY_API_KEY=...` in die lokale `.env` im
+Hauptordner eintragen (Vorlage `.env.example`, `.env` ist in `.gitignore`). Der Ernährungsdienst liest die
+`.env` beim Start; danach neu starten. Ohne Key läuft alles, nur ohne Fotos.
 
 Browser: http://localhost:5173. Lokal bleibt `VITE_API_URL` leer (Vite-Proxy); die Admin-Übergabe
 nutzt dann http://localhost:8080. `FRONTEND_URL` ist lokal http://localhost:5173.

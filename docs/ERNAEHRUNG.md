@@ -26,15 +26,18 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
 4. Die KI schlägt nur Gerichte für die vorgegebenen Mahlzeit-Ziele vor. Weicht die Summe mehr als 10 % vom
    Tagesziel ab, wird die Antwort verworfen.
 5. Meal ideas: jede Mahlzeit mit Uhrzeit (Frühstück 7:30, Mittag 12:30, Snack 15:30 bzw. 10:00 und 15:30,
-   Abend 18:30) und, wenn `PEXELS_API_KEY` gesetzt ist, einem Beispielfoto von Pexels mit Nennung von Fotograf und
-   Pexels. Gesucht wird nur, wenn der Nutzer Meal ideas anfordert. Jedes Bild wird einmal geladen (nur von
-   images.pexels.com, max. 1,5 MB), in der Tabelle `gericht_bild` gespeichert und über `GET /nutrition/images/{id}`
-   ausgeliefert. Ein Gericht kostet also nur einmal eine Pexels-Anfrage; ohne Treffer wird 24 h nicht erneut gefragt,
-   bei 429 oder `X-Ratelimit-Remaining: 0` bis zum Reset (mindestens 15 min) gar nicht. Ohne Key gibt es keine
-   Bilder. Früher gespeicherte Pixabay-Bilder bleiben und werden weiter mit „Pixabay“ genannt.
-   Mit „Change photo“ wählt der Nutzer über die Pexels-Suche des Backends (`GET /photos/search`) ein eigenes Foto
-   je Gericht; die Wahl bleibt im Browser (localStorage, je Nutzer und Gerichtname), „Use suggested photo“ setzt
-   sie zurück.
+   Abend 18:30) und, wenn `PIXABAY_API_KEY` gesetzt ist, einem Beispielfoto von Pixabay mit Nennung von Fotograf und
+   Pixabay. Pixabay erlaubt kein dauerhaftes Direktverlinken: Jedes Bild wird einmal geladen (nur von pixabay.com,
+   max. 1,5 MB), in der Tabelle `gericht_bild` gespeichert und über `GET /nutrition/images/{id}` ausgeliefert.
+   Ein Gericht kostet also nur einmal eine Pixabay-Anfrage; ohne Treffer wird 24 h nicht erneut gefragt.
+   Ohne Key gibt es keine Bilder. Der normale kostenlose Key reicht (640-px-Bilder), Hi-Res ist nicht nötig.
+   „Change photo“: Der Nutzer sucht selbst (`GET /nutrition/photo-search?query=`, 12 Treffer, gleiche Suche 24 h
+   aus dem Speicher) und übernimmt ein Foto (`POST /nutrition/photo-choice` mit `{ "id": <Pixabay-ID> }`). Die
+   Trefferbilder zeigt das Frontend nur vorübergehend direkt von Pixabay; ein übernommenes Foto lädt der Dienst
+   einmal, speichert es in `gericht_bild` (Suchbegriff `pixabay:<id>`) und liefert es selbst aus. Welches Foto
+   der Nutzer je Gericht gewählt hat, merkt sich der Browser (localStorage); „Use suggested photo“ setzt zurück.
+   Rate-Limit: meldet Pixabay 429 oder `X-RateLimit-Remaining: 0`, wird bis zum Reset (mindestens 1 min) nicht
+   gefragt; die Suche antwortet dann mit 429, ohne Key mit 503.
 6. Tagebuch: Einträge aus Foto, manuell oder aus „Meal ideas“ („I ate this“). Foto-Einträge zeigen ihr
    Vorschaubild, Einträge aus Meal ideas das Beispielfoto der Idee (`bild_url`), sonst ein Symbol.
 
@@ -79,7 +82,7 @@ Anfrage, zählt sie nicht.
 | `GEMINI_API_KEY` | – | Key aus aistudio.google.com, nur lokal setzen, nie committen |
 | `GROQ_API_KEY` | – | optional, Ausweich-KI (console.groq.com, kostenlos) |
 | `GROQ_MODEL` | Llama-4-Scout, Llama-4-Maverick | Groq-Modelle mit Bildverständnis |
-| `PEXELS_API_KEY` | – | optional, Beispielfotos für Meal ideas (pexels.com/api, kostenlos); wird auch aus der lokalen `.env` gelesen |
+| `PIXABAY_API_KEY` | – | optional, Fotos für Meal ideas (pixabay.com/api/docs, kostenlos nach Anmeldung, ohne Hi-Res); wird auch aus der lokalen `.env` gelesen |
 | `GEMINI_MODEL` | `gemini-flash-latest,gemini-flash-lite-latest` | bevorzugte Modelle, dahinter automatische Ersatzmodelle |
 | `NUTRITION_PORT` | `8081` | Port des Dienstes |
 

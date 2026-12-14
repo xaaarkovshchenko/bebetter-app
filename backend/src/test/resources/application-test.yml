@@ -11,6 +11,3 @@ training:
 
 exercise-media:
   enabled: false
-
-# Bildersuche im Test ohne echten Key
-PEXELS_API_KEY: ""

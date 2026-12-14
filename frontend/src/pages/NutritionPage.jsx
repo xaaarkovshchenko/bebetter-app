@@ -4,12 +4,11 @@ import { Camera, Check, ChevronDown, ImagePlus, Lightbulb, Pencil, Plus, Refresh
 import { useAuth } from '../context/AuthContext.jsx';
 import NutritionAssistant from '../components/NutritionAssistant.jsx';
 import PhotoCapture from '../components/PhotoCapture.jsx';
-import PexelsPhoto from '../components/PexelsPhoto.jsx';
 import PhotoSearch from '../components/PhotoSearch.jsx';
-import { imageProvider, loadMealPhoto, saveMealPhoto } from '../utils/photos.js';
+import { loadMealPhoto, saveMealPhoto } from '../utils/photos.js';
 import {
-  addLogEntry, createPlan, deleteLogEntry, giveAiConsent, loadNutritionStatus, loadToday, markEaten,
-  savePreferences,
+  addLogEntry, chooseMealPhoto, createPlan, deleteLogEntry, giveAiConsent, loadNutritionStatus, loadToday, markEaten,
+  savePreferences, searchMealPhotos,
 } from '../api/nutrition.js';
 import { GOAL_LABELS, SLOT_LABELS, mealTimes, macroLine, parseManualEntry, percent, toAnswers, usageText } from '../utils/nutrition.js';
 
@@ -238,32 +237,34 @@ function PlanSection({ today, refresh, authorized }) {
   );
 }
 
-// Gespeicherte Fotowahl liegt im Browser (localStorage), je Nutzer und Gericht
+// Eigene Fotowahl liegt im Browser (localStorage), je Nutzer und Gericht
 const browserStorage = () => (typeof window === 'undefined' ? null : window.localStorage);
 
 function MealCard({ meal, time, done, onEaten }) {
-  const { user } = useAuth();
+  const { user, authorized } = useAuth();
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const [own, setOwn] = useState(() => loadMealPhoto(browserStorage(), user?.userId, meal.name));
-  const provider = imageProvider(meal.image?.sourceUrl);
-  const hasImage = Boolean(own || meal.image);
+  const image = own ?? meal.image;
 
-  function choose(photo) {
-    setOwn(saveMealPhoto(browserStorage(), user?.userId, meal.name, photo));
+  async function choose(hit) {
+    const stored = await chooseMealPhoto(authorized, hit.id);
+    setOwn(saveMealPhoto(browserStorage(), user?.userId, meal.name, stored));
     setPicking(false);
   }
 
+  function reset() {
+    setOwn(saveMealPhoto(browserStorage(), user?.userId, meal.name, null));
+  }
+
   return (
-    <li className={`card meal-card${hasImage ? ' has-image' : ''}`}>
-      {own ? (
-        <PexelsPhoto photo={own} size="medium" className="meal-image" />
-      ) : meal.image && (
+    <li className={`card meal-card${image ? ' has-image' : ''}`}>
+      {image && (
         <figure className="meal-image">
-          <img src={meal.image.url} alt={`Example: ${meal.name}`} loading="lazy" />
+          <img src={image.url} alt={`Example: ${meal.name}`} loading="lazy" />
           <figcaption>
-            Photo by <a href={meal.image.sourceUrl} target="_blank" rel="noreferrer">{meal.image.photographer}</a>
-            {' '}on <a href={provider.url} target="_blank" rel="noreferrer">{provider.name}</a>
+            Photo by <a href={image.sourceUrl} target="_blank" rel="noreferrer">{image.photographer}</a>
+            {' '}on <a href="https://pixabay.com" target="_blank" rel="noreferrer">Pixabay</a>
           </figcaption>
         </figure>
       )}
@@ -280,10 +281,10 @@ function MealCard({ meal, time, done, onEaten }) {
         </button>
         <button type="button" className="btn-secondary" aria-expanded={picking} onClick={() => setPicking(p => !p)}>
           {picking ? <X size={16} aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
-          {picking ? 'Close' : hasImage ? 'Change photo' : 'Choose photo'}
+          {picking ? 'Close' : image ? 'Change photo' : 'Choose photo'}
         </button>
         {own && (
-          <button type="button" className="btn-secondary" onClick={() => choose(null)}>
+          <button type="button" className="btn-secondary" onClick={reset}>
             {meal.image ? 'Use suggested photo' : 'Remove photo'}
           </button>
         )}
@@ -299,7 +300,7 @@ function MealCard({ meal, time, done, onEaten }) {
       </div>
       {picking && (
         <div className="meal-photo-picker">
-          <PhotoSearch initialQuery={meal.name} orientation="landscape" perPage={8} onSelect={choose} />
+          <PhotoSearch initialQuery={meal.name} search={q => searchMealPhotos(authorized, q)} onSelect={choose} />
         </div>
       )}
     </li>

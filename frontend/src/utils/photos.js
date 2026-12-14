@@ -1,4 +1,4 @@
-// Hilfen für die Pexels-Bildersuche (ohne React, damit testbar)
+// Hilfen für die Fotosuche bei Meal ideas (Pixabay über den Ernährungsdienst), ohne React testbar
 
 export const MAX_QUERY_LENGTH = 80;
 
@@ -6,29 +6,16 @@ export function cleanQuery(query) {
   return String(query ?? '').trim().replace(/\s+/g, ' ');
 }
 
-export function photoSearchPath(query, { perPage = 12, orientation } = {}) {
-  const params = new URLSearchParams({ query: cleanQuery(query), perPage: String(perPage) });
-  if (orientation) params.set('orientation', orientation);
-  return `/photos/search?${params}`;
-}
-
-// Verständliche Meldung je Fehlerart (503 = nicht eingerichtet/Pexels weg, 429 = Limit)
+// Verständliche Meldung je Fehlerart (503 = nicht eingerichtet/Pixabay weg, 429 = Limit)
 export function photoErrorMessage(error) {
-  if (error?.status === 429) return 'Too many photo searches right now. Please try again later.';
+  if (error?.status === 429) return 'Too many photo searches right now. Please try again in a minute.';
   if (error?.status === 503) return error.message || 'Photo search is currently unavailable.';
   return error?.message || 'Photo search failed. Please try again.';
 }
 
-// Pflicht-Namensnennung laut Pexels-Richtlinien
-export function photoCredit(photo) {
-  const name = photo?.photographer?.trim();
-  return name ? `Photo by ${name} on Pexels` : 'Photo from Pexels';
-}
-
-// Selbst gewähltes Pexels-Foto je Gericht (Meal ideas): je Nutzer im Browser gespeichert, Schlüssel ist
-// der Gerichtname, damit die Wahl auch bei neuen Ideen mit demselben Gericht bleibt.
-const PHOTO_FIELDS = ['id', 'alt', 'width', 'height', 'avgColor', 'small', 'medium', 'large',
-  'photographer', 'photographerUrl', 'pexelsUrl'];
+// Selbst gewähltes Foto je Gericht: je Nutzer im Browser gespeichert. Gespeichert wird nur die Adresse
+// beim Ernährungsdienst (/nutrition/images/…) samt Namensnennung, nie eine Pixabay-Adresse
+// (Pixabay erlaubt kein dauerhaftes Direktverlinken).
 const MAX_MEAL_PHOTOS = 100;
 
 export const mealPhotoKey = userId => `bebetter.mealPhotos.${userId ?? 'guest'}`;
@@ -43,29 +30,24 @@ function readAll(storage, userId) {
   }
 }
 
+const validImage = image => image && typeof image.url === 'string' && /^\/nutrition\/images\/\d+$/.test(image.url);
+
 export function loadMealPhoto(storage, userId, dish) {
-  const photo = readAll(storage, userId)[dishKey(dish)];
-  return photo && typeof photo.medium === 'string' && /^https:\/\//.test(photo.medium) ? photo : null;
+  const image = readAll(storage, userId)[dishKey(dish)];
+  return validImage(image) ? image : null;
 }
 
-// photo = null entfernt die eigene Wahl (dann wieder das Standardfoto der Idee)
-export function saveMealPhoto(storage, userId, dish, photo) {
+// image = null entfernt die eigene Wahl (dann wieder das vorgeschlagene Foto)
+export function saveMealPhoto(storage, userId, dish, image) {
   const all = readAll(storage, userId);
   const key = dishKey(dish);
   delete all[key];
-  const kept = photo
-    ? Object.fromEntries(PHOTO_FIELDS.filter(f => photo[f] != null).map(f => [f, photo[f]]))
+  const kept = validImage(image)
+    ? { url: image.url, photographer: String(image.photographer ?? ''), sourceUrl: String(image.sourceUrl ?? '') }
     : null;
   if (kept) all[key] = kept;
   const keys = Object.keys(all);
   for (const old of keys.slice(0, Math.max(0, keys.length - MAX_MEAL_PHOTOS))) delete all[old];
   try { storage?.setItem(mealPhotoKey(userId), JSON.stringify(all)); } catch { /* Speicher voll/gesperrt */ }
   return kept;
-}
-
-// Quelle eines Standardfotos aus dem Ernährungsdienst (ältere Bilder stammen noch von Pixabay)
-export function imageProvider(sourceUrl) {
-  return /^https:\/\/([a-z0-9-]+\.)?pixabay\.com\//i.test(sourceUrl ?? '')
-    ? { name: 'Pixabay', url: 'https://pixabay.com' }
-    : { name: 'Pexels', url: 'https://www.pexels.com' };
 }

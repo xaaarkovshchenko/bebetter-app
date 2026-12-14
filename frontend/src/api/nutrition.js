@@ -18,3 +18,9 @@ export function estimatePhoto(authorized, blob) {
   body.append('image', blob, 'meal.jpg');
   return authorized('/nutrition/photo', { method: 'POST', body, timeout: 90000 });
 }
+// Eigene Fotosuche (Pixabay) für „Change photo“; nur auf Knopfdruck
+export const searchMealPhotos = (authorized, query) =>
+  authorized(`/nutrition/photo-search?query=${encodeURIComponent(query)}`, { list: true, timeout: 15000 });
+// Übernimmt einen Treffer: der Dienst lädt und speichert das Bild und liefert es selbst aus
+export const chooseMealPhoto = (authorized, id) =>
+  authorized('/nutrition/photo-choice', { method: 'POST', body: { id }, timeout: 20000 });

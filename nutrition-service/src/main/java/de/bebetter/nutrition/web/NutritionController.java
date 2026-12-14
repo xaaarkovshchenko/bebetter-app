@@ -69,6 +69,23 @@ public class NutritionController {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Not found."));
     }
 
+    /** Eigene Fotosuche (Pixabay) für „Change photo“ bei Meal ideas; nur auf Knopfdruck */
+    @GetMapping("/photo-search")
+    public List<de.bebetter.nutrition.service.MealImages.Hit> photoSearch(
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "") String query) {
+        return images.search(query);
+    }
+
+    public record PhotoChoice(Long id) {
+    }
+
+    /** Übernimmt einen Suchtreffer: wird gespeichert und von hier ausgeliefert (kein Direktverlinken) */
+    @PostMapping("/photo-choice")
+    public de.bebetter.nutrition.domain.MealImage photoChoice(@RequestBody PhotoChoice choice) {
+        if (choice == null || choice.id() == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid input.");
+        return images.pick(choice.id());
+    }
+
     @GetMapping("/status")
     public NutritionService.Status status(@AuthenticationPrincipal Jwt jwt) {
         return service.status(userId(jwt));

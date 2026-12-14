@@ -4,5 +4,6 @@ spring:
     username: bebetter
     password: bebetter
 JWT_SECRET: test-only-secret-at-least-thirty-two-bytes-long
+
 # Kein echter Bild-Key im Test
-PEXELS_API_KEY: ""
+PIXABAY_API_KEY: ""

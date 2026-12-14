@@ -1422,32 +1422,23 @@ span.alternative-thumb { background: var(--color-border); }
 .entry-image img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md, 10px); display: block; background: var(--color-accent-tint); }
 .entry-image-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; color: var(--color-accent); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 50%; }
 
-/* Pexels-Fotos (wiederverwendbar): Bild + Pflicht-Namensnennung */
-.pexels-photo { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.pexels-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); background: var(--photo-bg, var(--color-surface-raised)); }
-.pexels-photo figcaption { font-size: 0.75rem; color: var(--color-muted); }
-.pexels-photo figcaption a { color: var(--color-text); }
+/* Meal ideas: eigenes Foto je Gericht über die Pixabay-Suche wählen */
 .photo-search { display: flex; flex-direction: column; gap: var(--space-4); }
-.photo-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4); }
-.photo-pick { display: block; line-height: 0; width: 100%; min-height: 0; padding: 0; background: none; border: 2px solid transparent; border-radius: var(--radius-md); text-align: left; font-weight: 400; }
-.photo-pick:hover, .photo-pick:focus-visible { border-color: var(--color-accent); }
-.photo-search-empty, .photo-provider { margin: 0; color: var(--color-muted); font-size: 0.875rem; }
-.photo-provider a { color: var(--color-accent); }
-.photo-search .search-row { align-items: center; }
-
-/* Meal ideas: eigenes Pexels-Foto je Gericht wählen */
-.meal-image.pexels-photo { gap: 4px; }
-.meal-image.pexels-photo img { border-radius: var(--radius-sm); }
-.meal-image.pexels-photo figcaption { color: var(--color-faint); }
-.meal-image.pexels-photo figcaption a { color: inherit; }
-.meal-photo-picker { grid-column: 1 / -1; margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
-.meal-photo-picker .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); }
-@media (max-width: 599px) {
-  .meal-photo-picker .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-/* Innerhalb von .card (Meal ideas) keine Listen-Einrückung und Abstände für das Bildraster */
+.photo-search .search-row { flex-wrap: wrap; align-items: center; }
+.photo-search .search-field { flex: 1 1 220px; }
+.photo-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); }
 .card .photo-grid { padding: 0; }
 .card .photo-grid > li { margin: 0; }
-/* Schmale Container: Suchfeld behält seine Breite, Knopf rutscht darunter */
-.photo-search .search-row { flex-wrap: wrap; }
-.photo-search .search-field { flex: 1 1 220px; }
+.photo-hit { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.photo-hit figcaption { font-size: 0.75rem; color: var(--color-faint); }
+.photo-hit figcaption a { color: inherit; }
+.photo-pick { position: relative; display: block; width: 100%; min-height: 0; padding: 0; line-height: 0; background: none; border: 2px solid transparent; border-radius: var(--radius-sm); overflow: hidden; }
+.photo-pick:hover, .photo-pick:focus-visible { border-color: var(--color-accent); }
+.photo-pick img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.photo-saving { position: absolute; inset: 0; display: grid; place-items: center; line-height: 1.2; font-size: 0.85rem; color: #fff; background: rgba(8, 13, 18, 0.65); }
+.photo-search-note { margin: 0; color: var(--color-muted); font-size: 0.85rem; }
+.photo-search-note a { color: var(--color-accent); }
+.meal-photo-picker { grid-column: 1 / -1; margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+@media (max-width: 599px) {
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
