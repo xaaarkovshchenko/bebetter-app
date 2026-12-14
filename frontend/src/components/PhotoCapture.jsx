@@ -96,6 +96,7 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
           </label>
           <p className="usage">{usageText(usage.photosLeft, usage.photosPerDay, 'photo estimates')}
             {noneLeft && ' You can still add food manually below.'}</p>
+          <p className="usage">Only the photo you pick is used. BeBetter never sees the rest of your library.</p>
         </>
       )}
 
