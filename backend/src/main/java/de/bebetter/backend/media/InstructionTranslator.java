@@ -39,7 +39,9 @@ public class InstructionTranslator {
     private final List<String> models;
     private final Map<String, List<String>> cache = new ConcurrentHashMap<>();
     private final Set<String> pending = ConcurrentHashMap.newKeySet();
-    private final Set<String> failed = ConcurrentHashMap.newKeySet();
+    /** Fehlgeschlagene Übersetzungen: nach einer Pause wird es erneut versucht (Timeout, Limit ...). */
+    private final Map<String, Long> failedAt = new ConcurrentHashMap<>();
+    private static final long RETRY_AFTER_MILLIS = 10 * 60_000L;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "instruction-translator");
         t.setDaemon(true);
@@ -48,14 +50,14 @@ public class InstructionTranslator {
 
     public InstructionTranslator(JdbcTemplate jdbc, RestClient.Builder builder,
                                  @Value("${GEMINI_API_KEY:}") String apiKey,
-                                 @Value("${GEMINI_MODEL:gemini-flash-latest}") String models,
+                                 @Value("${GEMINI_MODEL:gemini-flash-lite-latest,gemini-flash-latest}") String models,
                                  @Value("${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}") String baseUrl) {
         this.jdbc = jdbc;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.models = java.util.Arrays.stream(models.split(",")).map(String::trim).filter(m -> !m.isEmpty()).toList();
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(40));
+        factory.setReadTimeout(Duration.ofSeconds(25));
         this.client = builder.clone().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
@@ -74,10 +76,18 @@ public class InstructionTranslator {
             cache.put(key, stored);
             return stored;
         }
-        if (!apiKey.isEmpty() && !failed.contains(key) && pending.add(key)) {
+        if (!apiKey.isEmpty() && !recentlyFailed(key) && pending.add(key)) {
             worker.submit(() -> run(exerciseId, language, english, key));
         }
         return english;
+    }
+
+    private boolean recentlyFailed(String key) {
+        Long at = failedAt.get(key);
+        if (at == null) return false;
+        if (System.currentTimeMillis() - at < RETRY_AFTER_MILLIS) return true;
+        failedAt.remove(key);
+        return false;
     }
 
     private List<String> stored(String exerciseId, String language) {
@@ -92,7 +102,7 @@ public class InstructionTranslator {
             Thread.sleep(GAP_MILLIS);
             List<String> result = callGemini(english, language);
             if (result == null) {
-                failed.add(key);   // bis zum Neustart nicht erneut versuchen
+                failedAt.put(key, System.currentTimeMillis());
                 return;
             }
             jdbc.update("""
@@ -103,7 +113,7 @@ public class InstructionTranslator {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (RuntimeException e) {
-            failed.add(key);
+            failedAt.put(key, System.currentTimeMillis());
             log.info("Instruction translation failed ({}): {}", key, e.getMessage());
         } finally {
             pending.remove(key);
