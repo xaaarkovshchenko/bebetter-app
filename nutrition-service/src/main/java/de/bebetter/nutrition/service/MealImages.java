@@ -118,15 +118,36 @@ public class MealImages {
         if (miss != null && miss.plus(MISS_TTL).isAfter(clock.instant())) return null;
         if (limited()) return null;
         try {
-            JsonNode first = api(u -> u.path("/images/").queryParam("q", query).queryParam("page_size", 5)
-                    .queryParam("mature", "false")).path("results").path(0);
-            Optional<MealImage> loaded = store(query, first);
-            if (loaded.isEmpty()) misses.put(query, clock.instant());
-            return loaded.orElse(null);
+            // Lange Gerichtnamen finden bei Openverse oft nichts: dann mit kürzeren Begriffen nachsuchen
+            for (String term : fallbackTerms(query)) {
+                if (limited()) return null;
+                JsonNode first = api(u -> u.path("/images/").queryParam("q", term).queryParam("page_size", 5)
+                        .queryParam("mature", "false")).path("results").path(0);
+                Optional<MealImage> loaded = store(query, first);
+                if (loaded.isPresent()) return loaded.get();
+            }
+            misses.put(query, clock.instant());
+            return null;
         } catch (RestClientException | ApiException e) {
             log.warn("Openverse image not loaded: {}", e.getClass().getSimpleName());
             return null;
         }
+    }
+
+    private static final java.util.Set<String> FILLERS = java.util.Set.of(
+            "with", "and", "on", "of", "the", "a", "an", "in", "plus", "or", "to", "side");
+
+    /** Höchstens drei Suchbegriffe: ganzer Name, ohne Füllwörter, die ersten zwei Hauptwörter */
+    public static List<String> fallbackTerms(String query) {
+        List<String> words = java.util.Arrays.stream(query.split(" "))
+                .filter(w -> !w.isBlank() && !FILLERS.contains(w)).toList();
+        java.util.LinkedHashSet<String> terms = new java.util.LinkedHashSet<>();
+        terms.add(query);
+        if (!words.isEmpty()) {
+            terms.add(String.join(" ", words.subList(0, Math.min(3, words.size()))));
+            terms.add(String.join(" ", words.subList(0, Math.min(2, words.size()))));
+        }
+        return terms.stream().limit(3).toList();
     }
 
     /** Eigene Suche des Nutzers („Change photo“). 400 Eingabe, 429 Limit, 503 aus oder nicht erreichbar. */

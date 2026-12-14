@@ -309,6 +309,29 @@ class NutritionApiIntegrationTest {
     }
 
     @Test
+    void longDishNamesAreRetriedWithShorterTerms() throws Exception {
+        assertThat(MealImages.fallbackTerms("oatmeal with greek yogurt and berries"))
+                .containsExactly("oatmeal with greek yogurt and berries", "oatmeal greek yogurt", "oatmeal greek");
+        assertThat(MealImages.fallbackTerms("salmon")).containsExactly("salmon");
+
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11};
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        MealImages images = MealImages.forTest(builder, db, Clock.systemUTC(), true, OV);
+        String thumb = "https://api.openverse.org/v1/images/" + ID1 + "/thumb/";
+        server.expect(requestTo(startsWith(OV + "/images/")))
+                .andExpect(queryParam("q", "rice%20cakes%20with%20peanut%20butter%20and%20banana"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(startsWith(OV + "/images/")))
+                .andExpect(queryParam("q", "rice%20cakes%20peanut"))
+                .andRespond(withSuccess(json.writeValueAsString(Map.of("results", List.of(result(ID1, "Kim", thumb)))),
+                        MediaType.APPLICATION_JSON));
+        server.expect(requestTo(thumb)).andRespond(withSuccess(jpeg, MediaType.IMAGE_JPEG));
+        assertThat(images.find("Rice Cakes with Peanut Butter and Banana").photographer()).isEqualTo("Kim");
+        server.verify();
+    }
+
+    @Test
     void ownPhotoSearchIsCachedAndPickedPhotoIsStored() throws Exception {
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', 1, 2, 3, 4, 5, 6, 7, 8, 9};
         RestClient.Builder builder = RestClient.builder();
