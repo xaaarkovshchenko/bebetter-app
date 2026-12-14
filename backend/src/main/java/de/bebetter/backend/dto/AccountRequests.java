@@ -14,7 +14,8 @@ public final class AccountRequests {
     /** Bestätigung mit dem Passwort (Konto löschen). */
     public record Confirm(String password) {}
 
-    public record Settings(String units) {}
+    /** Nur gesetzte Felder werden geändert. */
+    public record Settings(String units, String design) {}
 
     /** Entweder preset (gezeichneter Avatar) oder image (data-URL eines kleinen JPEG/PNG). */
     public record Avatar(String preset, String image) {}

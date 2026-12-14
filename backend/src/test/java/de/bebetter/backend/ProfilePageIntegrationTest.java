@@ -144,4 +144,75 @@ class ProfilePageIntegrationTest {
                 .andExpect(jsonPath("$.volumeKg").value(0))
                 .andExpect(jsonPath("$.favorites", hasSize(0)));
     }
+
+    static final String PROFILE = """
+            {"personal":{"age":23,"gender":"male","height":180,"weight":78.5},
+             "training":{"goal":"fat_loss","fitnessLevel":"beginner","trainingDays":["MON","WED","FRI"]}}""";
+
+    static String jpeg(int size) {
+        byte[] b = new byte[size];
+        b[0] = (byte) 0xFF; b[1] = (byte) 0xD8; b[2] = (byte) 0xFF;
+        return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(b);
+    }
+
+    @Test
+    void weightOfTodayReplacesTheEntryAndUpdatesTheProfile() throws Exception {
+        String token = newToken();
+        mvc.perform(as(token, post("/profile"), json.readTree(PROFILE))).andExpect(status().isOk());
+        mvc.perform(as(token, get("/body/weights"), null))
+                .andExpect(jsonPath("$.entries", hasSize(0)))
+                .andExpect(jsonPath("$.goal").value("fat_loss"));
+        mvc.perform(as(token, put("/body/weights/today"), Map.of("weight", 20))).andExpect(status().isBadRequest());
+        mvc.perform(as(token, put("/body/weights/today"), Map.of("weight", 77.94)))
+                .andExpect(jsonPath("$.entries", hasSize(1)))
+                .andExpect(jsonPath("$.entries[0].weight").value(77.9));
+        mvc.perform(as(token, put("/body/weights/today"), Map.of("weight", 77.6)))
+                .andExpect(jsonPath("$.entries", hasSize(1)))
+                .andExpect(jsonPath("$.entries[0].weight").value(77.6));
+        mvc.perform(as(token, get("/profile"), null))
+                .andExpect(jsonPath("$.personal.weight").value(77.6))
+                .andExpect(jsonPath("$.nextPlanFrom").doesNotExist());   // Wiegen plant nicht neu
+
+        mvc.perform(as(token, put("/body/goal-weight"), Map.of("goalWeight", 75)))
+                .andExpect(jsonPath("$.goalWeight").value(75.0));
+        mvc.perform(as(token, put("/body/goal-weight"), Map.of()))
+                .andExpect(jsonPath("$.goalWeight").doesNotExist());
+
+        String date = json.readTree(mvc.perform(as(token, get("/body/weights"), null)).andReturn()
+                .getResponse().getContentAsString()).get("today").asText();
+        mvc.perform(as(token, delete("/body/weights/" + date), null)).andExpect(jsonPath("$.entries", hasSize(0)));
+    }
+
+    @Test
+    void onePhotoPerDayOnlyForTheOwner() throws Exception {
+        String token = newToken();
+        String other = newToken();
+        mvc.perform(as(token, put("/body/photos/today"), Map.of("image", "data:image/png;base64,AAAA",
+                "thumbnail", jpeg(100)))).andExpect(status().isBadRequest());
+        mvc.perform(as(token, put("/body/photos/today"), Map.of("image", jpeg(500 * 1024),
+                "thumbnail", jpeg(100)))).andExpect(status().isBadRequest());
+        mvc.perform(as(token, put("/body/photos/today"), Map.of("image", jpeg(2000), "thumbnail", jpeg(100))))
+                .andExpect(jsonPath("$.photos", hasSize(1)));
+        String body = mvc.perform(as(token, put("/body/photos/today"),
+                        Map.of("image", jpeg(3000), "thumbnail", jpeg(120))))
+                .andExpect(jsonPath("$.photos", hasSize(1))).andReturn().getResponse().getContentAsString();
+        String date = json.readTree(body).get("photos").get(0).get("date").asText();
+        mvc.perform(as(token, get("/body/photos/" + date), null)).andExpect(jsonPath("$.image").value(jpeg(3000)));
+
+        mvc.perform(as(other, get("/body/photos"), null)).andExpect(jsonPath("$.photos", hasSize(0)));
+        mvc.perform(as(other, get("/body/photos/" + date), null)).andExpect(status().isBadRequest());
+        mvc.perform(as(other, delete("/body/photos/" + date), null)).andExpect(status().isBadRequest());
+
+        mvc.perform(as(token, get("/account/export"), null)).andExpect(jsonPath("$.progressPhotos", hasSize(1)));
+        mvc.perform(as(token, delete("/body/photos/" + date), null)).andExpect(jsonPath("$.photos", hasSize(0)));
+    }
+
+    @Test
+    void designCanOnlyBeAnExistingOne() throws Exception {
+        String token = newToken();
+        mvc.perform(as(token, get("/account"), null)).andExpect(jsonPath("$.design").value("night-lime"));
+        mvc.perform(as(token, put("/account/settings"), Map.of("design", "pink"))).andExpect(status().isBadRequest());
+        mvc.perform(as(token, put("/account/settings"), Map.of("design", "night-lime")))
+                .andExpect(jsonPath("$.design").value("night-lime"));
+    }
 }

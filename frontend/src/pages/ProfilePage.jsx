@@ -5,10 +5,12 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { loadProfile, updateProfile } from '../api/profile.js';
 import { loadAccount, loadTrainingSummary, updateAvatar } from '../api/account.js';
 import { profileForm } from '../utils/profileForm.js';
-import { formatVolume, formatWeight } from '../utils/units.js';
+import { formatVolume } from '../utils/units.js';
 import Avatar, { AvatarDialog } from '../components/Avatar.jsx';
 import EditDataDialog from '../components/EditDataDialog.jsx';
 import StillImage from '../components/StillImage.jsx';
+import { BodyWeightCard, DesignCard, ProgressPhotosCard } from '../components/BodyCards.jsx';
+import { loadPhotos, loadWeights } from '../api/body.js';
 // KI-Log Nr. 17
 
 const LABELS = {
@@ -122,7 +124,7 @@ function MyData({ state, units, edit }) {
   const { personal, training } = state.data;
   const rows = [
     ['Age', personal.age], ['Gender', LABELS.gender[personal.gender]], ['Height', `${personal.height} cm`],
-    ['Weight', formatWeight(personal.weight, units)], ['Goal', LABELS.goal[training.goal]],
+    ['Goal', LABELS.goal[training.goal]],
     ['Level', LABELS.fitnessLevel[training.fitnessLevel]],
     ['Equipment', LABELS.equipment[training.equipment || 'gym']],
     ['Training days', training.trainingDays.map(d => DAY_NAMES[d]).join(' · ')],
@@ -134,7 +136,8 @@ function MyData({ state, units, edit }) {
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
       {state.data.nextPlanFrom && <p className="dash-muted">New plan from {state.data.nextPlanFrom}.</p>}
-      <p className="chart-note">Changes update your calorie target right away and your training plan from next week.</p>
+      <p className="chart-note">Weight is kept in Body weight. Changes update your calorie target right away and your
+        training plan from next week.</p>
     </section>
   );
 }
@@ -144,6 +147,8 @@ export default function ProfilePage() {
   const [account, setAccount] = useLoad(() => loadAccount(authorized), [user.userId]);
   const [profile, setProfile] = useLoad(() => loadProfile(authorized), [user.userId]);
   const [summary] = useLoad(() => loadTrainingSummary(authorized), [user.userId]);
+  const [weights, setWeights] = useLoad(() => loadWeights(authorized), [user.userId]);
+  const [photos, setPhotos] = useLoad(() => loadPhotos(authorized), [user.userId]);
   const [dialog, setDialog] = useState(null); // 'avatar' | 'edit'
   const [notice, setNotice] = useState('');
   const units = account.data?.units ?? 'kg';
@@ -178,14 +183,21 @@ export default function ProfilePage() {
       </header>
       {notice && <p role="status" className="dash-status profile-notice">{notice}</p>}
 
+      <BodyWeightCard state={weights} units={units} profileWeight={profile.data?.personal.weight}
+        setData={data => {
+          setWeights(data);
+          loadProfile(authorized).then(setProfile).catch(() => {});   // Profilgewicht folgt dem Eintrag von heute
+        }} />
+      <ProgressPhotosCard state={photos} setData={setPhotos} />
       <TrainingNumbers state={summary} units={units} />
       <MyData state={profile} units={units} edit={() => setDialog('edit')} />
+      {account.data && <DesignCard design={account.data.design} />}
 
       {dialog === 'avatar' && (
         <AvatarDialog account={account.data} name={name} save={saveAvatar} close={() => setDialog(null)} />
       )}
       {dialog === 'edit' && profile.data && (
-        <EditDataDialog initial={profileForm(profile.data)} units={units} nextPlanFrom={profile.data.nextPlanFrom}
+        <EditDataDialog initial={profileForm(profile.data)} nextPlanFrom={profile.data.nextPlanFrom}
           save={saveData} close={() => setDialog(null)} />
       )}
     </div>

@@ -57,3 +57,29 @@ export async function avatarImage(file, size = 256) {
     return '';
   }
 }
+
+// Fortschrittsfoto: großes Bild (höchstens 1080 px, < ~430 KB) und kleine Vorschau fürs Album (< ~55 KB).
+// Gibt null zurück, wenn der Browser das Bild nicht lesen kann.
+export async function progressPhoto(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const draw = (max, limit) => {
+      const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.82, 0.7, 0.55, 0.4]) {
+        const url = canvas.toDataURL('image/jpeg', quality);
+        if (url.length < limit) return url;
+      }
+      return '';
+    };
+    const image = draw(1080, 580000);
+    const thumbnail = draw(360, 75000);
+    bitmap.close?.();
+    return image && thumbnail ? { image, thumbnail } : null;
+  } catch {
+    return null;
+  }
+}
