@@ -1734,7 +1734,7 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
 
 .design-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .design-options { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
-.design-option { display: inline-flex; align-items: center; gap: var(--space-3); padding: 8px 14px 8px 8px; font-weight: 600; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.design-option { cursor: pointer; background: transparent; color: inherit; font: inherit; display: inline-flex; align-items: center; gap: var(--space-3); padding: 8px 14px 8px 8px; font-weight: 600; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .design-option.is-active { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
 .design-option small { font-size: 0.75rem; font-weight: 600; color: var(--color-accent); }
 .design-swatch { width: 46px; height: 30px; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--bg) 55%, var(--accent) 55%); border: 1px solid var(--color-border-strong); }

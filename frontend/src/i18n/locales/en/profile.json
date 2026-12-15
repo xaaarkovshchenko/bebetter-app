@@ -100,7 +100,6 @@
   },
   "design": {
     "title": "Design",
-    "active": "Active",
-    "soon": "More designs coming soon."
+    "active": "Active"
   }
 }

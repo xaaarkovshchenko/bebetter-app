@@ -191,7 +191,7 @@ export default function ProfilePage() {
       <ProgressPhotosCard state={photos} setData={setPhotos} />
       <TrainingNumbers state={summary} units={units} />
       <MyData state={profile} edit={() => setDialog('edit')} />
-      {account.data && <DesignCard design={account.data.design} />}
+      {account.data && <DesignCard design={account.data.design} setAccount={setAccount} />}
 
       {dialog === 'avatar' && (
         <AvatarDialog account={account.data} name={name} save={saveAvatar} close={() => setDialog(null)} />

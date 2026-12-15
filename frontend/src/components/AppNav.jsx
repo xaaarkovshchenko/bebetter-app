@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { changeLanguage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadAccount } from '../api/account.js';
+import { applyDesign } from '../utils/themes.js';
 import Avatar from './Avatar.jsx';
 
 // Hauptbereiche der App
@@ -68,6 +69,7 @@ export default function AppNav() {
       .then(a => {
         if (!active) return;
         setAvatar({ userId: user.userId, avatarPreset: a.avatarPreset, avatarImage: a.avatarImage });
+        if (a.design) applyDesign(a.design);          // gewähltes Design gilt auf jedem Gerät
         if (a.language) changeLanguage(a.language);   // im Konto gespeicherte Sprache gilt auf jedem Gerät
       })
       .catch(() => {});

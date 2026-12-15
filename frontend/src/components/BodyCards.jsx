@@ -7,7 +7,8 @@ import { progressPhoto } from '../utils/photo.js';
 import { formatWeight, fromUnit, toUnit } from '../utils/units.js';
 import { RANGES, change, inRange, tone, toGoal } from '../utils/weightTrend.js';
 import Hint from './Hint.jsx';
-import { THEMES } from '../utils/themes.js';
+import { THEMES, applyDesign } from '../utils/themes.js';
+import { updateSettings } from '../api/account.js';
 import { useTranslation } from 'react-i18next';
 import { tMessage } from '../i18n/index.js';
 import { formatDate, formatNumber, unitLabel } from '../utils/locale.js';
@@ -273,20 +274,29 @@ export function ProgressPhotosCard({ state, setData }) {
   );
 }
 
-export function DesignCard({ design }) {
+export function DesignCard({ design, setAccount }) {
   const { t } = useTranslation('profile');
+  const { authorized } = useAuth();
+  const [error, setError] = useState('');
+  async function choose(id) {
+    setError('');
+    applyDesign(id);   // sofort sichtbar, danach im Konto speichern
+    try { setAccount(await updateSettings(authorized, { design: id })); }
+    catch (e) { applyDesign(design); setError(e.message); }
+  }
   return (
     <section className="dash-card design-card" aria-labelledby="design-title">
       <div className="card-title"><Palette size={20} aria-hidden="true" /><h2 id="design-title">{t('design.title')}</h2></div>
-      <div className="design-options">
+      <div className="design-options" role="group" aria-label={t('design.title')}>
         {THEMES.map(theme => (
-          <span key={theme.id} className={`design-option${theme.id === design ? ' is-active' : ''}`}>
+          <button key={theme.id} type="button" aria-pressed={theme.id === design}
+            className={`design-option${theme.id === design ? ' is-active' : ''}`} onClick={() => choose(theme.id)}>
             <span className="design-swatch" style={{ '--bg': theme.bg, '--accent': theme.accent }} aria-hidden="true" />
             {theme.name}{theme.id === design && <small>{t('design.active')}</small>}
-          </span>
+          </button>
         ))}
-        <span className="dash-muted">{t('design.soon')}</span>
       </div>
+      {error && <p role="alert">{tMessage(error)}</p>}
     </section>
   );
 }
