@@ -94,5 +94,21 @@
     "all": "Alle Einheiten trainiert",
     "train": "Trainiere alle Einheiten einer Woche",
     "chartNote": "Trainingstage pro Woche (Umriss: geplante Einheiten)."
+  },
+  "levelUp": {
+    "title": "Bereit für Fortgeschritten?",
+    "lead": "Dein Anfängerfortschritt wird langsamer. Das ist normal und ein gutes Zeichen: Die nächste Stufe bringt neue Reize.",
+    "weeks": "Wochen dabei",
+    "trainings": "Trainings eingetragen",
+    "progressed": "Neue Rekorde in den letzten {{window}} Wochen",
+    "progressedValue": "{{progressed}} von {{checked}} Übungen",
+    "why": "Warum dieser Vorschlag?",
+    "rule": "Wir schlagen den Wechsel vor, wenn du mindestens {{weeks}} Wochen trainierst, mindestens {{trainings}} Trainings eingetragen hast und in den letzten {{window}} Wochen bei weniger als der Hälfte deiner Übungen einen neuen Rekord geschafft hast.",
+    "changes": "Als Fortgeschrittener bekommst du 6 statt 5 Übungen pro Einheit, startest bei neuen Übungen eine Gewichtsstufe höher, und Übungen, die für dich gesperrt waren (im Katalog gestrichelt), werden dir jetzt auch vorgeschlagen.",
+    "accept": "Ab {{date}} wechseln",
+    "later": "Später",
+    "laterNote": "Alles klar. Wir fragen frühestens in 4 Wochen wieder. Du kannst dein Level auch jederzeit im Profil ändern.",
+    "done": "Erledigt: Ab {{date}} trainierst du als Fortgeschrittener. Die aktuelle Woche bleibt, wie sie ist.",
+    "error": "Das hat nicht geklappt. Bitte versuch es noch einmal."
   }
 }

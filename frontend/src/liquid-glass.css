@@ -416,3 +416,10 @@ html[data-design="liquid-glass"] .dashboard .link-button.snap-button,
 html[data-design="liquid-glass"] .dashboard .link-button.snap-button:hover {
   color: #fff;
 }
+
+/* Gesperrte Fortgeschrittenen-Übung im Katalog: gestrichelter Glasrand */
+html[data-design="liquid-glass"] .catalog-card.is-locked,
+html[data-design="liquid-glass"] .catalog-card.is-locked:hover {
+  border: 2px dashed rgba(255, 255, 255, 0.6) !important;
+}
+html[data-design="liquid-glass"] .level-stats div { background: rgba(255, 255, 255, 0.06); }

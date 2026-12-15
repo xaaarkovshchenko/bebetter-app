@@ -926,7 +926,7 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
 /* Größere Bildschirme: 12-Spalten-Raster wie in der Referenz (7 : 5) */
 @media (min-width: 1100px) {
   .dashboard { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-4); }
-  .dash-header, .dash-status, .dash-banner { grid-column: 1 / -1; }
+  .dash-header, .dash-status, .dash-banner, .level-card { grid-column: 1 / -1; }
   .next-card, .week-card, .strength-card { grid-column: span 7; }
   .nutrition-card, .bests-card, .calories-card { grid-column: span 5; }
   .muscles-card, .consistency-card { grid-column: span 6; }
@@ -1206,6 +1206,8 @@ span.alternative-thumb { background: var(--color-border); }
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-3); padding: 0; margin: 0; list-style: none; }
 .catalog-card { position: relative; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
 .catalog-card.is-unavailable { opacity: 0.6; }
+/* Fortgeschrittenen-Übung, die Anfängern noch nicht vorgeschlagen wird: gestrichelt statt nur blass */
+.catalog-card.is-locked { opacity: 0.8; border: 2px dashed var(--color-muted); }
 .catalog-card:hover { border-color: var(--color-muted); }
 .catalog-open { display: grid; gap: 4px; width: 100%; padding: 0 0 var(--space-3); text-align: left; color: inherit; background: none; border: 0; cursor: pointer; font: inherit; }
 .catalog-media { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; background: #fff; }
@@ -1830,3 +1832,17 @@ html:not([lang="en"]) :is(.ex-name, .exercise-name, .modal-head h2, .modal-facts
 .records-name-btn svg { flex: none; color: var(--color-muted); }
 .record-card.is-clickable:hover .records-name-btn svg { color: var(--color-accent); }
 .stats-modal { width: min(94vw, 560px); }
+
+/* Vorschlag „Wechsel auf Fortgeschritten“ (Startseite) */
+.level-card { border-color: var(--color-accent-muted); }
+.level-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin: 0; }
+.level-stats div { padding: var(--space-3); background: var(--color-surface-raised); border-radius: var(--radius-md); }
+.level-stats dt { font-size: 0.8rem; color: var(--color-muted); }
+.level-stats dd { margin: 4px 0 0; font-size: 1.1rem; font-weight: 650; }
+.level-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.level-hint { margin-top: var(--space-2); }
+@media (max-width: 600px) {
+  .level-stats { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .level-stats div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: 10px var(--space-3); }
+  .level-stats dd { margin: 0; font-size: 1rem; text-align: right; white-space: nowrap; }
+}

@@ -37,6 +37,8 @@
     "noImage": "No image available.",
     "alreadyToday": "Already in today's training.",
     "useToday": "Use today instead of {{name}}",
-    "currentExercise": "the current exercise"
-  }
+    "currentExercise": "the current exercise",
+    "locked": "Suggested to you once you switch to advanced. Dashed exercises unlock with time and steady training."
+  },
+  "locked": "from advanced"
 }

@@ -37,6 +37,8 @@
     "noImage": "Kein Bild verfügbar.",
     "alreadyToday": "Schon im heutigen Training.",
     "useToday": "Heute statt {{name}} nehmen",
-    "currentExercise": "der aktuellen Übung"
-  }
+    "currentExercise": "der aktuellen Übung",
+    "locked": "Wird dir vorgeschlagen, sobald du auf Fortgeschritten wechselst. Gestrichelte Übungen werden mit der Zeit und regelmäßigem Training freigeschaltet."
+  },
+  "locked": "ab Fortgeschritten"
 }

@@ -61,7 +61,7 @@ export default function CatalogModal({ item, close, onChanged }) {
           {item.advancedOnly && ` · ${t('advanced')}`}</li>
         <li><Target size={20} aria-hidden="true" /><span>{t('modal.suggestion')}:</span> {item.fits
           ? `${item.repTarget} ${t('training:repsShort')} · ${loadText(item.weight, item.loadType) || t('training:load.bodyweight')}`
-          : t('modal.notForYou')}</li>
+          : t(item.locked ? 'modal.locked' : 'modal.notForYou')}</li>
         {item.best && (
           <li><Trophy size={20} aria-hidden="true" /><span>{t('modal.best')}:</span> {resultText(item.best, item.loadType)}
             {item.last && ` · ${t('modal.last', { result: resultText(item.last, item.loadType) })}`}</li>

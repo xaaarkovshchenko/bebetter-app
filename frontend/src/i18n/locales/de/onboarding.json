@@ -1,6 +1,10 @@
 {
   "title": "Persönliches Profil",
-  "steps": { "personal": "Persönliche Daten", "training": "Training", "review": "Überprüfen" },
+  "steps": {
+    "personal": "Persönliche Daten",
+    "training": "Training",
+    "review": "Überprüfen"
+  },
   "stepOf": "Schritt {{step}} von {{total}}",
   "years_one": "{{count}} Jahr",
   "years_other": "{{count}} Jahre",
@@ -14,5 +18,10 @@
   "daysHint": "Wähle drei Trainingstage mit mindestens einem Ruhetag dazwischen.",
   "check": "Bitte prüfe deine Angaben:",
   "save": "Profil speichern",
-  "loadSaved": "Gespeichertes Profil laden"
+  "loadSaved": "Gespeichertes Profil laden",
+  "levelHint": {
+    "label": "Was bedeutet Anfänger?",
+    "body": "Als Anfänger schlagen wir dir einige schwerere Übungen (zum Beispiel Langhantel-Bankdrücken oder Langhantel-Kniebeuge) noch nicht vor. Im Übungskatalog siehst du sie trotzdem, mit gestrichelter Linie.",
+    "later": "Wenn du eine Weile regelmäßig trainiert hast (mindestens 12 Wochen und 24 Trainings) und dein Fortschritt langsamer wird, schlagen wir dir den Wechsel auf Fortgeschritten vor. Dann werden diese Übungen freigeschaltet."
+  }
 }
