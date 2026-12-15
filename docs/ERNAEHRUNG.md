@@ -65,7 +65,9 @@ Lebensmittelnamen, typische Umlenkungsversuche („ignore“, „prompt“, „p
 
 ## Tageslimits
 Pro Nutzer und Tag (Europe/Berlin): `NUTRITION_PHOTOS_PER_DAY` (Standard 20) und `NUTRITION_PLANS_PER_DAY`
-(Standard 5). Ist das Gemini-Kontingent selbst erschöpft (HTTP 429), sieht der Nutzer „try again in a few minutes“. Die Seite zeigt, wie viele Anfragen heute noch übrig sind. Scheitert eine
+(Standard 5). Zusätzlich gilt ein gemeinsames Tageslimit aller Nutzer zusammen,
+`NUTRITION_AI_REQUESTS_PER_DAY` (Standard 300), damit viele (Fake-)Konten das Free-Tier-Kontingent nicht
+leerräumen können. Ist das Gemini-Kontingent selbst erschöpft (HTTP 429), sieht der Nutzer „try again in a few minutes“. Die Seite zeigt, wie viele Anfragen heute noch übrig sind. Scheitert eine
 Anfrage, zählt sie nicht.
 
 ## Umgebungsvariablen
@@ -88,6 +90,7 @@ Anfrage, zählt sie nicht.
 `GET /nutrition/today` · `POST /nutrition/photo` (multipart `image`, optional `grams` 10–3000 als Gesamtmenge für die KI, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
 `POST /nutrition/log` (`source` manual oder photo) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen) · `GET /nutrition/images/{id}` (offen, Beispielfotos)
 
-## Bekannte Grenze
-Die Logout-Sperrliste liegt nur im Haupt-Backend. Ein ausgeloggtes Token bleibt im Ernährungsdienst bis zu
-seinem Ablauf gültig. Der Profilabruf über das Haupt-Backend schlägt dann aber fehl.
+## Abgemeldete Tokens
+Der Dienst fragt beim Haupt-Backend (`GET /auth/check`), ob ein Token noch gilt (nicht abgemeldet, Konto nicht
+gelöscht, Passwort seitdem nicht geändert). Gültige Antworten merkt er sich 60 Sekunden; ein abgemeldetes Token
+gilt hier also höchstens noch eine Minute. Ist das Backend nicht erreichbar, lehnt der Dienst ab.

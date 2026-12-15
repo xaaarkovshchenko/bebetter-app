@@ -1,0 +1,16 @@
+# Produktionsprofil: beim Hosting SPRING_PROFILES_ACTIVE=prod setzen, lokal NICHT einschalten.
+# Keine Standardwerte: Ohne gesetzte Variablen startet der Dienst nicht,
+# statt still mit dem Übungspasswort oder localhost-Adressen zu laufen.
+spring:
+  datasource:
+    url: ${NUTRITION_DB_URL}
+    username: ${NUTRITION_DB_USERNAME}
+    password: ${NUTRITION_DB_PASSWORD}
+
+server:
+  # Der Hoster terminiert HTTPS am Proxy -> X-Forwarded-*-Header auswerten
+  forward-headers-strategy: framework
+
+nutrition:
+  backend-url: ${BACKEND_URL}
+  frontend-url: ${FRONTEND_URL}

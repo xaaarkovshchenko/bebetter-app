@@ -9,6 +9,8 @@ import de.bebetter.backend.dto.RegistrationRequest;
 import de.bebetter.backend.dto.RegistrationResponse;
 import de.bebetter.backend.repository.ProfileRepository;
 import de.bebetter.backend.repository.UserRepository;
+import de.bebetter.backend.security.AttemptLimiter;
+import de.bebetter.backend.security.AttemptLimits;
 import de.bebetter.backend.security.TokenBlocklist;
 import de.bebetter.backend.security.TokenService;
 import de.bebetter.backend.validation.PasswordPolicy;
@@ -32,23 +34,30 @@ public class AuthService {
     private final TokenService tokenService;
     private final TokenBlocklist tokenBlocklist;
     private final Clock clock;
+    private final AttemptLimiter limiter;
+    private final AttemptLimits limits;
     // Wird bei unbekannter E-Mail geprüft, damit die Antwortzeit nichts verrät
     private final String dummyHash;
 
     public AuthService(UserRepository userRepository, ProfileRepository profileRepository,
                        PasswordEncoder passwordEncoder, TokenService tokenService,
-                       TokenBlocklist tokenBlocklist, Clock clock) {
+                       TokenBlocklist tokenBlocklist, Clock clock,
+                       AttemptLimiter limiter, AttemptLimits limits) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.tokenBlocklist = tokenBlocklist;
         this.clock = clock;
+        this.limiter = limiter;
+        this.limits = limits;
         this.dummyHash = passwordEncoder.encode("bebetter-dummy-password");
     }
 
     @Transactional
-    public RegistrationResponse register(RegistrationRequest request) {
+    public RegistrationResponse register(RegistrationRequest request, String clientIp) {
+        // Gegen Massenregistrierung (Fake-Konten, KI-Kontingent leerräumen)
+        limiter.acquire("register-ip:" + clientIp, limits.registrationsPerIpPerHour(), AttemptLimits.HOUR);
         if (request == null) {
             throw new InvalidInputException(Map.of());
         }
@@ -68,17 +77,25 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public LoginResponse login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request, String clientIp) {
         String email = request == null ? "" : RegistrationRules.normalizeEmail(request.email());
         String password = request == null || request.password() == null ? "" : request.password();
+
+        // Gegen Passwort-Raten: Anfragen je IP und falsche Passwörter je E-Mail begrenzen.
+        // Die Sperre greift vor der Passwortprüfung, damit sie nichts über das Passwort verrät.
+        String failures = "login-fail:" + email;
+        limiter.acquire("login-ip:" + clientIp, limits.loginPerIpPerMinute(), AttemptLimits.MINUTE);
+        limiter.check(failures, limits.loginFailuresPerEmail(), AttemptLimits.FAILURE_WINDOW);
 
         User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
         String hash = user != null ? user.getPasswordHash() : dummyHash;
         boolean passwordMatches = !PasswordPolicy.exceedsByteLimit(password)
                 && passwordEncoder.matches(password, hash);
         if (user == null || !passwordMatches) {
+            limiter.record(failures, AttemptLimits.FAILURE_WINDOW);
             throw new ApiException("Email or password is wrong.");
         }
+        limiter.reset(failures);
 
         boolean profileCompleted = profileRepository.existsById(user.getId());
         return new LoginResponse(tokenService.create(user), "Bearer", tokenService.validitySeconds(),

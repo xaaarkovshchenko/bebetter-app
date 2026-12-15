@@ -1,4 +1,4 @@
--- V24: Einzelne Sätze eines Trainingsergebnisses (optional).
+-- V25: Einzelne Sätze eines Trainingsergebnisses (optional).
 -- Der Nutzer trägt entweder jeden Satz einzeln ein oder nur den besten Satz.
 -- trainingsergebnis bleibt der beste Satz (Rekorde, Doppelprogression, Verlauf unverändert);
 -- hier stehen zusätzlich alle Sätze, wenn sie einzeln eingetragen wurden.

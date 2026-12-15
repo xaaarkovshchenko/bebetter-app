@@ -1,5 +1,6 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { serveConfig } from './src/utils/securityHeaders.js';
 
 const target = 'http://localhost:8080';
 // Ernährungsdienst (eigener Microservice)
@@ -11,8 +12,19 @@ const api = {
   bypass: req => (req.headers.accept?.includes('text/html') ? '/index.html' : undefined),
 };
 
-export default defineConfig({
-  plugins: [react()],
+// Schreibt beim Build dist/serve.json mit den Sicherheits-Headern (serve liest sie beim Ausliefern)
+function securityHeaders(apiUrl) {
+  return {
+    name: 'bebetter-security-headers',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'serve.json', source: JSON.stringify(serveConfig(apiUrl), null, 2) });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), securityHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL)],
   server: {
     port: 5173,
     strictPort: true,
@@ -32,4 +44,4 @@ export default defineConfig({
       '/nutrition': { ...api, target: nutritionTarget },
     },
   },
-});
+}));

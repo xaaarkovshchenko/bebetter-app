@@ -173,7 +173,7 @@ Regeln (KI-Log Nr. 32): done Pflicht (true/false). Gewicht und Wiederholungen we
 von älteren Clients mitgeschickte weight/reps werden ignoriert.
 Bearbeitbar vom Trainingstag bis Sonntag dieser Woche (Backenddatum Europe/Berlin).
 
-Einzelne Sätze (V24, optional): statt `weight`/`reps` eine Liste `sets` (1 bis 20 Sätze):
+Einzelne Sätze (V25, optional): statt `weight`/`reps` eine Liste `sets` (1 bis 20 Sätze):
 
 ```json
 {"sessionId":101,"planExerciseId":501,"done":true,
