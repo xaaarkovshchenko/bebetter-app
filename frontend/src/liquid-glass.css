@@ -410,3 +410,9 @@ html[data-design="liquid-glass"] .records-name-btn {
   backdrop-filter: none;
   border-radius: 0;
 }
+
+/* Startseite: „Mahlzeit fotografieren“ ist ein Glas-Knopf, Text und Symbol weiß */
+html[data-design="liquid-glass"] .dashboard .snap-button,
+html[data-design="liquid-glass"] .dashboard .snap-button:hover {
+  color: #fff;
+}
