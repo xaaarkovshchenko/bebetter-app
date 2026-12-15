@@ -69,7 +69,11 @@ Testdatenbank `bebetter_test` (einmalig angelegt, siehe docs/SETUP.md).
 
 ## Betrieb (Heroku)
 Zwei Apps (Backend mit PostgreSQL, Frontend), Monorepo-Buildpack + heroku/java bzw. heroku/nodejs,
-`APP_BASE=backend` bzw. `frontend`, manuelle Deployments. Backend mit `SPRING_PROFILES_ACTIVE=heroku`.
+`APP_BASE=backend` bzw. `frontend`, manuelle Deployments. Backend mit `SPRING_PROFILES_ACTIVE=heroku` (schaltet das Produktionsprofil
+`prod` mit ein). Bei jedem anderen Hoster `SPRING_PROFILES_ACTIVE=prod` setzen: dann gibt es keine
+Standardpasswörter, und die Datenbank-Zugangsdaten müssen als Umgebungsvariablen gesetzt sein
+(`DB_URL`, `DB_USERNAME`, `DB_PASSWORD` bzw. `SPRING_DATASOURCE_*`, beim Ernährungsdienst `NUTRITION_DB_*`,
+`BACKEND_URL`, `FRONTEND_URL`).
 Details: docs/RELEASE.md, Ergebnisse: docs/RELEASE-PROTOKOLL.md.
 
 ## Umfang und Grenzen
