@@ -1,5 +1,6 @@
 // Filter und Texte für die Katalogseite
 import i18n from '../i18n/index.js';
+import { locale } from './locale.js';
 
 // Anzeigename der Ausstattung in der aktuellen Sprache (unbekannte Werte: großgeschrieben wie geliefert)
 export function equipmentName(code) {
@@ -52,7 +53,7 @@ function normalize(text) {
 // Alle Suchwörter müssen im Namen vorkommen ("db press" findet nichts, "bench press" schon)
 export function filterCatalog(items, filter = EMPTY_FILTER) {
   return (items ?? []).filter(item => {
-    if (!matchesQuery(item.name, filter.query)) return false;
+    if (!matchesQuery(`${item.name ?? ''} ${item.nameEn ?? ''}`, filter.query)) return false;
     if (!inCategory(item.muscleGroup, filter.category)) return false;
     if (filter.equipment !== 'all' && item.equipment !== filter.equipment) return false;
     if (filter.level === 'beginner' && item.advancedOnly) return false;
@@ -80,7 +81,7 @@ export function activeFilterCount(filter, keys = Object.keys(EMPTY_FILTER)) {
 // Bestleistungen sortieren: most (am häufigsten trainiert), recent (zuletzt trainiert), name
 export function sortRecords(records, sort = 'most') {
   const list = [...(records ?? [])];
-  const byName = (a, b) => (a.name ?? a.exerciseId).localeCompare(b.name ?? b.exerciseId);
+  const byName = (a, b) => (a.name ?? a.exerciseId).localeCompare(b.name ?? b.exerciseId, locale());
   const lastDate = r => r.last?.date ?? '';
   if (sort === 'name') return list.sort(byName);
   if (sort === 'recent') return list.sort((a, b) => lastDate(b).localeCompare(lastDate(a)) || byName(a, b));

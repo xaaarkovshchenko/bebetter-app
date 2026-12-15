@@ -1,0 +1,183 @@
+{
+  "page": {
+    "title": "Ernährung",
+    "sub": "Fotografiere, was du isst. Die KI schätzt Kalorien und Makros.",
+    "edit": "Antworten ändern",
+    "loadingDay": "Dein Tag wird geladen ...",
+    "openProfile": "Profil öffnen",
+    "disclaimer": "Nur Schätzwerte, keine medizinische Beratung. Bei gesundheitlichen Problemen frage eine Ärztin, einen Arzt oder eine Ernährungsberatung."
+  },
+  "mealIdeas": {
+    "title": "Mahlzeitenideen",
+    "hint": "Vorschläge, die zu deinen Zielen passen. Optional."
+  },
+  "targets": {
+    "aria": "Ziele für heute",
+    "of": "von {{goal}} kcal heute",
+    "goal": "Ziel: {{goal}} ({{percent}} %)",
+    "calories": "Kalorien",
+    "howCalc": "Wie wird das berechnet?",
+    "explain": {
+      "bmr": "Grundumsatz (Mifflin-St Jeor): {{value}} kcal",
+      "activity": "× Aktivitätsfaktor {{factor}} (Alltag + Trainingstage) = {{value}} kcal zum Halten",
+      "adjust": "{{percent}} % für dein Ziel = {{kcal}} kcal",
+      "protein": "Eiweiß {{perKg}} g pro kg Körpergewicht, Fett 25 % der Kalorien, Kohlenhydrate der Rest"
+    }
+  },
+  "macro": {
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett"
+  },
+  "plan": {
+    "aria": "Ernährungsplan",
+    "creating": "Wird erstellt ...",
+    "new": "Neue Ideen",
+    "get": "Mahlzeitenideen holen",
+    "empty": "Ideen für einen ganzen Tag, die zu deinen Kalorien- und Eiweißzielen passen.",
+    "total": "Plan gesamt: {{macros}}"
+  },
+  "meal": {
+    "example": "Beispiel: {{name}}",
+    "download": "Foto von {{name}} herunterladen",
+    "recipe": "Rezept",
+    "added": "Im Tagebuch",
+    "eat": "Das habe ich gegessen"
+  },
+  "diary": {
+    "aria": "Ernährungstagebuch",
+    "title": "Tagebuch von heute",
+    "empty": "Heute ist noch nichts eingetragen. Fotografiere oben deine erste Mahlzeit.",
+    "delete": "{{name}} löschen",
+    "manual": "Essen von Hand eintragen",
+    "what": "Was hast du gegessen?",
+    "placeholder": "z. B. Proteinriegel",
+    "protein": "Eiweiß g",
+    "carbs": "Kohlenhydrate g",
+    "fat": "Fett g",
+    "add": "Ins Tagebuch"
+  },
+  "source": {
+    "photo": "Aus Foto",
+    "plan": "Aus Mahlzeitenideen",
+    "manual": "Von Hand eingetragen"
+  },
+  "usage": {
+    "photos": {
+      "left": "Heute noch {{left}} von {{limit}} Foto-Schätzungen übrig",
+      "none": "Heute keine Foto-Schätzungen mehr. Morgen gibt es neue."
+    },
+    "ideas": {
+      "left": "Heute noch {{left}} von {{limit}} Ideen-Sets übrig",
+      "none": "Heute keine Ideen-Sets mehr. Morgen gibt es neue."
+    }
+  },
+  "macroLine": "{{kcal}} kcal · {{protein}} g Eiweiß · {{carbs}} g Kohlenhydrate · {{fat}} g Fett",
+  "slot": {
+    "breakfast": "Frühstück",
+    "lunch": "Mittagessen",
+    "dinner": "Abendessen",
+    "snack": "Snack"
+  },
+  "diet": {
+    "omnivore": "Alles",
+    "vegetarian": "Vegetarisch",
+    "vegan": "Vegan",
+    "pescatarian": "Pescetarisch"
+  },
+  "allergen": {
+    "lactose": "Laktose",
+    "gluten": "Gluten",
+    "tree_nuts": "Baumnüsse",
+    "peanuts": "Erdnüsse",
+    "egg": "Ei",
+    "soy": "Soja",
+    "fish": "Fisch",
+    "shellfish": "Schalentiere"
+  },
+  "meals": {
+    "three": "3 Mahlzeiten",
+    "threeHint": "Frühstück, Mittag-, Abendessen",
+    "four": "3 Mahlzeiten + Snack",
+    "fourHint": "Empfohlen",
+    "five": "3 Mahlzeiten + 2 Snacks",
+    "fiveHint": "Kleinere Portionen"
+  },
+  "activity": {
+    "sedentary": "Überwiegend sitzend",
+    "sedentaryHint": "Büro, Studium",
+    "moderate": "Gemischt",
+    "moderateHint": "Viel Stehen und Gehen",
+    "active": "Körperliche Arbeit",
+    "activeHint": "Bau, Pflege, Lieferdienst"
+  },
+  "question": {
+    "diet": "Wie ernährst du dich?",
+    "allergies": "Hast du Allergien oder Unverträglichkeiten? Wähle alles aus, was zutrifft.",
+    "dislikes": "Gibt es Lebensmittel, die du nicht magst? Schreibe sie durch Kommas getrennt auf oder überspringe die Frage.",
+    "mealsPerDay": "Wie viele Mahlzeiten möchtest du pro Tag?",
+    "dailyActivity": "Wie aktiv bist du außerhalb deiner Workouts?"
+  },
+  "answer": {
+    "none": "Keine",
+    "nothing": "Nichts"
+  },
+  "dislikesTooMany": "Bitte gib höchstens 10 Lebensmittel ein.",
+  "dislikesInvalid": "Bitte gib nur Lebensmittelnamen ein, durch Kommas getrennt.",
+  "manual": {
+    "enterFood": "Gib ein, was du gegessen hast.",
+    "tooLong": "Höchstens 120 Zeichen.",
+    "number": "Gib eine ganze Zahl von 0 bis {{max}} ein."
+  },
+  "confidence": {
+    "high": "Die KI ist sich ziemlich sicher.",
+    "medium": "Grobe Schätzung: prüfe die Portion.",
+    "low": "Unsicher: bitte prüfe die Zahlen."
+  },
+  "assistant": {
+    "aria": "Ernährungsassistent",
+    "intro": "Hallo! Ich bin dein Ernährungsassistent. Mach einfach ein Foto von allem, was du isst, und ich schätze die Kalorien und Makros. Zuerst brauche ich ein paar Antworten für deine Tagesziele. Alter, Größe, Gewicht, Ziel und Trainingstage übernehme ich schon aus deinem Profil.",
+    "consentTitle": "Vorab ein Hinweis:",
+    "consentBody": "Fotoschätzungen und Mahlzeitenideen entstehen mit Google Gemini (kostenlose Stufe). Ist Gemini ausgelastet, springt Groq ein. Beide Anbieter dürfen das Gesendete zur Verbesserung ihrer Produkte nutzen. Gesendet werden nur deine Antworten hier, deine Körperdaten, dein Ziel und deine Essensfotos, nie dein Name oder deine E-Mail. BeBetter speichert deine Fotos nicht: Nur eine kleine Vorschau eines Fotos, das du ins Tagebuch übernimmst, wird gespeichert und zusammen mit dem Eintrag gelöscht.",
+    "agree": "Verstanden, ich stimme zu",
+    "notNow": "Jetzt nicht",
+    "change": "Ändern",
+    "allergies": "Allergien",
+    "continue": "Weiter",
+    "noneContinue": "Keine, weiter",
+    "dislikesLabel": "Lebensmittel, die du nicht magst",
+    "dislikesPlaceholder": "z. B. Pilze, Oliven",
+    "skip": "Überspringen",
+    "thanks": "Danke, mehr brauche ich nicht. Jetzt berechne ich deine täglichen Kalorien und Makros.",
+    "save": "Speichern und meine Ziele zeigen"
+  },
+  "photo": {
+    "aria": "Mahlzeit per Foto eintragen",
+    "take": "Foto aufnehmen",
+    "takeHint": "Mit der Kamera. Die KI schätzt Kalorien und Makros.",
+    "library": "Aus der Mediathek wählen",
+    "choose": "Foto auswählen",
+    "libraryHint": "Wähle ein Foto, das du schon gemacht hast.",
+    "manualBelow": "Du kannst Essen unten weiterhin von Hand eintragen.",
+    "privacy": "Nur das Foto, das du auswählst, wird verwendet. BeBetter sieht nie den Rest deiner Mediathek.",
+    "alt": "Deine Mahlzeit",
+    "analysing": "Deine Mahlzeit wird analysiert",
+    "analysingHint": "Essen, Portionen und Kalorien werden erkannt. Das kann ein paar Sekunden dauern.",
+    "another": "Anderes Foto versuchen",
+    "itemLine": "~{{grams}} g · {{kcal}} kcal",
+    "howMuch": "Wie viel hast du gegessen?",
+    "portion": "Portion",
+    "totalRest": "{{protein}} g Eiweiß · {{carbs}} g Kohlenhydrate · {{fat}} g Fett",
+    "name": "Name",
+    "editNumbers": "Zahlen ändern",
+    "discard": "Verwerfen",
+    "defaultName": "Mahlzeit vom Foto"
+  },
+  "credit": {
+    "unknown": "Unbekannt",
+    "by": "Foto von",
+    "on": "auf",
+    "photo": "Foto:",
+    "via": "über"
+  }
+}

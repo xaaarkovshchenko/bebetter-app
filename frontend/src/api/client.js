@@ -1,5 +1,6 @@
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
 import { language } from '../utils/locale.js';
+import { translateExerciseNames } from '../i18n/index.js';
 // KI-Log Nr. 9, 11, 13, 19
 export { ApiError };
 export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -26,7 +27,7 @@ export async function request(path, { method = 'GET', body, token, timeout = DEF
       throw new ApiError('The server took too long to respond. Please try again.', 0, null);
     throw new ApiError('Backend not reachable. Please try again.', 0, null);
   }
-  return apiResponse(await response.text(), response.status, response.ok, list);
+  return translateExerciseNames(apiResponse(await response.text(), response.status, response.ok, list));
 }
 
 export function getHealth() {

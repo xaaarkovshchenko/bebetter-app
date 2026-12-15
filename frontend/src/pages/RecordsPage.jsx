@@ -33,7 +33,7 @@ export default function RecordsPage() {
   }, [authorized]);
 
   const shown = useMemo(() => sortRecords(
-    (records ?? []).filter(r => matchesQuery(r.name ?? r.exerciseId, query)
+    (records ?? []).filter(r => matchesQuery(`${r.name ?? r.exerciseId} ${r.nameEn ?? ''}`, query)
       && inCategory(r.muscleGroup, category)), sort), [records, query, category, sort]);
 
   return (

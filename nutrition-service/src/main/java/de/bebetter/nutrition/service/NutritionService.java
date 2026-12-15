@@ -170,7 +170,7 @@ public class NutritionService {
             throw aiDown(e);
         }
         check(meals, targets.daily());
-        meals = meals.stream().map(m -> m.withImage(images.find(m.name()))).toList();
+        meals = meals.stream().map(m -> m.withImage(images.find(m.imageQuery()))).toList();
         long id = store.savePlan(userId, day, targets.daily(), ai.modelName(), meals, OffsetDateTime.now(clock));
         return store.latestPlan(userId, day).filter(p -> p.id() == id).orElseThrow();
     }

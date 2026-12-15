@@ -1,0 +1,183 @@
+{
+  "page": {
+    "title": "Nutrition",
+    "sub": "Snap what you eat. The AI estimates calories and macros.",
+    "edit": "Edit answers",
+    "loadingDay": "Loading your day...",
+    "openProfile": "Open profile",
+    "disclaimer": "Estimates only, not medical advice. With health issues, ask a doctor or dietitian."
+  },
+  "mealIdeas": {
+    "title": "Meal ideas",
+    "hint": "Suggestions that fit your targets. Optional."
+  },
+  "targets": {
+    "aria": "Today's targets",
+    "of": "of {{goal}} kcal today",
+    "goal": "Goal: {{goal}} ({{percent}} %)",
+    "calories": "Calories",
+    "howCalc": "How is this calculated?",
+    "explain": {
+      "bmr": "Basal metabolic rate (Mifflin-St Jeor): {{value}} kcal",
+      "activity": "× activity factor {{factor}} (daily life + training days) = {{value}} kcal to maintain",
+      "adjust": "{{percent}} % for your goal = {{kcal}} kcal",
+      "protein": "Protein {{perKg}} g per kg body weight, fat 25 % of calories, carbs the rest"
+    }
+  },
+  "macro": {
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat"
+  },
+  "plan": {
+    "aria": "Meal plan",
+    "creating": "Creating...",
+    "new": "New ideas",
+    "get": "Get meal ideas",
+    "empty": "Ideas for a whole day that match your calorie and protein targets.",
+    "total": "Plan total: {{macros}}"
+  },
+  "meal": {
+    "example": "Example: {{name}}",
+    "download": "Download photo of {{name}}",
+    "recipe": "Recipe",
+    "added": "Added to diary",
+    "eat": "I ate this"
+  },
+  "diary": {
+    "aria": "Food diary",
+    "title": "Today's diary",
+    "empty": "Nothing logged today yet. Snap your first meal above.",
+    "delete": "Delete {{name}}",
+    "manual": "Add food manually",
+    "what": "What did you eat?",
+    "placeholder": "e.g. Protein bar",
+    "protein": "Protein g",
+    "carbs": "Carbs g",
+    "fat": "Fat g",
+    "add": "Add to diary"
+  },
+  "source": {
+    "photo": "From photo",
+    "plan": "From meal ideas",
+    "manual": "Added manually"
+  },
+  "usage": {
+    "photos": {
+      "left": "{{left}} of {{limit}} photo estimates left today",
+      "none": "No photo estimates left today. New ones tomorrow."
+    },
+    "ideas": {
+      "left": "{{left}} of {{limit}} idea sets left today",
+      "none": "No idea sets left today. New ones tomorrow."
+    }
+  },
+  "macroLine": "{{kcal}} kcal · {{protein}} g protein · {{carbs}} g carbs · {{fat}} g fat",
+  "slot": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "dinner": "Dinner",
+    "snack": "Snack"
+  },
+  "diet": {
+    "omnivore": "Everything",
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "pescatarian": "Pescatarian"
+  },
+  "allergen": {
+    "lactose": "Lactose",
+    "gluten": "Gluten",
+    "tree_nuts": "Tree nuts",
+    "peanuts": "Peanuts",
+    "egg": "Egg",
+    "soy": "Soy",
+    "fish": "Fish",
+    "shellfish": "Shellfish"
+  },
+  "meals": {
+    "three": "3 meals",
+    "threeHint": "Breakfast, lunch, dinner",
+    "four": "3 meals + snack",
+    "fourHint": "Recommended",
+    "five": "3 meals + 2 snacks",
+    "fiveHint": "Smaller portions"
+  },
+  "activity": {
+    "sedentary": "Mostly sitting",
+    "sedentaryHint": "Office, studying",
+    "moderate": "Mixed",
+    "moderateHint": "Standing and walking a lot",
+    "active": "Physical work",
+    "activeHint": "Construction, care, delivery"
+  },
+  "question": {
+    "diet": "Which diet do you follow?",
+    "allergies": "Do you have any allergies or intolerances? Pick all that apply.",
+    "dislikes": "Is there any food you don't like? Type it separated by commas, or skip.",
+    "mealsPerDay": "How many meals do you want per day?",
+    "dailyActivity": "How active are you outside your workouts?"
+  },
+  "answer": {
+    "none": "None",
+    "nothing": "Nothing"
+  },
+  "dislikesTooMany": "Please enter at most 10 foods.",
+  "dislikesInvalid": "Please enter only food names, separated by commas.",
+  "manual": {
+    "enterFood": "Enter what you ate.",
+    "tooLong": "Use at most 120 characters.",
+    "number": "Enter a whole number from 0 to {{max}}."
+  },
+  "confidence": {
+    "high": "The AI is quite sure.",
+    "medium": "Rough estimate: check the portion.",
+    "low": "Uncertain: please check the numbers."
+  },
+  "assistant": {
+    "aria": "Nutrition assistant",
+    "intro": "Hi! I'm your nutrition assistant. Just take a photo of everything you eat and I'll estimate the calories and macros. First I need a few answers to set your daily targets. Your age, height, weight, goal and training days I already take from your profile.",
+    "consentTitle": "One thing first:",
+    "consentBody": "Photo estimates and meal ideas are made with Google Gemini (free tier). If Gemini is busy, Groq is used as a backup. Both providers may use what is sent to improve their products. Only your answers here, your body data, goal and your food photos are sent; never your name or email. BeBetter does not keep your photos: only a small preview of a photo you add to your diary is saved, and it is deleted together with the diary entry.",
+    "agree": "I understand and agree",
+    "notNow": "Not now",
+    "change": "Change",
+    "allergies": "Allergies",
+    "continue": "Continue",
+    "noneContinue": "None, continue",
+    "dislikesLabel": "Foods you don't like",
+    "dislikesPlaceholder": "e.g. mushrooms, olives",
+    "skip": "Skip",
+    "thanks": "Thanks, that's all I need. I'll now calculate your daily calories and macros.",
+    "save": "Save and show my targets"
+  },
+  "photo": {
+    "aria": "Log a meal with a photo",
+    "take": "Take photo",
+    "takeHint": "Use the camera. The AI estimates calories and macros.",
+    "library": "Choose from library",
+    "choose": "Choose a photo",
+    "libraryHint": "Pick a photo you already took.",
+    "manualBelow": "You can still add food manually below.",
+    "privacy": "Only the photo you pick is used. BeBetter never sees the rest of your library.",
+    "alt": "Your meal",
+    "analysing": "Analysing your meal",
+    "analysingHint": "Recognising food, portions and calories. This can take a few seconds.",
+    "another": "Try another photo",
+    "itemLine": "~{{grams}} g · {{kcal}} kcal",
+    "howMuch": "How much did you eat?",
+    "portion": "Portion",
+    "totalRest": "{{protein}} g protein · {{carbs}} g carbs · {{fat}} g fat",
+    "name": "Name",
+    "editNumbers": "Edit numbers",
+    "discard": "Discard",
+    "defaultName": "Meal from photo"
+  },
+  "credit": {
+    "unknown": "Unknown",
+    "by": "Photo by",
+    "on": "on",
+    "photo": "Photo:",
+    "via": "via"
+  }
+}
