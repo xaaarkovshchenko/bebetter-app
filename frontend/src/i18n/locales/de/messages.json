@@ -129,5 +129,10 @@
   "at least one number": "mindestens eine Zahl",
   "at least one special character": "mindestens ein Sonderzeichen",
   "at least one uppercase letter": "mindestens ein Großbuchstabe",
-  "not too long (umlauts and emojis count as several bytes)": "nicht zu lang (Umlaute und Emojis zählen als mehrere Bytes)"
+  "not too long (umlauts and emojis count as several bytes)": "nicht zu lang (Umlaute und Emojis zählen als mehrere Bytes)",
+  "Exercise is already in this training.": "Diese Übung ist schon in dieser Einheit.",
+  "Exercise does not fit your profile.": "Diese Übung passt nicht zu deinem Profil.",
+  "This training already has the maximum number of exercises.": "Diese Einheit hat schon die höchste Zahl an Übungen.",
+  "Only added exercises can be removed.": "Nur selbst hinzugefügte Übungen können entfernt werden.",
+  "Session not found.": "Einheit nicht gefunden."
 }

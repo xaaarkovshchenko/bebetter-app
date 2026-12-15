@@ -18,6 +18,7 @@ import de.bebetter.backend.repository.ProfileRepository;
 import de.bebetter.backend.repository.TrainingPlanRepository;
 import de.bebetter.backend.repository.UserRepository;
 import de.bebetter.backend.rules.CalorieEstimate;
+import de.bebetter.backend.rules.RepScheme;
 import de.bebetter.backend.web.ApiException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -163,6 +164,55 @@ public class PlanService {
         planExercises.flush();
     }
 
+    /** Höchstzahl der Übungen einer Einheit (Plan + eigene Übungen). */
+    public static final int MAX_EXERCISES_PER_SESSION = 10;
+
+    /** Eigene Übung zu einer Einheit der laufenden Woche hinzufügen (Plus-Knopf). */
+    @Transactional
+    public void addExercise(Long userId, Long sessionId, String exerciseId) {
+        var profile = profiles.findForPlan(userId)   // Profilsperre wie beim Speichern
+                .orElseThrow(() -> new ApiException("Profile not found."));
+        if (sessionId == null || exerciseId == null) throw new ApiException("Exercise not found.");
+        var plan = plans.findByUserIdAndWeekStart(userId, PlanGenerator.mondayOf(userTime.today(userId)))
+                .filter(p -> !p.isEvaluated())
+                .orElseThrow(() -> new ApiException("Session is not editable."));
+        var session = plan.getSessions().stream().filter(x -> Objects.equals(x.getId(), sessionId))
+                .findFirst().orElseThrow(() -> new ApiException("Session not found."));
+        var target = catalog.find(exerciseId).orElseThrow(() -> new ApiException("Exercise not found."));
+        var root = catalog.root(target);
+        boolean allowed;
+        try {
+            allowed = generator.candidates(root.muscleGroup(), profile).stream()
+                    .anyMatch(c -> c.id().equals(root.id()));
+        } catch (ApiException ex) {
+            allowed = false;
+        }
+        if (!allowed) throw new ApiException("Exercise does not fit your profile.");
+        boolean already = session.getExercises().stream().anyMatch(x ->
+                catalog.find(x.getExerciseId()).map(c -> catalog.root(c).id().equals(root.id())).orElse(false));
+        if (already) throw new ApiException("Exercise is already in this training.");
+        if (session.getExercises().size() >= MAX_EXERCISES_PER_SESSION)
+            throw new ApiException("This training already has the maximum number of exercises.");
+        var planned = generator.plan(root, profile, resultService.standings(userId), session.getDate());
+        var scheme = RepScheme.of(profile.getGoal());
+        int position = session.getExercises().stream().mapToInt(PlanExercise::getPosition).max().orElse(0) + 1;
+        var added = new PlanExercise(position, planned.entry().id(), root.muscleGroup(),
+                scheme.sets(), scheme.range(), planned.weight(), planned.repTarget());
+        added.markExtra();
+        session.addExercise(added);
+        planExercises.flush();
+    }
+
+    /** Selbst hinzugefügte Übung wieder entfernen (nur ohne Eintrag). */
+    @Transactional
+    public void removeExercise(Long userId, Long planExerciseId) {
+        profiles.findForPlan(userId).orElseThrow(() -> new ApiException("Profile not found."));
+        var e = ownSwappable(userId, planExerciseId, true);
+        if (!e.isExtra()) throw new ApiException("Only added exercises can be removed.");
+        e.getSession().getExercises().remove(e);
+        planExercises.flush();
+    }
+
     private PlanExercise ownSwappable(Long userId, Long planExerciseId, boolean forWrite) {
         if (planExerciseId == null) throw new ApiException("Exercise not found.");
         var e = planExercises.findById(planExerciseId)
@@ -206,7 +256,8 @@ public class PlanService {
                 swappable, favorite, x == null ? List.of() : media.instructions(x.id()),
                 ResultDto.of(previous),
                 result == null ? null : CalorieEstimate.kcal(x == null ? e.getBodyPart() : x.muscleGroup(),
-                        e.getSets(), result.getReps(), bodyKg));
+                        e.getSets(), result.getReps(), bodyKg),
+                e.isExtra());
     }
 
     /** Letztes Ergebnis derselben Übung aus einem anderen Training, nicht nach diesem Trainingstag. */

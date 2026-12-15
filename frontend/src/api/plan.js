@@ -7,6 +7,12 @@ export const loadAlternatives = (authorized, planExerciseId) =>
 export const swapExercise = (authorized, planExerciseId, exerciseId) =>
   authorized(`/plans/exercises/${planExerciseId}/swap`, { method: 'POST', body: { exerciseId } });
 
+// Eigene Übung zu einer Einheit der laufenden Woche hinzufügen (Plus-Knopf) oder wieder entfernen
+export const addExercise = (authorized, sessionId, exerciseId) =>
+  authorized(`/plans/sessions/${sessionId}/exercises`, { method: 'POST', body: { exerciseId } });
+export const removeExercise = (authorized, planExerciseId) =>
+  authorized(`/plans/exercises/${planExerciseId}`, { method: 'DELETE' });
+
 export const loadRecords = authorized => authorized('/records', { list: true });
 
 export const simulateNextWeek = authorized =>

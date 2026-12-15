@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowDownRight, ArrowUpRight, Check, ChevronRight, Dumbbell, Repeat, Trophy,
+  ArrowDownRight, ArrowUpRight, Check, ChevronRight, Dumbbell, Repeat, Trash2, Trophy,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePlan } from '../context/PlanContext.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 import AlternativeModal from './AlternativeModal.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { removeExercise } from '../api/plan.js';
 import { exerciseTarget, markSummary, resultText } from '../utils/planSummary.js';
 import { isNewBest, trend } from '../utils/exerciseStats.js';
 
-const THUMB = 160; // Zeichenfläche des Standbilds (2x, damit es auf Retina-Displays scharf bleibt)
+const THUMB = 240; // Zeichenfläche des Standbilds (2x, damit es auf Retina-Displays scharf bleibt)
 
 // KI-Log Nr. 27
 const PREVIEW = 'frame';
@@ -96,11 +98,12 @@ function LastTime({ exercise }) {
   );
 }
 
-// Kompakte Übungskarte: Bild, Name, Ziel, „Letztes Mal“/„Heute“, Stern, Alternativen.
-// Die ganze Karte öffnet die Übungsseite (Details, Eintragen, Verlauf).
-// current = Übung, die gerade dran ist (grün umrandet, „Next up“).
-export default function ExerciseRow({ exercise, sessionId, current = false }) {
+// Kompakte Übungskarte: Nummer, Bild mit Stern (oben links), Name, Ziel, „Letztes Mal“/„Heute“,
+// Alternativen (rechts). Die ganze Karte öffnet die Übungsseite (Details, Eintragen, Verlauf).
+// current = Übung, die gerade dran ist (grün umrandet, blinkendes „Next up“ oben rechts).
+export default function ExerciseRow({ exercise, sessionId, number, current = false }) {
   const { refresh } = usePlan();
+  const { authorized } = useAuth();
   const { t } = useTranslation('training');
   const navigate = useNavigate();
   const [alternatives, setAlternatives] = useState(false);
@@ -109,16 +112,33 @@ export default function ExerciseRow({ exercise, sessionId, current = false }) {
   const done = Boolean(exercise.mark);
   const newBest = isNewBest(exercise);
   const to = `/session/${sessionId}/exercise/${exercise.planExerciseId}`;
+  // Selbst hinzugefügte Übung lässt sich entfernen, solange nichts eingetragen ist
+  const removable = exercise.extra && !exercise.result && !exercise.mark;
+
+  async function remove() {
+    try {
+      await removeExercise(authorized, exercise.planExerciseId);
+      await refresh(true);
+    } catch { /* Anzeige bleibt wie sie ist */ }
+  }
 
   return (
     <li className={`exercise-row ex-card${current ? ' is-current' : ''}${done ? ' is-done' : ''}`}>
+      {current && <span className="ex-next">{t('row.nextUp')}</span>}
       <div className="ex-head">
-        <Thumb url={exercise.imageUrl} label={name} onOpen={() => navigate(to)} />
+        {number != null && <span className="ex-index" aria-hidden="true">{number}</span>}
+        <div className="ex-media">
+          <Thumb url={exercise.imageUrl} label={name} onOpen={() => navigate(to)} />
+          {exercise.name && (
+            <FavoriteButton exerciseId={exercise.exerciseId} favorite={exercise.favorite} label={name}
+              className="favorite-star--corner" onChanged={() => refresh(true)} />
+          )}
+        </div>
         <div className="ex-text">
           <h3 className="exercise-name">
             <Link to={to} className="ex-link">{name}</Link>
           </h3>
-          <p className="ex-meta">{scheme}{load ? ` · ${load}` : ''}</p>
+          <p className="ex-meta">{scheme}{load ? ` · ${load}` : ''}{exercise.extra ? ` · ${t('row.added')}` : ''}</p>
           {exercise.result
             ? (
               <p className="ex-today">
@@ -129,9 +149,15 @@ export default function ExerciseRow({ exercise, sessionId, current = false }) {
             )
             : done ? <p className={`mark-state mark-state--${state.key}`}>{state.text}</p>
               : <LastTime exercise={exercise} />}
-          {(current || exercise.swappable) && (
+          {(exercise.swappable || removable) && (
             <p className="ex-pills">
-              {current && <span className="ex-pill is-next">{t('row.nextUp')}</span>}
+              {removable && (
+                <button type="button" className="ex-pill ex-pill--remove" onClick={remove}
+                  aria-label={t('row.removeLabel', { name })} title={t('row.remove')}>
+                  <Trash2 size={14} aria-hidden="true" />
+                  <span className="ex-pill-label">{t('row.remove')}</span>
+                </button>
+              )}
               {exercise.swappable && (
                 <button type="button" className="ex-pill" onClick={() => setAlternatives(true)}>
                   <Repeat size={14} aria-hidden="true" />
@@ -141,13 +167,7 @@ export default function ExerciseRow({ exercise, sessionId, current = false }) {
             </p>
           )}
         </div>
-        <div className="ex-tools">
-          {exercise.name && (
-            <FavoriteButton exerciseId={exercise.exerciseId} favorite={exercise.favorite} label={name}
-              className="favorite-star--inline" onChanged={() => refresh(true)} />
-          )}
-          <ChevronRight size={22} aria-hidden="true" className="ex-chevron" />
-        </div>
+        <ChevronRight size={22} aria-hidden="true" className="ex-chevron" />
       </div>
 
       {alternatives && <AlternativeModal exercise={exercise} close={() => setAlternatives(false)} />}

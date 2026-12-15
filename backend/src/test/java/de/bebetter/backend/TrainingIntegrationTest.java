@@ -745,6 +745,48 @@ class TrainingIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Exercise already has a result."));
     }
 
+    // ---- Eigene Übungen hinzufügen (Plus-Knopf) ----
+
+    void addExercise(long sessionId, String exerciseId, String expectedMessage) throws Exception {
+        mvc.perform(post("/plans/sessions/" + sessionId + "/exercises")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("exerciseId", exerciseId))))
+                .andExpect(jsonPath("$.message").value(expectedMessage));
+    }
+
+    @Test void userCanAddAndRemoveAnExtraExercise() throws Exception {
+        addExercise(session, "goblet_squat", "Exercise added.");
+        var added = exerciseOf(0, 5);
+        assertEquals("goblet_squat", added.get("exerciseId").asText());
+        assertTrue(added.get("extra").asBoolean());
+        assertEquals(2, added.get("sets").asInt());
+        assertFalse(exerciseOf(0, 0).get("extra").asBoolean());
+        assertEquals(6, read().get("sessions").get(0).get("exercises").size());
+
+        // Doppelt und unbekannt werden abgelehnt, Planübungen lassen sich nicht entfernen
+        addExercise(session, "goblet_squat", "Exercise is already in this training.");
+        addExercise(session, "unknown_exercise", "Exercise not found.");
+        mvc.perform(delete("/plans/exercises/" + exercise).header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Only added exercises can be removed."));
+
+        mvc.perform(delete("/plans/exercises/" + added.get("planExerciseId").asLong())
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Exercise removed."));
+        assertEquals(5, read().get("sessions").get(0).get("exercises").size());
+    }
+
+    @Test void extraExerciseCannotBeRemovedAfterAResultAndSessionHasAMaximum() throws Exception {
+        addExercise(session, "goblet_squat", "Exercise added.");
+        long extra = exerciseOf(0, 5).get("planExerciseId").asLong();
+        mark(session, extra, true, 4, 12);
+        mvc.perform(delete("/plans/exercises/" + extra).header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.message").value("Exercise already has a result."));
+
+        // Eine fremde Einheit gibt es für diesen Nutzer nicht
+        addExercise(Long.MAX_VALUE, "crunch", "Session not found.");
+    }
+
     // ---- Wochenwechsel mit neuem Plan ----
 
     @Test void nextWeekIsGeneratedFromCatalogWithSuggestionsFromResults() throws Exception {

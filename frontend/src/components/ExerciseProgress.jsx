@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Flame, TrendingUp, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Hint from './Hint.jsx';
 import { tMessage } from '../i18n/index.js';
 import { formatNumber, unitLabel } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -95,7 +96,7 @@ export default function ExerciseProgress({ exercise, today }) {
             ? <p className="ex-empty">{t('progress.empty', { count: weeks })}</p>
             : <HistoryChart points={stats.points} unit={unit} />}
           {stats.points.length > 0 && (
-            <p className="chart-note">{weighted ? t('progress.noteWeighted') : t('progress.noteReps')}</p>
+            <Hint className="chart-note">{weighted ? t('progress.noteWeighted') : t('progress.noteReps')}</Hint>
           )}
 
           <ul className="stats-tiles">
@@ -135,7 +136,7 @@ export default function ExerciseProgress({ exercise, today }) {
               </ul>
             </section>
           )}
-          <p className="chart-note">{t('progress.kcalNote')}</p>
+          <Hint className="chart-note">{t('progress.kcalNote')}</Hint>
         </>
       )}
     </div>

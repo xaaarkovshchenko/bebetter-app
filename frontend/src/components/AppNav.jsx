@@ -10,11 +10,11 @@ import Avatar from './Avatar.jsx';
 // Hauptbereiche der App
 const ITEMS = [
   { to: '/home', label: 'nav.home', icon: House },
-  { to: '/training', label: 'nav.training', icon: Dumbbell, alsoActive: '/session/' },
   { to: '/nutrition', label: 'nav.nutrition', icon: Apple },
-  // Auf dem Handy nur fünf Punkte in der Leiste; der Katalog steht dort oben in der Kopfleiste
-  { to: '/catalog', label: 'nav.catalog', icon: BookOpen, desktopOnly: true },
-  { to: '/records', label: 'nav.bests', icon: Trophy },
+  { to: '/training', label: 'nav.training', icon: Dumbbell, alsoActive: '/session/' },
+  // Auf dem Handy nur fünf Punkte in der Leiste; die Rekorde stehen dort oben in der Kopfleiste
+  { to: '/catalog', label: 'nav.catalog', icon: BookOpen },
+  { to: '/records', label: 'nav.bests', icon: Trophy, desktopOnly: true },
   { to: '/profile', label: 'nav.profile', icon: User },
 ];
 
@@ -107,9 +107,9 @@ export default function AppNav() {
       <header className="mobile-bar">
         <Brand to="/home" compact />
         <div className="mobile-bar-actions">
-          <Link to="/catalog" className="icon-button" aria-label={t('nav.catalog')} title={t('nav.catalog')}
-            aria-current={pathname.startsWith('/catalog') ? 'page' : undefined}>
-            <BookOpen size={20} aria-hidden="true" />
+          <Link to="/records" className="icon-button" aria-label={t('nav.bests')} title={t('nav.bests')}
+            aria-current={pathname.startsWith('/records') ? 'page' : undefined}>
+            <Trophy size={20} aria-hidden="true" />
           </Link>
           {logoutButton}
         </div>

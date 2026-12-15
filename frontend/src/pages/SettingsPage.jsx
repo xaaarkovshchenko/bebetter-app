@@ -12,6 +12,7 @@ import {
   deleteNutritionData, exportNutrition, giveAiConsent, loadNutritionStatus, withdrawAiConsent,
 } from '../api/nutrition.js';
 import FormErrors from '../components/FormErrors.jsx';
+import Hint from '../components/Hint.jsx';
 
 const longDate = iso => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -66,7 +67,7 @@ function Language({ account, setAccount }) {
             aria-pressed={i18n.language === l.code} onClick={() => choose(l.code)}>{l.name}</button>
         ))}
       </div>
-      {!account.language && <p className="chart-note">{t('language.fromBrowser')}</p>}
+      {!account.language && <Hint className="chart-note">{t('language.fromBrowser')}</Hint>}
       {error && <p role="alert">{tMessage(error)}</p>}
     </Section>
   );
@@ -102,7 +103,7 @@ function AiConsent() {
             {t('ai.agree')}</button>
         </div>
       ))}
-      {status?.consentGiven && <p className="chart-note">{t('ai.afterWithdraw')}</p>}
+      {status?.consentGiven && <Hint className="chart-note">{t('ai.afterWithdraw')}</Hint>}
       {error && <p role="alert">{tMessage(error)}</p>}
     </Section>
   );

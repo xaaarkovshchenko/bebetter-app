@@ -12,6 +12,7 @@ import { loadProfile } from '../api/profile.js';
 import { loadProgress, loadRecords, loadTrainingCalories } from '../api/plan.js';
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
+import Hint from '../components/Hint.jsx';
 import {
   nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName, weekdayShort,
 } from '../utils/planSummary.js';
@@ -442,7 +443,7 @@ function StrengthTrend({ state }) {
           </ul>
         </div>
       )}
-      {series.length > 0 && <p className="chart-note">{t('strength.note')}</p>}
+      {series.length > 0 && <Hint className="chart-note">{t('strength.note')}</Hint>}
     </section>
   );
 }
@@ -484,14 +485,14 @@ function CaloriesWeek({ state, today, training }) {
       {state.data && !logged && <Empty>{t('calories.logMeals')}</Empty>}
       {state.data && logged && <CalorieBars days={days} target={target} burned={burnKnown ? burned : {}} />}
       {state.data && logged && (
-        <p className="chart-note">
+        <Hint className="chart-note">
           {target > 0 && `${t('calories.noteTarget')} `}
           {burnKnown && `${t('calories.noteBurned')} `}
           {t('calories.noteEstimate')}
-        </p>
+        </Hint>
       )}
       {!(state.data && logged) && burnKnown && (
-        <p className="chart-note">{t('calories.noteShort')}</p>
+        <Hint className="chart-note">{t('calories.noteShort')}</Hint>
       )}
     </section>
   );
@@ -525,7 +526,7 @@ function MuscleGroups({ plan }) {
           </li>
         ))}
       </ul>
-      <p className="chart-note">{t('muscles.note')}</p>
+      <Hint className="chart-note">{t('muscles.note')}</Hint>
     </section>
   );
 }
@@ -559,7 +560,7 @@ function Consistency({ state }) {
           </div>
         </div>
       )}
-      {state.data && <p className="chart-note">{t('consistency.chartNote')}</p>}
+      {state.data && <Hint className="chart-note">{t('consistency.chartNote')}</Hint>}
     </section>
   );
 }

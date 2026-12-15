@@ -14,6 +14,7 @@ import MarkForm from '../components/MarkForm.jsx';
 import ExerciseProgress from '../components/ExerciseProgress.jsx';
 import { Instructions } from '../components/ExerciseModal.jsx';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
+import Hint from '../components/Hint.jsx';
 import {
   availability, exerciseTarget, loadText, muscleGroupName, resultText,
 } from '../utils/planSummary.js';
@@ -231,7 +232,7 @@ export default function ExercisePage() {
                 sessionId={session.sessionId} exercise={exercise} available
                 saveLabel={saveLabel} onSaved={exercise.result ? undefined : afterSave} />
             : <p className="session-availability is-locked"><Lock size={14} aria-hidden="true" />{access.text}</p>}
-          <p className="chart-note">{t('exercise.nextWeightNote')}</p>
+          <Hint className="chart-note">{t('exercise.nextWeightNote')}</Hint>
           <div className="ex-step-nav">
             {prev
               ? <Link className="muscle-chip" to={link(prev)}><ChevronLeft size={16} aria-hidden="true" />{t('exercise.previous')}</Link>

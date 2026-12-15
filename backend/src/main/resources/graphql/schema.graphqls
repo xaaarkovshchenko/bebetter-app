@@ -104,6 +104,8 @@ type PlanExercise {
   previous: ExerciseResult
   "Geschätzter Verbrauch in kcal (MET-Schätzung), nur mit Ergebnis"
   kcal: Int
+  "Vom Nutzer selbst zur Einheit hinzugefügt (kann entfernt werden, solange kein Ergebnis eingetragen ist)"
+  extra: Boolean!
 }
 
 # Bestes tatsächliches Satzergebnis eines Trainings

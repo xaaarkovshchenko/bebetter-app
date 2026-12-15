@@ -49,6 +49,10 @@ public class PlanExercise {
     @Column(name = "wiederholungsziel")
     private Integer repTarget;
 
+    // Vom Nutzer zusätzlich zur Einheit hinzugefügt (kann wieder entfernt werden)
+    @Column(name = "zusaetzlich", nullable = false)
+    private boolean extra;
+
     // Sprint 4: höchstens eine Markierung pro Planübung
     @OneToOne(mappedBy = "planExercise", cascade = CascadeType.ALL, orphanRemoval = true)
     private ExerciseMark mark;
@@ -96,4 +100,6 @@ public class PlanExercise {
     public BigDecimal getWeightKg() { return weightKg; }
     public Integer getRepTarget() { return repTarget; }
     public boolean isBodyweight() { return weightKg == null; }
+    public boolean isExtra() { return extra; }
+    public void markExtra() { this.extra = true; }
 }

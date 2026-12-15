@@ -6,6 +6,7 @@ import { logWeight, saveGoalWeight, savePhoto } from '../api/body.js';
 import { progressPhoto } from '../utils/photo.js';
 import { formatWeight, fromUnit, toUnit } from '../utils/units.js';
 import { RANGES, change, inRange, tone, toGoal } from '../utils/weightTrend.js';
+import Hint from './Hint.jsx';
 import { THEMES } from '../utils/themes.js';
 import { useTranslation } from 'react-i18next';
 import { tMessage } from '../i18n/index.js';
@@ -195,7 +196,7 @@ export function BodyWeightCard({ state, setData, units, profileWeight }) {
         ))}
       </div>
       {delta != null && data.goal !== 'health' && (
-        <p className="chart-note">{t(`weight.colorNote.${mood}`, { goal: t(`weight.goalName.${data.goal}`) })}</p>
+        <Hint className="chart-note">{t(`weight.colorNote.${mood}`, { goal: t(`weight.goalName.${data.goal}`) })}</Hint>
       )}
       {dialogs}
     </section>
@@ -263,7 +264,7 @@ export function ProgressPhotosCard({ state, setData }) {
             {button}
             <Link className="card-link" to="/profile/photos">{t('photos.openAlbum')}<ChevronRight size={16} aria-hidden="true" /></Link>
           </div>
-          <p className="chart-note">{t('photos.note')}</p>
+          <Hint className="chart-note">{t('photos.note')}</Hint>
         </>
       )}
       {upload.error && <p role="alert">{tMessage(upload.error)}</p>}
