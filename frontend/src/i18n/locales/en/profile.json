@@ -9,8 +9,16 @@
     "another": "Tap to choose another.",
     "pickOurs": "Or pick one of ours",
     "suggested": "Suggested avatars",
-    "presets": { "flame": "Flame", "dumbbell": "Dumbbell", "bolt": "Lightning", "mountain": "Mountain", "leaf": "Leaf",
-      "heart": "Heart", "kettlebell": "Kettlebell", "runner": "Runner" }
+    "presets": {
+      "flame": "Flame",
+      "dumbbell": "Dumbbell",
+      "bolt": "Lightning",
+      "mountain": "Mountain",
+      "leaf": "Leaf",
+      "heart": "Heart",
+      "kettlebell": "Kettlebell",
+      "runner": "Runner"
+    }
   },
   "weight": {
     "title": "Body weight",
@@ -32,9 +40,22 @@
     "emptyText": "Log your weight regularly to see your trend here.",
     "noEntries": "No entries in this period.",
     "range": "Time range",
-    "rangeChip": { "8w": "8 W", "3m": "3 M", "1y": "1 Y", "all": "All" },
-    "rangeText": { "8w": "in 8 weeks", "3m": "in 3 months", "1y": "in 1 year", "all": "in total" },
-    "goalName": { "fat_loss": "fat loss", "muscle_gain": "muscle gain" },
+    "rangeChip": {
+      "8w": "8 W",
+      "3m": "3 M",
+      "1y": "1 Y",
+      "all": "All"
+    },
+    "rangeText": {
+      "8w": "in 8 weeks",
+      "3m": "in 3 months",
+      "1y": "in 1 year",
+      "all": "in total"
+    },
+    "goalName": {
+      "fat_loss": "fat loss",
+      "muscle_gain": "muscle gain"
+    },
     "colorNote": {
       "good": "Green, because your goal is {{goal}}. A new entry also updates your profile weight.",
       "bad": "Red, because your goal is {{goal}}. A new entry also updates your profile weight.",
@@ -101,5 +122,51 @@
   "design": {
     "title": "Design",
     "active": "Active"
+  },
+  "insights": {
+    "records": {
+      "title": "Records",
+      "all": "All records",
+      "since": "best since {{date}}",
+      "empty": "Records appear once you have logged a weighted exercise twice.",
+      "note": "Same 3 exercises as Strength trend on Home. Right: best real set (as on the Records page); the line shows the best set per week over the last 12 weeks."
+    },
+    "consistency": {
+      "title": "Consistency",
+      "range": "12 weeks",
+      "label": "{{count}} training days in the last 12 weeks",
+      "current": "Current streak",
+      "days": "Training days",
+      "note": "A day counts once you log at least one result. Streak = weeks in a row with all planned trainings done, same number as on Home.",
+      "empty": "No training days yet. Every day with a result turns purple here."
+    },
+    "goal": {
+      "title": "Weekly goal",
+      "weeks": "weeks",
+      "ring": "Weekly goal reached in {{done}} of {{total}} weeks",
+      "now": "This week: {{done}} of {{total}} trainings",
+      "note": "Goal reached = all planned trainings of the week done. The current week only counts once it is full (same rule as the streak).",
+      "empty": "No week finished yet. {{total}} trainings are planned this week; afterwards you see here how often you reach your goal."
+    },
+    "balance": {
+      "title": "Muscle balance",
+      "range": "4 weeks",
+      "note": "Logged of planned sets per body part over the last 4 weeks, counted like the Muscle groups card on Home (which shows this week only).",
+      "empty": "Appears after your first training: how many sets you did per body part."
+    },
+    "food": {
+      "title": "Nutrition",
+      "range": "30 days",
+      "empty": "No meals logged yet. The average appears after your first entry.",
+      "avg": "avg kcal/day",
+      "ring": "Average {{kcal}} kcal per day",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "logged": "{{count}} of {{total}} days logged",
+      "goal": "goal today {{kcal}} kcal",
+      "today": "Today on Home",
+      "note": "Average only over days with entries; empty days do not count as 0. The ring shows each macro's share of calories."
+    }
   }
 }

@@ -577,6 +577,15 @@ class TrainingIntegrationTest {
         assertEquals(0, weeks.get(2).get("planned").asInt());
         assertEquals(1, weeks.get(2).get("trained").asInt());
         assertEquals(0, body.get("streak").asInt());              // laufende Woche noch nicht voll
+        var dates = new java.util.ArrayList<String>();
+        body.get("trainedDates").forEach(d -> dates.add(d.asText()));
+        assertEquals(java.util.List.of(monday.minusWeeks(1).toString(), monday.toString(), monday.plusDays(2).toString()), dates);
+        var legs = new java.util.HashMap<String, JsonNode>();
+        body.get("muscleSets").forEach(m -> legs.put(m.get("category").asText(), m));
+        assertEquals(6, legs.size());
+        assertTrue(legs.get("legs").get("planned").asInt() > 0);
+        assertTrue(legs.get("legs").get("done").asInt() > 0);     // zwei Leg-Press-Einträge, von Hand
+        assertTrue(legs.get("legs").get("done").asInt() <= legs.get("legs").get("planned").asInt());
 
         var strength = body.get("strength");
         assertEquals(1, strength.size());                         // nur leg_press mit Gewicht in zwei Wochen
@@ -590,6 +599,32 @@ class TrainingIntegrationTest {
                 .andReturn().getResponse().getContentAsString());
         assertEquals(26, many.get("weeks").size());
         mvc.perform(get("/records/progress")).andExpect(status().isBadRequest());   // ohne Token wie überall
+    }
+
+    @Test void streakCountsBeyondTheChartWindowAndMatchesLongestStreak() throws Exception {
+        // 14 volle Wochen vor der laufenden: je 1 geplante Einheit, 1 Trainingstag
+        for (int i = 1; i <= 14; i++) {
+            LocalDate week = monday.minusWeeks(i);
+            Long plan = jdbc.queryForObject("""
+                    INSERT INTO trainingsplan (nutzer_id, wochen_start, wochen_ende, erstellt_am)
+                    VALUES (?, ?, ?, now()) RETURNING id""", Long.class, user, week, week.plusDays(6));
+            Long unit = jdbc.queryForObject("""
+                    INSERT INTO einheit (plan_id, label, position_nr, datum) VALUES (?, 'A', 1, ?) RETURNING id""",
+                    Long.class, plan, week);
+            Long ex = jdbc.queryForObject("""
+                    INSERT INTO plan_uebung (einheit_id, position_nr, exercise_id, koerperteil, saetze, wiederholungen)
+                    VALUES (?, 1, 'leg_press', 'legs', 3, '8-12') RETURNING id""", Long.class, unit);
+            jdbc.update("""
+                    INSERT INTO trainingsergebnis (nutzer_id, uebung_id, plan_uebung_id, trainingsdatum, gewicht_kg,
+                        wiederholungen, vorgabe_geschafft, obergrenze_alle_saetze, erstellt_am, aktualisiert_am)
+                    VALUES (?, 'leg_press', ?, ?, 40, 10, true, false, now(), now())""", user, ex, week);
+        }
+        var progress = json.readTree(mvc.perform(get("/records/progress?weeks=4").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(14, progress.get("streak").asInt());          // nicht auf die 4 gezeigten Wochen begrenzt
+        var summary = json.readTree(mvc.perform(get("/records/summary").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertTrue(summary.get("longestStreak").asInt() >= progress.get("streak").asInt());   // Profil nie unter Start
     }
 
     // ---- Übungsstatistik und Kalorien (Schätzung) ----
