@@ -135,15 +135,11 @@ public class RecordService {
                     days.getOrDefault(w, java.util.Set.of()).size()));
         }
 
-        // Serie: von der letzten abgeschlossenen Woche rückwärts; die laufende zählt mit, wenn sie schon voll ist
-        int streak = 0;
-        for (int i = list.size() - 1; i >= 0; i--) {
-            var w = list.get(i);
-            boolean full = w.planned() > 0 && w.trained() >= w.planned();
-            if (i == list.size() - 1 && !full) continue;
-            if (!full) break;
-            streak++;
-        }
+        int streak = currentStreak(userId, current);
+
+        java.util.Set<LocalDate> trainedDates = new java.util.TreeSet<>();
+        days.values().forEach(trainedDates::addAll);
+        List<ProgressResponse.MuscleSets> muscleSets = muscleSets(userId, current);
 
         List<ProgressResponse.Strength> strength = best.entrySet().stream()
                 .filter(e -> e.getValue().size() >= 2)
@@ -155,7 +151,69 @@ public class RecordService {
                         e.getValue().entrySet().stream()
                                 .map(p -> new ProgressResponse.Point(p.getKey(), p.getValue())).toList()))
                 .toList();
-        return new ProgressResponse(today, list, streak, strength);
+        return new ProgressResponse(today, list, streak, strength, List.copyOf(trainedDates), muscleSets);
+    }
+
+    /** Geplante Einheiten und Trainingstage je Woche seit der ersten Planwoche (für Serien, ganze Historie). */
+    private record WeekCounts(Map<LocalDate, Integer> planned, Map<LocalDate, Integer> trained) {}
+
+    private WeekCounts weekCounts(Long userId, LocalDate current) {
+        Map<LocalDate, Integer> planned = new TreeMap<>();
+        jdbc.query("""
+                select p.wochen_start, count(e.id) from trainingsplan p
+                join einheit e on e.plan_id = p.id
+                where p.nutzer_id = ? and p.wochen_start <= ?
+                group by p.wochen_start""",
+                rs -> { planned.put(rs.getDate(1).toLocalDate(), rs.getInt(2)); }, userId, current);
+        java.util.Set<LocalDate> days = new java.util.TreeSet<>();
+        jdbc.query("select distinct trainingsdatum from trainingsergebnis where nutzer_id = ? and trainingsdatum <= ?",
+                rs -> { days.add(rs.getDate(1).toLocalDate()); }, userId, current.plusDays(6));
+        Map<LocalDate, Integer> trained = new HashMap<>();
+        for (LocalDate d : days)
+            trained.merge(d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)), 1, Integer::sum);
+        return new WeekCounts(planned, trained);
+    }
+
+    /** Aktuelle Serie: volle Wochen rückwärts von der letzten abgeschlossenen; die laufende zählt nur, wenn sie voll ist. */
+    private int currentStreak(Long userId, LocalDate current) {
+        WeekCounts c = weekCounts(userId, current);
+        if (c.planned().isEmpty()) return 0;
+        LocalDate firstWeek = ((TreeMap<LocalDate, Integer>) c.planned()).firstKey();
+        int streak = 0;
+        for (LocalDate w = current; !w.isBefore(firstWeek); w = w.minusWeeks(1)) {
+            int p = c.planned().getOrDefault(w, 0);
+            boolean full = p > 0 && c.trained().getOrDefault(w, 0) >= p;
+            if (w.equals(current) && !full) continue;
+            if (!full) break;
+            streak++;
+        }
+        return streak;
+    }
+
+    private static final Map<String, String> CATEGORY_OF = Map.of(
+            "chest", "chest", "back", "back", "quads", "legs", "glutes_hamstrings", "legs",
+            "shoulders", "shoulders", "biceps", "arms", "triceps", "arms", "core", "core");
+
+    /** Sätze je Muskelbereich der letzten 4 Wochen, gezählt wie die Karte "Muskelgruppen" auf der Startseite. */
+    private List<ProgressResponse.MuscleSets> muscleSets(Long userId, LocalDate current) {
+        LocalDate first = current.minusWeeks(3);
+        Map<String, int[]> sums = new LinkedHashMap<>();
+        for (String c : List.of("chest", "back", "legs", "shoulders", "arms", "core")) sums.put(c, new int[2]);
+        jdbc.query("""
+                select pu.exercise_id, pu.saetze, (m.id is not null and not m.automatisch)
+                from plan_uebung pu
+                join einheit e on e.id = pu.einheit_id
+                join trainingsplan p on p.id = e.plan_id
+                left join markierung m on m.plan_uebung_id = pu.id
+                where p.nutzer_id = ? and p.wochen_start between ? and ?""", rs -> {
+            String category = catalog.find(rs.getString(1)).map(CatalogEntry::muscleGroup).map(CATEGORY_OF::get).orElse(null);
+            if (category == null) return;
+            int sets = rs.getInt(2);
+            sums.get(category)[1] += sets;
+            if (rs.getBoolean(3)) sums.get(category)[0] += sets;
+        }, userId, first, current);
+        return sums.entrySet().stream()
+                .map(e -> new ProgressResponse.MuscleSets(e.getKey(), e.getValue()[0], e.getValue()[1])).toList();
     }
 
     /** true bei Übungen, deren Fortschritt sich am Gewicht ablesen lässt. */

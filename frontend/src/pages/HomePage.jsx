@@ -328,8 +328,12 @@ function NutritionToday({ state }) {
   );
 }
 
-function WeekCard({ plan, days, stats }) {
+function WeekCard({ plan, days, stats, week }) {
   const { t } = useTranslation('home');
+  // Trainings der Woche: gleiche Zählung wie Serie und Profil (Tage mit mindestens einem Ergebnis);
+  // solange der Verlauf nicht geladen ist, die Zahlen aus dem Plan
+  const sessions = week ? { done: Math.min(week.trained, week.planned), total: week.planned }
+    : { done: stats.sessionsCompleted, total: stats.sessionsTotal };
   return (
     <section className="dash-card week-card" aria-labelledby="week-title">
       <CardTitle icon={CalendarDays} action={<span className="card-aside">{shortDate(plan.weekStart)} – {shortDate(plan.weekEnd)}</span>}>
@@ -371,7 +375,7 @@ function WeekCard({ plan, days, stats }) {
             <strong>{stats.exercisesRecorded}/{stats.exercisesTotal}</strong>
             <span>{t('week.exercisesWord')}</span>
           </Ring>
-          <p className="dash-muted">{t('week.sessionsDone', { done: stats.sessionsCompleted, total: stats.sessionsTotal })}</p>
+          <p className="dash-muted">{t('week.sessionsDone', sessions)}</p>
         </div>
       </div>
     </section>
@@ -631,7 +635,7 @@ export default function HomePage() {
 
       {plan && <NextTraining plan={plan} session={next} />}
       <NutritionToday state={nutrition} />
-      {plan && <WeekCard plan={plan} days={days} stats={stats} />}
+      {plan && <WeekCard plan={plan} days={days} stats={stats} week={progress.data?.weeks?.at(-1)} />}
       <NewBests state={records} plan={plan} />
       <StrengthTrend state={progress} />
       <CaloriesWeek state={history} today={nutrition} training={training} />
