@@ -129,7 +129,9 @@ html[data-design="liquid-glass"] button,
 html[data-design="liquid-glass"] .link-button,
 html[data-design="liquid-glass"] .btn-primary { border-radius: 999px; }
 
-html[data-design="liquid-glass"] button:not(.btn-primary),
+/* Ausgewählte Chips und farbige Hauptknöpfe behalten ihre eigene (helle) Fläche,
+   sonst steht dunkle Schrift auf dunklem Glas (z. B. „Alle“, „8 Wo.“, „Speichern“) */
+html[data-design="liquid-glass"] button:not(.btn-primary):not(.is-active):not([aria-pressed='true']):not([aria-checked='true']):not(.mark-toggle):not(.snap-button):not(.snap-library):not(.avatar-button):not(.is-plain),
 html[data-design="liquid-glass"] .link-button:not(.btn-primary) {
   background: rgba(255, 255, 255, 0.07);
   -webkit-backdrop-filter: blur(12px);
@@ -138,7 +140,13 @@ html[data-design="liquid-glass"] .link-button:not(.btn-primary) {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-html[data-design="liquid-glass"] .btn-primary {
+html[data-design="liquid-glass"] .btn-primary,
+html[data-design="liquid-glass"] .ex-entry .mark-toggle,
+html[data-design="liquid-glass"] .muscle-chip.is-active,
+html[data-design="liquid-glass"] .option-chip.is-active,
+html[data-design="liquid-glass"] .range-picker button[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  border-color: transparent;
   background: linear-gradient(180deg, #c4ff5c 0%, #a3ff12 55%, #8fe60a 100%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 20px rgba(163, 255, 18, 0.28);
 }
@@ -335,3 +343,60 @@ html[data-design="liquid-glass"] .bests-card .record-trophy { color: #ffd43b; }
 
 html[data-design="liquid-glass"] .bests-card .card-link { color: #ffd43b !important; }
 
+
+
+/* ======================================================================
+   Feinschliff 15.12.: Lesbarkeit, bunte Kacheln, Muskel-Symbole
+   ====================================================================== */
+
+/* Profilbild: Stift als dunkle Glas-Plakette, damit er auf dem Lime-Kreis sichtbar ist */
+html[data-design="liquid-glass"] .avatar-edit {
+  color: #fff;
+  background: rgba(10, 16, 22, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Kacheln auf der Übungsseite: jede Kachel eine eigene Farbe (Symbol, Rand, leichter Schimmer) */
+html[data-design="liquid-glass"] .ex-tile,
+html[data-design="liquid-glass"] .stats-tiles li {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tile) 16%, transparent) 0%, rgba(255, 255, 255, 0.04) 70%);
+  border-color: color-mix(in srgb, var(--tile) 34%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-design="liquid-glass"] .ex-tile span,
+html[data-design="liquid-glass"] .ex-tile span svg,
+html[data-design="liquid-glass"] .stats-tiles svg { color: var(--tile); }
+
+html[data-design="liquid-glass"] .ex-tile:nth-child(1) { --tile: var(--c-carbs); }
+   /* Ziel */
+html[data-design="liquid-glass"] .ex-tile:nth-child(2) { --tile: var(--c-protein); }
+   /* Letztes Mal */
+html[data-design="liquid-glass"] .ex-tile:nth-child(3) { --tile: #ffd43b; }
+   /* Persönlicher Rekord */
+html[data-design="liquid-glass"] .ex-tile:nth-child(4) { --tile: #ff6b8b; }
+   /* Muskelgruppe */
+html[data-design="liquid-glass"] .ex-tile:nth-child(5) { --tile: var(--c-train); }
+   /* Ausstattung */
+
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(1) { --tile: var(--c-weight); }
+   /* Veränderung */
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(2) { --tile: var(--c-burn); }
+   /* Verbrannt */
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(3) { --tile: #ffd43b; }
+   /* Trainings */
+
+html[data-design="liquid-glass"] .stats-tiles strong.is-up { color: var(--c-weight); }
+
+/* Muskelgruppen-Karte: Symbol in der Farbe des Balkens */
+html[data-design="liquid-glass"] .muscle-name svg { color: var(--bar-a); }
+
+/* Bestleistungen: „Statistik ansehen“ in Gold */
+html[data-design="liquid-glass"] .record-stats-link { color: #ffd43b; border-color: rgba(255, 212, 59, 0.4); }
+
+html[data-design="liquid-glass"] .record-stats-link:hover { background: rgba(255, 212, 59, 0.12); }
+
+html[data-design="liquid-glass"] .sort-chip.is-active { background: rgba(163, 255, 18, 0.14); border-color: rgba(163, 255, 18, 0.55); }

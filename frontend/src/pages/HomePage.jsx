@@ -13,6 +13,8 @@ import { loadProgress, loadRecords, loadTrainingCalories } from '../api/plan.js'
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import Hint from '../components/Hint.jsx';
+import ExerciseStatsModal from '../components/ExerciseStatsModal.jsx';
+import { MuscleIcon } from '../components/MuscleChips.jsx';
 import {
   nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName, weekdayShort,
 } from '../utils/planSummary.js';
@@ -379,6 +381,7 @@ function WeekCard({ plan, days, stats }) {
 
 function NewBests({ state, plan }) {
   const { t } = useTranslation('home');
+  const [open, setOpen] = useState(null);
   const link = <Link className="card-link" to="/records">{t('bests.all')} <ArrowRight size={14} aria-hidden="true" /></Link>;
   const list = (state.data ?? [])
     .filter(r => r.best?.date && plan && r.best.date >= plan.weekStart && r.best.date <= plan.weekEnd)
@@ -395,9 +398,10 @@ function NewBests({ state, plan }) {
       {list.length > 0 && (
         <ul className="bests-list">
           {list.map(r => (
-            <li key={r.exerciseId}>
+            <li key={r.exerciseId} className="is-clickable" onClick={() => setOpen(r)}>
               <Trophy size={16} aria-hidden="true" />
-              <span className="bests-name">{r.name ?? r.exerciseId}</span>
+              <button type="button" className="bests-name is-plain" title={t('records:showStats')}
+                onClick={e => { e.stopPropagation(); setOpen(r); }}>{r.name ?? r.exerciseId}</button>
               <span className="bests-result">{resultText(r.best, r.loadType)}</span>
               <span className="bests-tag">{r.trainings > 1 ? t('bests.newBest') : t('bests.first')} · {weekdayShort(r.best.date)}</span>
             </li>
@@ -405,6 +409,7 @@ function NewBests({ state, plan }) {
         </ul>
       )}
       <div className="card-foot">{link}</div>
+      {open && <ExerciseStatsModal record={open} close={() => setOpen(null)} />}
     </section>
   );
 }
@@ -520,7 +525,7 @@ function MuscleGroups({ plan }) {
       <ul className="muscle-list">
         {rows.map(r => (
           <li key={r.key}>
-            <span className="muscle-name">{t(`common:category.${r.key}`)}</span>
+            <span className="muscle-name"><MuscleIcon group={r.key} />{t(`common:category.${r.key}`)}</span>
             <Bar value={r.done} max={r.planned} />
             <span className="muscle-value">{r.planned ? `${r.done}/${r.planned}` : '–'}</span>
           </li>

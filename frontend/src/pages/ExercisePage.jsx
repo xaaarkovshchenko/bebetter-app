@@ -179,20 +179,20 @@ export default function ExercisePage() {
       </div>
 
       <div className="ex-layout">
-        <div className="ex-main">
-          <header className="ex-title-row">
-            <div>
-              <h1 className="detail-title">{name}</h1>
-              <p className="ex-subtitle">
-                {[muscleGroupName(exercise.bodyPart), equipment, scheme].filter(Boolean).join(' · ')}
-              </p>
-            </div>
-            {exercise.name && (
-              <FavoriteButton exerciseId={exercise.exerciseId} favorite={exercise.favorite} label={name}
-                className="favorite-star--inline" onChanged={() => refresh(true)} />
-            )}
-          </header>
+        <header className="ex-title-row">
+          <div>
+            <h1 className="detail-title">{name}</h1>
+            <p className="ex-subtitle">
+              {[muscleGroupName(exercise.bodyPart), equipment, scheme].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          {exercise.name && (
+            <FavoriteButton exerciseId={exercise.exerciseId} favorite={exercise.favorite} label={name}
+              className="favorite-star--inline" onChanged={() => refresh(true)} />
+          )}
+        </header>
 
+        <div className="ex-main">
           <ul className="ex-tiles">
             <Tile icon={Target} label={t('exercise.target')} value={scheme.replace(` ${t('repsShort')}`, '')} note={load} />
             <Tile icon={Clock} label={t('row.lastTime')} value={last} note={last ? '' : t('exercise.firstTimeNote')} />

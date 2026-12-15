@@ -884,8 +884,9 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
 
 /* Muskelgruppen */
 .muscle-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-6); }
-.muscle-list li { display: grid; grid-template-columns: 80px minmax(0, 1fr) 3.5em; align-items: center; gap: var(--space-3); }
-.muscle-name { font-size: 0.9rem; }
+.muscle-list li { display: grid; grid-template-columns: 108px minmax(0, 1fr) 3.5em; align-items: center; gap: var(--space-3); }
+.muscle-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.9rem; }
+.muscle-name svg { flex: none; width: 18px; height: 18px; color: var(--color-muted); }
 .muscle-value { font-size: 0.9rem; font-weight: 600; text-align: right; }
 
 /* Konsistenz */
@@ -1249,6 +1250,14 @@ span.alternative-thumb { background: var(--color-border); }
 .record-body { display: grid; gap: 4px; min-width: 0; }
 .record-body .records-name { font-size: 1.15rem; font-weight: 700; }
 .record-body .catalog-meta { padding: 0; }
+.record-card.is-clickable, .bests-list li.is-clickable { cursor: pointer; }
+.record-card.is-clickable:hover { border-color: var(--color-border-strong); }
+.record-stats-link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin-top: 4px; padding: 0 var(--space-3); font-size: 0.82rem; font-weight: 600; color: var(--color-accent); background: transparent; border: 1px solid var(--color-border-strong); border-radius: 999px; cursor: pointer; }
+.record-stats-link:hover { border-color: var(--color-accent); }
+.bests-name.is-plain { min-height: 0; padding: 0; color: inherit; text-align: left; background: none !important; border: 0; box-shadow: none !important; cursor: pointer; }
+.bests-list li.is-clickable:hover .bests-name { text-decoration: underline; }
+.stats-modal { width: min(94vw, 640px); }
+.stats-modal .modal-head .ex-subtitle { margin-top: 2px; }
 .record-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px var(--space-2); margin: var(--space-2) 0 2px; color: var(--color-accent); }
 .record-main svg { align-self: center; }
 .record-weight { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
@@ -1560,8 +1569,11 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
 }
 @media (min-width: 960px) {
   .ex-layout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
-  .ex-entry { position: sticky; top: var(--space-4); grid-row: 1 / span 2; grid-column: 2; }
-  .ex-more { grid-column: 1; }
+  /* Titel nur über der linken Spalte, damit „Dein Ergebnis heute“ auf Höhe der Kacheln beginnt */
+  .ex-title-row { grid-column: 1; grid-row: 1; }
+  .ex-main { grid-column: 1; grid-row: 2; }
+  .ex-entry { position: sticky; top: var(--space-4); grid-row: 2 / span 2; grid-column: 2; }
+  .ex-more { grid-column: 1; grid-row: 3; }
   .ex-media-row { grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); }
 }
 

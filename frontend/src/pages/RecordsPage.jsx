@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { ChartLine, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { tMessage } from '../i18n/index.js';
 import { formatNumber, unitLabel } from '../utils/locale.js';
@@ -11,6 +11,7 @@ import { inCategory, matchesQuery, sortRecords } from '../utils/catalogFilter.js
 import MuscleChips from '../components/MuscleChips.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StillImage from '../components/StillImage.jsx';
+import ExerciseStatsModal from '../components/ExerciseStatsModal.jsx';
 
 const SORTS = ['most', 'recent', 'name'];
 
@@ -23,6 +24,7 @@ export default function RecordsPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('most');
+  const [open, setOpen] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -69,20 +71,21 @@ export default function RecordsPage() {
         <p className="detail-empty">{t('catalog:noMatch')}</p>
       )}
       <ul className="records-grid">
-        {shown.map(r => <RecordCard key={r.exerciseId} record={r} />)}
+        {shown.map(r => <RecordCard key={r.exerciseId} record={r} onOpen={() => setOpen(r)} />)}
       </ul>
+      {open && <ExerciseStatsModal record={open} close={() => setOpen(null)} />}
     </div>
   );
 }
 
-// Eine Übung: Bild, großer Rekord (Gewicht betont), darunter Zusatzinfos
-function RecordCard({ record: r }) {
+// Eine Übung: Bild, großer Rekord (Gewicht betont), darunter Zusatzinfos; Klick öffnet die Statistik
+function RecordCard({ record: r, onOpen }) {
   const { t } = useTranslation('records');
   const main = headlineRecord(r);
   const other = otherRecord(r);
   const weighted = main?.weight != null && r.loadType !== 'BODYWEIGHT';
   return (
-    <li className="record-card">
+    <li className="record-card is-clickable" onClick={onOpen}>
       <StillImage url={r.imageUrl} />
       <div className="record-body">
         <span className="records-name">{r.name || r.exerciseId}</span>
@@ -106,6 +109,9 @@ function RecordCard({ record: r }) {
           {' · '}{shortDate(other.result.date)}</span>}
         <span className="records-last">{t('last')}: {resultText(r.last, r.loadType)}
           {r.last?.date && <small> · {shortDate(r.last.date)}</small>}</span>
+        <button type="button" className="record-stats-link" onClick={e => { e.stopPropagation(); onOpen(); }}>
+          <ChartLine size={15} aria-hidden="true" /> {t('showStats')}
+        </button>
       </div>
     </li>
   );

@@ -44,6 +44,12 @@ const ICONS = {
   ),
 };
 
+// Symbol eines Muskelbereichs (auch in der Startseiten-Karte „Sätze pro Muskelgruppe“)
+export function MuscleIcon({ group }) {
+  const Icon = ICONS[group];
+  return Icon ? <Icon /> : null;
+}
+
 // Chips für die Muskelbereiche (Katalog und Bestleistungen)
 export default function MuscleChips({ value, onChange, counts }) {
   const { t } = useTranslation();
