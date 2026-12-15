@@ -102,6 +102,7 @@
     "back": "Zurück zur Trainingsübersicht",
     "loading": "Einheit wird geladen ...",
     "skipped": "Letzte Woche wurde diese Einheit ausgelassen.",
+    "hintTitle": "Tipps zum Eintragen",
     "hint1": "Tippe auf eine Übung, um Details zu sehen und das Gewicht und die Wiederholungen einzutragen, die du geschafft hast. Aus deinen Wiederholungen berechnet die App das nächste Gewicht.",
     "hint2": "Korrekturen sind vom Trainingstag bis Sonntag dieser Woche möglich.",
     "locked": "Diese Einheit kann gerade nicht bearbeitet werden.",
@@ -130,7 +131,10 @@
     "today": "Heute",
     "newBest": "Neuer Rekord",
     "nextUp": "Als Nächstes",
-    "alternatives": "Alternativen"
+    "alternatives": "Alternativen",
+    "added": "Eigene Übung",
+    "remove": "Entfernen",
+    "removeLabel": "{{name}} aus dieser Einheit entfernen"
   },
   "form": {
     "less": "{{label}}: weniger",
@@ -183,5 +187,14 @@
     "older": "Diese Woche nutzt noch Übungen aus einer älteren Planversion. Ab nächstem Montag kommt dein Plan aus dem neuen Übungskatalog.",
     "retry": "Erneut versuchen",
     "goProfile": "Zum Profil"
+  },
+  "add": {
+    "button": "Übung hinzufügen",
+    "title": "Übung hinzufügen",
+    "search": "Übungen suchen",
+    "loading": "Übungen werden geladen ...",
+    "none": "Keine passende Übung gefunden.",
+    "use": "Hinzufügen",
+    "more": "Die ersten {{count}} werden angezeigt. Suche, um die Liste einzugrenzen."
   }
 }

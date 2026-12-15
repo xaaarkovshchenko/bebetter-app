@@ -102,6 +102,7 @@
     "back": "Back to training overview",
     "loading": "Loading session...",
     "skipped": "Last week this session was skipped.",
+    "hintTitle": "Tips for entering results",
     "hint1": "Tap an exercise to see its details and to enter the weight and the repetitions you managed. The app works out the next weight from your repetitions.",
     "hint2": "Corrections are possible from the training day until Sunday of this week.",
     "locked": "This session cannot be edited right now.",
@@ -130,7 +131,10 @@
     "today": "Today",
     "newBest": "New best",
     "nextUp": "Next up",
-    "alternatives": "Alternatives"
+    "alternatives": "Alternatives",
+    "added": "Own exercise",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}} from this training"
   },
   "form": {
     "less": "{{label}}: less",
@@ -183,5 +187,14 @@
     "older": "This week still uses exercises from an older plan version. From next Monday your plan comes from the new exercise catalog.",
     "retry": "Try again",
     "goProfile": "Go to profile"
+  },
+  "add": {
+    "button": "Add exercise",
+    "title": "Add an exercise",
+    "search": "Search exercises",
+    "loading": "Loading exercises...",
+    "none": "No matching exercise found.",
+    "use": "Add",
+    "more": "Showing the first {{count}}. Search to narrow the list."
   }
 }

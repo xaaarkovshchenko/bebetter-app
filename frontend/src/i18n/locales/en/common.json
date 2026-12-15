@@ -23,6 +23,7 @@
     "animations": "Exercise animations:"
   },
   "notFound": "Page not found.",
+  "hint": "Hint",
   "loading": "Loading...",
   "saving": "Saving...",
   "saved": "Saved.",

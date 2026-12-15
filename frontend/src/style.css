@@ -1433,12 +1433,21 @@ span.alternative-thumb { background: var(--color-border); }
 .entry-image-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; color: var(--color-accent); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 50%; }
 
 /* Kompakte Übungskarte (Session-Seite): ganze Karte öffnet die Übungsseite */
-.ex-card { display: grid; gap: var(--space-3); padding: var(--space-3); grid-template-columns: minmax(0, 1fr) !important; transition: border-color 0.15s; }
+.ex-card { position: relative; display: grid; gap: var(--space-3); padding: var(--space-3); grid-template-columns: minmax(0, 1fr) !important; transition: border-color 0.15s; }
 .ex-card:hover { border-color: var(--color-border-strong); }
 .ex-card.is-current { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent) inset, 0 0 24px rgba(163, 255, 18, 0.08); }
 .ex-card.is-done:not(.is-current) { background: rgba(16, 25, 34, 0.6); }
 .ex-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.ex-card .exercise-thumb { position: relative; z-index: 1; width: 72px; height: 72px; border-radius: var(--radius-md); }
+.ex-index { flex: none; min-width: 1.1em; font-size: 1rem; font-weight: 700; text-align: center; color: var(--color-faint); font-variant-numeric: tabular-nums; }
+.ex-media { position: relative; flex: none; }
+.favorite-star--corner { position: absolute; top: 6px; left: 6px; z-index: 2; width: 30px; height: 30px; min-height: 0; padding: 0; background: rgba(16, 25, 34, 0.85); }
+.favorite-star--corner svg { width: 16px; height: 16px; }
+/* „Next up“: blinkende Ecke oben rechts auf der aktuellen Übung */
+.ex-next { position: absolute; top: -1px; right: -1px; z-index: 2; padding: 3px 12px 4px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; color: var(--color-on-accent); background: var(--color-accent); border-radius: 0 var(--radius-lg) 0 var(--radius-md); pointer-events: none; animation: ex-next-blink 1.4s ease-in-out infinite; }
+@keyframes ex-next-blink { 0%, 100% { opacity: 1; box-shadow: 0 0 14px rgba(163, 255, 18, 0.55); } 50% { opacity: 0.5; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .ex-next { animation: none; } }
+.ex-card.is-current .ex-head { margin-top: 16px; }
+.ex-card .exercise-thumb { position: relative; z-index: 1; width: 104px; height: 104px; border-radius: var(--radius-md); }
 .ex-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .ex-text .exercise-name { margin: 0; font-size: 1.02rem; }
 .ex-link { color: inherit; text-decoration: none; }
@@ -1454,16 +1463,13 @@ span.alternative-thumb { background: var(--color-border); }
 .ex-today { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--color-accent); }
 .ex-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; font-size: 0.72rem; font-weight: 700; color: var(--color-on-accent); background: var(--color-accent); border-radius: 999px; }
 .ex-card .mark-state { margin-top: 2px; font-size: 0.85rem; }
-.ex-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.ex-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 8px 0 0; }
 .ex-pill { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; font-size: 0.8rem; font-weight: 600; color: var(--color-muted); background: transparent; border: 1px solid var(--color-border-strong); border-radius: 999px; }
 button.ex-pill { cursor: pointer; }
 button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted); }
-.ex-pill.is-next { color: var(--color-accent); border-color: var(--color-accent); }
-.ex-tools { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--space-2); flex: none; }
-.ex-tools .favorite-star { width: 40px; height: 40px; }
 .ex-chevron { color: var(--color-faint); }
 @media (min-width: 600px) {
-  .ex-card .exercise-thumb { width: 84px; height: 84px; }
+  .ex-card .exercise-thumb { width: 120px; height: 120px; }
 }
 @media (max-width: 599px) {
   .ex-chevron { display: none; }
@@ -1728,7 +1734,7 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
 
 .design-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .design-options { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
-.design-option { display: inline-flex; align-items: center; gap: var(--space-3); padding: 8px 14px 8px 8px; font-weight: 600; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.design-option { cursor: pointer; background: transparent; color: inherit; font: inherit; display: inline-flex; align-items: center; gap: var(--space-3); padding: 8px 14px 8px 8px; font-weight: 600; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .design-option.is-active { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
 .design-option small { font-size: 0.75rem; font-weight: 600; color: var(--color-accent); }
 .design-swatch { width: 46px; height: 30px; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--bg) 55%, var(--accent) 55%); border: 1px solid var(--color-border-strong); }
@@ -1767,3 +1773,32 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
 
 /* Übungsnamen in Deutsch, Russisch und Ukrainisch sind schon richtig geschrieben (z. B. "Жим лёжа") */
 html:not([lang="en"]) :is(.ex-name, .exercise-name, .modal-head h2, .modal-facts li, .ex-title-row .detail-title) { text-transform: none; }
+
+/* Hinweise und Erklärungen: erst per Klick sichtbar */
+.hint-toggle { font-size: 0.85rem; color: var(--color-muted); }
+.hint-toggle > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 10px; font-weight: 600; color: var(--color-muted); list-style: none; cursor: pointer; border: 1px solid var(--color-border); border-radius: 999px; }
+.hint-toggle > summary::-webkit-details-marker { display: none; }
+.hint-toggle > summary:hover { color: var(--color-text); border-color: var(--color-muted); }
+.hint-toggle > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.hint-toggle[open] > summary { color: var(--color-accent); border-color: var(--color-accent-muted); }
+.hint-body { margin-top: var(--space-2); font-size: 0.85rem; line-height: 1.5; color: var(--color-muted); }
+.hint-body p { margin: 0 0 6px; }
+.hint-toggle.chart-note { font-size: 0.85rem; }
+
+/* Plus-Knopf: eigene Übung zu einer Einheit hinzufügen */
+.ex-add { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; margin-top: var(--space-3); color: var(--color-muted); background: transparent; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); }
+.ex-add:hover { color: var(--color-accent); border-color: var(--color-accent-muted); background: var(--color-accent-tint); }
+.add-exercise-filter { display: grid; gap: var(--space-3); padding: 0 var(--space-5) var(--space-3); }
+.add-exercise-modal .alternative-list { grid-template-columns: minmax(0, 1fr); max-height: 55vh; overflow-y: auto; }
+.add-exercise-btn { padding: 0; width: 44px; justify-content: center; }
+.add-exercise-btn .add-label { display: none; }
+@media (min-width: 600px) {
+  .add-exercise-btn { width: auto; padding: 10px 16px; }
+  .add-exercise-btn .add-label { display: inline; }
+}
+.add-exercise-more { padding: 0 var(--space-5) var(--space-4); }
+
+@media (max-width: 599px) {
+  .ex-pill--remove .ex-pill-label { display: none; }
+  .ex-pill--remove { width: 34px; padding: 0; justify-content: center; }
+}

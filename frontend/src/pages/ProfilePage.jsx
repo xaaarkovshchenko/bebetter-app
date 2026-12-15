@@ -12,6 +12,7 @@ import { formatVolume } from '../utils/units.js';
 import Avatar, { AvatarDialog } from '../components/Avatar.jsx';
 import EditDataDialog from '../components/EditDataDialog.jsx';
 import StillImage from '../components/StillImage.jsx';
+import Hint from '../components/Hint.jsx';
 import { BodyWeightCard, DesignCard, ProgressPhotosCard } from '../components/BodyCards.jsx';
 import { loadPhotos, loadWeights } from '../api/body.js';
 // KI-Log Nr. 17
@@ -93,7 +94,7 @@ function TrainingNumbers({ state, units }) {
         )}
       </div>
       {s.trainings > 0 && (
-        <p className="chart-note">{t('numbers.volumeNote', { count: s.weeksWithBeBetter })}</p>
+        <Hint className="chart-note">{t('numbers.volumeNote', { count: s.weeksWithBeBetter })}</Hint>
       )}
     </section>
   );
@@ -132,7 +133,7 @@ function MyData({ state, edit }) {
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
       {state.data.nextPlanFrom && <p className="dash-muted">{t('data.newPlanFrom', { date: longDate(state.data.nextPlanFrom) })}</p>}
-      <p className="chart-note">{t('data.note')}</p>
+      <Hint className="chart-note">{t('data.note')}</Hint>
     </section>
   );
 }
@@ -190,7 +191,7 @@ export default function ProfilePage() {
       <ProgressPhotosCard state={photos} setData={setPhotos} />
       <TrainingNumbers state={summary} units={units} />
       <MyData state={profile} edit={() => setDialog('edit')} />
-      {account.data && <DesignCard design={account.data.design} />}
+      {account.data && <DesignCard design={account.data.design} setAccount={setAccount} />}
 
       {dialog === 'avatar' && (
         <AvatarDialog account={account.data} name={name} save={saveAvatar} close={() => setDialog(null)} />

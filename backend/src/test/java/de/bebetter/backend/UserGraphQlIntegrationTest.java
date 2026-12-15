@@ -123,6 +123,7 @@ class UserGraphQlIntegrationTest extends Sprint5Support {
                     instructions
                     previous { weight reps targetMet allSetsTopRange date }
                     kcal
+                    extra
                   }
                 }
                 simulation { allowed offsetDays }

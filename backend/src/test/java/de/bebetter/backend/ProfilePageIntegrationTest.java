@@ -217,9 +217,11 @@ class ProfilePageIntegrationTest {
     @Test
     void designCanOnlyBeAnExistingOne() throws Exception {
         String token = newToken();
-        mvc.perform(as(token, get("/account"), null)).andExpect(jsonPath("$.design").value("night-lime"));
+        mvc.perform(as(token, get("/account"), null)).andExpect(jsonPath("$.design").value("liquid-glass"));
         mvc.perform(as(token, put("/account/settings"), Map.of("design", "pink"))).andExpect(status().isBadRequest());
         mvc.perform(as(token, put("/account/settings"), Map.of("design", "night-lime")))
                 .andExpect(jsonPath("$.design").value("night-lime"));
+        mvc.perform(as(token, put("/account/settings"), Map.of("design", "liquid-glass")))
+                .andExpect(jsonPath("$.design").value("liquid-glass"));
     }
 }

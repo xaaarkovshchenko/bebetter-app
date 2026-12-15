@@ -1,6 +1,7 @@
 package de.bebetter.backend.controller;
 
 import de.bebetter.backend.domain.TrainingPlan;
+import de.bebetter.backend.dto.AddExerciseRequest;
 import de.bebetter.backend.dto.AlternativeResponse;
 import de.bebetter.backend.dto.MessageResponse;
 import de.bebetter.backend.dto.PlanCreatedResponse;
@@ -78,6 +79,20 @@ public class PlanController {
         plans.swap(Long.valueOf(jwt.getSubject()), id,
                 request == null ? null : request.exerciseId());
         return new MessageResponse("Exercise replaced.");
+    }
+
+    @PostMapping("/plans/sessions/{id}/exercises")
+    public MessageResponse addExercise(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                       @RequestBody AddExerciseRequest request) {
+        plans.addExercise(Long.valueOf(jwt.getSubject()), id,
+                request == null ? null : request.exerciseId());
+        return new MessageResponse("Exercise added.");
+    }
+
+    @DeleteMapping("/plans/exercises/{id}")
+    public MessageResponse removeExercise(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        plans.removeExercise(Long.valueOf(jwt.getSubject()), id);
+        return new MessageResponse("Exercise removed.");
     }
 
     @GetMapping("/records")

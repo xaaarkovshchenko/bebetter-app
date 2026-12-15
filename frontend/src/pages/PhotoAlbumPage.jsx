@@ -7,6 +7,7 @@ import { loadAccount } from '../api/account.js';
 import { formatWeight } from '../utils/units.js';
 import { saveImage } from '../utils/photo.js';
 import { shortDay, usePhotoUpload } from '../components/BodyCards.jsx';
+import Hint from '../components/Hint.jsx';
 import { useTranslation } from 'react-i18next';
 import { tMessage } from '../i18n/index.js';
 import { formatDate } from '../utils/locale.js';
@@ -128,7 +129,7 @@ export default function PhotoAlbumPage() {
         </ul>
       )}
       {data && data.photos.length > 0 && (
-        <p className="chart-note album-note">{t('photos.albumNote')}</p>
+        <Hint className="chart-note album-note">{t('photos.albumNote')}</Hint>
       )}
       {open && (
         <PhotoViewer photo={open} today={data.today} weight={weights[open.date]} units={units}

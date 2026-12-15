@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, CalendarDays, Dumbbell, Flame, Info, Layers, Lock, Pencil, RefreshCw, TrendingUp, Trophy,
+  ArrowLeft, CalendarDays, Dumbbell, Flame, Layers, Lock, Pencil, Plus, RefreshCw, TrendingUp, Trophy,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePlan } from '../context/PlanContext.jsx';
 import { formatNumber, unitLabel } from '../utils/locale.js';
 import ExerciseRow from '../components/ExerciseRow.jsx';
+import AddExerciseModal from '../components/AddExerciseModal.jsx';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
+import Hint from '../components/Hint.jsx';
 import {
   availability, fullDate, sessionProgress, sessionState, weekdayName,
 } from '../utils/planSummary.js';
@@ -30,10 +32,10 @@ function SessionSummary({ session }) {
         <li><Trophy size={18} aria-hidden="true" /><strong>{s.newBests}</strong><span>{t('summary.newBests', { count: s.newBests })}</span></li>
         <li className="is-kcal"><Flame size={18} aria-hidden="true" /><strong>{s.kcal == null ? '–' : `≈ ${fmt(s.kcal)} ${t('common:kcal')}`}</strong><span>{t('summary.burned')}</span></li>
       </ul>
-      <p className="chart-note">
+      <Hint className="chart-note">
         {s.improved > 0 && `${t('summary.improved', { improved: s.improved, total: s.exercises })} `}
         {t('summary.note')}
-      </p>
+      </Hint>
     </section>
   );
 }
@@ -44,6 +46,7 @@ export default function SessionPage() {
   const { t } = useTranslation('training');
   const { plan, busy, error, refresh } = usePlan();
   const reload = () => refresh().catch(() => {});
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => { if (!plan) refresh().catch(() => {}); }, [plan, refresh]);
 
@@ -96,22 +99,24 @@ export default function SessionPage() {
               </p>
             </header>
 
-            <aside className="notice">
-              <span className="notice-icon"><Info size={20} aria-hidden="true" /></span>
-              <div>
-                <p>{t('session.hint1')}</p>
-                <p>{t('session.hint2')}</p>
-                {!session.available && <p className="notice-strong">{t('session.locked')}</p>}
-              </div>
-            </aside>
+            {!session.available && <p className="notice-strong">{t('session.locked')}</p>}
+            <Hint label={t('session.hintTitle')} className="session-hint">
+              <p>{t('session.hint1')}</p>
+              <p>{t('session.hint2')}</p>
+            </Hint>
 
             <h2 className="visually-hidden">{t('session.exercises')}</h2>
             <ul className="exercise-list">
-              {(session.exercises ?? []).map(e => (
-                <ExerciseRow key={e.planExerciseId} exercise={e}
+              {(session.exercises ?? []).map((e, i) => (
+                <ExerciseRow key={e.planExerciseId} exercise={e} number={i + 1}
                   current={e.planExerciseId === current} sessionId={session.sessionId} />
               ))}
             </ul>
+            <button type="button" className="ex-add" onClick={() => setAdding(true)}>
+              <Plus size={18} aria-hidden="true" />
+              {t('add.button')}
+            </button>
+            {adding && <AddExerciseModal session={session} close={() => setAdding(false)} />}
             {progress.total > 0 && progress.recorded === progress.total && <SessionSummary session={session} />}
           </>
         : !busy && <p className="detail-empty">{t('session.notFound')}</p>}

@@ -29,7 +29,7 @@ public class AccountService {
             Set.of("flame", "dumbbell", "bolt", "mountain", "leaf", "heart", "kettlebell", "runner");
     /** Das Bild wird im Browser auf 256 × 256 verkleinert; mehr wird nicht angenommen. */
     /** Designs der App; weitere kommen später dazu (frontend/src/utils/themes.js). */
-    public static final Set<String> DESIGNS = Set.of("night-lime");
+    public static final Set<String> DESIGNS = Set.of("night-lime", "liquid-glass");
     /** Sprachen der App (frontend/src/i18n). */
     public static final Set<String> LANGUAGES = Set.of("en", "de", "ru", "uk");
     static final int MAX_IMAGE_BYTES = 150 * 1024;
@@ -70,7 +70,7 @@ public class AccountService {
         String units = "kg";
         String preset = null;
         String image = null;
-        String design = "night-lime";
+        String design = "liquid-glass";
         String language = null;
         if (!rows.isEmpty()) {
             var row = rows.get(0);

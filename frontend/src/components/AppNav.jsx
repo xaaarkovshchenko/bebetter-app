@@ -5,16 +5,17 @@ import { useTranslation } from 'react-i18next';
 import { changeLanguage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadAccount } from '../api/account.js';
+import { applyDesign } from '../utils/themes.js';
 import Avatar from './Avatar.jsx';
 
 // Hauptbereiche der App
 const ITEMS = [
   { to: '/home', label: 'nav.home', icon: House },
-  { to: '/training', label: 'nav.training', icon: Dumbbell, alsoActive: '/session/' },
   { to: '/nutrition', label: 'nav.nutrition', icon: Apple },
-  // Auf dem Handy nur fünf Punkte in der Leiste; der Katalog steht dort oben in der Kopfleiste
-  { to: '/catalog', label: 'nav.catalog', icon: BookOpen, desktopOnly: true },
-  { to: '/records', label: 'nav.bests', icon: Trophy },
+  { to: '/training', label: 'nav.training', icon: Dumbbell, alsoActive: '/session/' },
+  // Auf dem Handy nur fünf Punkte in der Leiste; die Rekorde stehen dort oben in der Kopfleiste
+  { to: '/catalog', label: 'nav.catalog', icon: BookOpen },
+  { to: '/records', label: 'nav.bests', icon: Trophy, desktopOnly: true },
   { to: '/profile', label: 'nav.profile', icon: User },
 ];
 
@@ -68,6 +69,7 @@ export default function AppNav() {
       .then(a => {
         if (!active) return;
         setAvatar({ userId: user.userId, avatarPreset: a.avatarPreset, avatarImage: a.avatarImage });
+        if (a.design) applyDesign(a.design);          // gewähltes Design gilt auf jedem Gerät
         if (a.language) changeLanguage(a.language);   // im Konto gespeicherte Sprache gilt auf jedem Gerät
       })
       .catch(() => {});
@@ -107,9 +109,9 @@ export default function AppNav() {
       <header className="mobile-bar">
         <Brand to="/home" compact />
         <div className="mobile-bar-actions">
-          <Link to="/catalog" className="icon-button" aria-label={t('nav.catalog')} title={t('nav.catalog')}
-            aria-current={pathname.startsWith('/catalog') ? 'page' : undefined}>
-            <BookOpen size={20} aria-hidden="true" />
+          <Link to="/records" className="icon-button" aria-label={t('nav.bests')} title={t('nav.bests')}
+            aria-current={pathname.startsWith('/records') ? 'page' : undefined}>
+            <Trophy size={20} aria-hidden="true" />
           </Link>
           {logoutButton}
         </div>

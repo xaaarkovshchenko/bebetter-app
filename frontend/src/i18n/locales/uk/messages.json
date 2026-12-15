@@ -129,5 +129,10 @@
   "at least one number": "щонайменше одна цифра",
   "at least one special character": "щонайменше один спеціальний символ",
   "at least one uppercase letter": "щонайменше одна велика літера",
-  "not too long (umlauts and emojis count as several bytes)": "не задовгий (кирилиця та емодзі займають по кілька байтів)"
+  "not too long (umlauts and emojis count as several bytes)": "не задовгий (кирилиця та емодзі займають по кілька байтів)",
+  "Exercise is already in this training.": "Ця вправа вже є в цьому тренуванні.",
+  "Exercise does not fit your profile.": "Ця вправа не підходить вашому профілю.",
+  "This training already has the maximum number of exercises.": "У цьому тренуванні вже максимальна кількість вправ.",
+  "Only added exercises can be removed.": "Прибрати можна лише додані вами вправи.",
+  "Session not found.": "Тренування не знайдено."
 }
