@@ -292,7 +292,7 @@ export function DesignCard({ design, setAccount }) {
           <button key={theme.id} type="button" aria-pressed={theme.id === design}
             className={`design-option${theme.id === design ? ' is-active' : ''}`} onClick={() => choose(theme.id)}>
             <span className="design-swatch" style={{ '--bg': theme.bg, '--accent': theme.accent }} aria-hidden="true" />
-            {theme.name}{theme.id === design && <small>{t('design.active')}</small>}
+            {t(`design.names.${theme.id}`, { defaultValue: theme.name })}{theme.id === design && <small>{t('design.active')}</small>}
           </button>
         ))}
       </div>

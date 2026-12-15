@@ -121,7 +121,11 @@
   },
   "design": {
     "title": "Design",
-    "active": "Active"
+    "active": "Active",
+    "names": {
+      "white-neon": "White Neon",
+      "white-glass": "White Glass"
+    }
   },
   "insights": {
     "records": {

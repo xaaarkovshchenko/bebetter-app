@@ -221,5 +221,9 @@ class ProfilePageIntegrationTest {
                 .andExpect(jsonPath("$.design").value("night-lime"));
         mvc.perform(as(token, put("/account/settings"), Map.of("design", "liquid-glass")))
                 .andExpect(jsonPath("$.design").value("liquid-glass"));
+        for (String light : new String[] {"white-neon", "white-glass"}) {
+            mvc.perform(as(token, put("/account/settings"), Map.of("design", light)))
+                    .andExpect(jsonPath("$.design").value(light));
+        }
     }
 }

@@ -11,6 +11,7 @@ import SessionPage from './pages/SessionPage.jsx';
 import ExercisePage from './pages/ExercisePage.jsx';
 import './style.css';
 import './liquid-glass.css';
+import './light-designs.css';
 import ProfilePage from './pages/ProfilePage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import PhotoAlbumPage from './pages/PhotoAlbumPage.jsx';
