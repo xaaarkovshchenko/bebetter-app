@@ -172,6 +172,20 @@ Wiederholte Aufrufe derselben Woche liefern dieselbe planId.
 Regeln (KI-Log Nr. 32): done Pflicht (true/false). Gewicht und Wiederholungen werden nicht mehr erfasst;
 von älteren Clients mitgeschickte weight/reps werden ignoriert.
 Bearbeitbar vom Trainingstag bis Sonntag dieser Woche (Backenddatum Europe/Berlin).
+
+Einzelne Sätze (V25, optional): statt `weight`/`reps` eine Liste `sets` (1 bis 20 Sätze):
+
+```json
+{"sessionId":101,"planExerciseId":501,"done":true,
+ "sets":[{"weight":60,"reps":8},{"weight":60,"reps":7},{"weight":57.5,"reps":8}]}
+```
+
+Der Server speichert alle Sätze (Tabelle `trainingssatz`) und als Ergebnis den besten Satz nach
+Gewicht × (1 + Wdh ÷ 30) (Körpergewicht: mehr Wdh., Unterstützung: weniger Hilfe). Rekorde,
+Doppelprogression und Diagramm nutzen weiter diesen besten Satz. Kalorien und Volumen rechnen mit
+den eingetragenen Sätzen; ohne `sets` wie bisher mit geplanter Satzzahl × bestem Satz.
+Speichern ohne `sets` entfernt vorher einzeln gespeicherte Sätze. `result.sets` in GET /plans/current
+und `points[].loggedSets` in GET /records/history/{id} liefern die Sätze (leer = nur bester Satz).
 Korrektur derselben Planübung behält die id.
 - 200: `{"id":1,"date":"2026-10-23","done":true,"weight":null,"reps":0,"automatic":false}`
   (weight/reps bleiben aus Kompatibilitätsgründen im Format, sind immer null bzw. 0)

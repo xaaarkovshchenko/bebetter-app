@@ -397,6 +397,11 @@ html[data-design="liquid-glass"] .photo-capture .snap-library {
   border-color: rgba(196, 255, 92, 0.9);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 20px rgba(163, 255, 18, 0.28);
 }
+html[data-design="liquid-glass"] .set-tick[aria-pressed="true"] {
+  color: var(--color-on-accent);
+  background: linear-gradient(180deg, #c4ff5c 0%, #a3ff12 55%, #8fe60a 100%);
+  border-color: rgba(196, 255, 92, 0.9);
+}
 html[data-design="liquid-glass"] .ex-entry .mark-toggle:hover:not(:disabled) {
   color: var(--color-on-accent);
   background: linear-gradient(180deg, #d2ff7d 0%, #b9ff52 55%, #a3ff12 100%);
@@ -417,6 +422,32 @@ html[data-design="liquid-glass"] .dashboard .link-button.snap-button:hover {
   color: #fff;
 }
 
+/* Profil-Kacheln */
+html[data-design="liquid-glass"] .top-records-card .card-title > svg { color: #ffcf4a; }
+html[data-design="liquid-glass"] .spark polyline { stroke: #ffcf4a; filter: drop-shadow(0 0 5px rgba(255, 207, 74, 0.5)); }
+html[data-design="liquid-glass"] .spark circle { fill: #ffcf4a; }
+html[data-design="liquid-glass"] .top-value { color: #ffcf4a; }
+html[data-design="liquid-glass"] .calendar-card .card-title > svg,
+html[data-design="liquid-glass"] .goal-card .card-title > svg { color: var(--c-train); }
+html[data-design="liquid-glass"] .calendar-cell.is-on { background: linear-gradient(135deg, var(--c-train), var(--c-train-2)); box-shadow: 0 0 8px rgba(179, 136, 255, 0.45); }
+html[data-design="liquid-glass"] .calendar-cell { background: rgba(255, 255, 255, 0.07); }
+html[data-design="liquid-glass"] .streak-pair .is-active svg { color: var(--c-kcal); }
+html[data-design="liquid-glass"] .streak-pair li:nth-child(2) svg { color: #ffcf4a; }
+html[data-design="liquid-glass"] .streak-pair li:nth-child(3) svg { color: var(--c-train); }
+html[data-design="liquid-glass"] .goal-ring .ring-value { stroke: var(--c-train); }
+html[data-design="liquid-glass"] .goal-dots .is-on { background: var(--c-train); box-shadow: 0 0 6px rgba(179, 136, 255, 0.5); }
+html[data-design="liquid-glass"] .goal-dots .is-open { border-color: var(--c-train); }
+html[data-design="liquid-glass"] .balance-card .card-title > svg { color: var(--c-burn); }
+html[data-design="liquid-glass"] .balance-track::before { background: rgba(255, 255, 255, 0.08); }
+html[data-design="liquid-glass"] .balance-list li:nth-child(1) { --m: #ff6fae; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(2) { --m: #4dabff; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(3) { --m: #a3ff12; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(4) { --m: #ffb020; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(5) { --m: #b388ff; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(6) { --m: #22d3ee; }
+html[data-design="liquid-glass"] .balance-track > span { background: var(--m); box-shadow: 0 0 10px color-mix(in srgb, var(--m) 45%, transparent); }
+html[data-design="liquid-glass"] .food-card .card-title > svg { color: var(--c-kcal); }
+html[data-design="liquid-glass"] .food-ring .ring-center strong { color: var(--c-kcal); }
 /* Gesperrte Fortgeschrittenen-Übung im Katalog: gestrichelter Glasrand */
 html[data-design="liquid-glass"] .catalog-card.is-locked,
 html[data-design="liquid-glass"] .catalog-card.is-locked:hover {

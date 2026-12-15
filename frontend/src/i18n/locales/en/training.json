@@ -196,5 +196,22 @@
     "none": "No matching exercise found.",
     "use": "Add",
     "more": "Showing the first {{count}}. Search to narrow the list."
+  },
+  "sets": {
+    "modeLabel": "How do you want to log?",
+    "modeBest": "Best set only",
+    "modeEach": "Each set",
+    "set": "Set",
+    "setLabel": "Set {{n}}",
+    "tick": "Set {{n}}: mark as done",
+    "untick": "Set {{n}}: done, tap to undo",
+    "weightOf": "Set {{n}}: {{label}}",
+    "repsOf": "Set {{n}}: repetitions",
+    "add": "Add set",
+    "removeLast": "Remove set",
+    "best": "Best set: {{result}}. It counts for records and your next weight.",
+    "tickHint": "Tick each set you have done. Only ticked sets are saved.",
+    "count_one": "{{count}} set",
+    "count_other": "{{count}} sets"
   }
 }

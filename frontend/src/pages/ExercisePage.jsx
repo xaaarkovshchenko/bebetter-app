@@ -16,7 +16,7 @@ import { Instructions } from '../components/ExerciseModal.jsx';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import Hint from '../components/Hint.jsx';
 import {
-  availability, exerciseTarget, loadText, muscleGroupName, resultText,
+  availability, exerciseTarget, loadText, muscleGroupName, resultText, setsText,
 } from '../utils/planSummary.js';
 import { isNewBest, nextOpenExercise } from '../utils/exerciseStats.js';
 
@@ -224,7 +224,7 @@ export default function ExercisePage() {
           {exercise.result && (
             <p className="ex-today">
               <Check size={15} strokeWidth={3} aria-hidden="true" />
-              {t('exercise.saved')}: {resultText(exercise.result, exercise.loadType)}
+              {t('exercise.saved')}: {setsText(exercise.result, exercise.loadType)}
             </p>
           )}
           {session.available
