@@ -24,9 +24,24 @@ public final class AiAnswers {
 
     /** Aufgabe für ein Foto; Namen und Hinweis in der Sprache der Anfrage. */
     static String photoTask() {
-        String language = AiLanguage.currentName();
-        return PHOTO_TASK.formatted(language, language, language);
+        return photoTask(null);
     }
+
+    /**
+     * Mit Gramm-Angabe des Nutzers soll die KI diese Gesamtmenge übernehmen und nur auf die Zutaten aufteilen.
+     * Die Zahl ist vom Dienst geprüft (ganze Zahl im erlaubten Bereich), nie freier Text des Nutzers.
+     */
+    static String photoTask(Integer grams) {
+        String language = AiLanguage.currentName();
+        String task = PHOTO_TASK.formatted(language, language, language);
+        return grams == null ? task : task + PHOTO_GRAMS.formatted(grams);
+    }
+
+    private static final String PHOTO_GRAMS = """
+            The user says the whole meal on the photo weighs about %d g in total. Treat this as the real total
+            weight: split it across the items so their grams add up to about this amount, and calculate the
+            calories and macros for these amounts.
+            """;
 
     /** Beschreibung des Antwortformats für Anbieter ohne festes Schema (z. B. Groq im JSON-Modus) */
     static final String PHOTO_FORMAT = """

@@ -222,6 +222,17 @@ class NutritionApiIntegrationTest {
                 .andExpect(jsonPath("$.confidence").value("low"));
         mvc.perform(as(1, get("/nutrition/status"))).andExpect(jsonPath("$.usage.photosLeft").value(19));
 
+        // Optionale Gramm-Angabe: Demo-Schätzung wird auf 820 g umgerechnet (doppelt so viel)
+        mvc.perform(as(1, multipart("/nutrition/photo").file(jpeg).param("grams", "820")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].grams").value(500))
+                .andExpect(jsonPath("$.total.kcal").value(950));
+        // Unsinnige Menge wird abgelehnt und nicht gezählt
+        mvc.perform(as(1, multipart("/nutrition/photo").file(jpeg).param("grams", "5")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Please enter the weight as a number between 10 and 3000 g."));
+        mvc.perform(as(1, get("/nutrition/status"))).andExpect(jsonPath("$.usage.photosLeft").value(18));
+
         mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON).content(
                         "{\"description\":\"Pasta with tomato sauce\",\"kcal\":356,\"protein\":16,\"carbs\":65,"
                                 + "\"fat\":5,\"source\":\"photo\",\"confidence\":\"low\"}"))

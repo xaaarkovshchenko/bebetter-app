@@ -129,10 +129,10 @@ public class GeminiNutritionAi implements NutritionAi {
             "required", List.of("isFood"));
 
     @Override
-    public PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
+    public PhotoEstimate estimatePhoto(byte[] image, String mimeType, Integer grams) {
         return AiAnswers.photo(call(request(List.of(
                 Map.of("inline_data", Map.of("mime_type", mimeType, "data", Base64.getEncoder().encodeToString(image))),
-                Map.of("text", AiAnswers.photoTask())), PHOTO_SCHEMA)));
+                Map.of("text", AiAnswers.photoTask(grams))), PHOTO_SCHEMA)));
     }
 
     // ---------- Plan ----------

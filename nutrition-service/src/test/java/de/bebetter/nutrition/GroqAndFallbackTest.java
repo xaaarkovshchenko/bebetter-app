@@ -76,7 +76,7 @@ class GroqAndFallbackTest {
     private record Stub(String name, RuntimeException error, PhotoEstimate result) implements NutritionAi {
         public String modelName() { return name; }
         public List<Meal> planMeals(MealPlanRequest r) { throw error; }
-        public PhotoEstimate estimatePhoto(byte[] i, String m) {
+        public PhotoEstimate estimatePhoto(byte[] i, String m, Integer g) {
             if (error != null) throw error;
             return result;
         }

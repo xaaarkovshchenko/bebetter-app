@@ -1412,6 +1412,14 @@ span.alternative-thumb { background: var(--color-border); }
   .scan-line { top: 50%; }
 }
 .meal-time { color: var(--color-muted); font-weight: 600; }
+/* Ernährung: optionale Gramm-Angabe vor der Foto-Analyse, "Nochmal versuchen" nach Fehlern */
+.photo-ready { display: grid; gap: var(--space-4); margin: 0; }
+.photo-grams .grams-input { position: relative; display: flex; align-items: center; max-width: 220px; font-size: 1rem; font-weight: 500; color: var(--color-text); }
+.photo-grams .grams-input input { width: 100%; padding-right: 2.75em; }
+.photo-grams .grams-input > span { position: absolute; right: 16px; color: var(--color-muted); font-size: 1rem; font-weight: 600; pointer-events: none; }
+.photo-grams .grams-input input[aria-invalid="true"] { border-color: var(--color-error); }
+.photo-grams .grams-hint { color: var(--color-muted); font-size: 0.85rem; line-height: 1.4; }
+.photo-grams .grams-hint.is-invalid { color: var(--color-error); }
 /* Desktop: Analyse-Hinweis mittig neben dem Foto (Handy bleibt untereinander) */
 @media (min-width: 600px) {
   .photo-result.is-analysing { align-items: center; }

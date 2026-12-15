@@ -2,18 +2,25 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tMessage } from '../i18n/index.js';
 import { formatNumber } from '../utils/locale.js';
-import { Camera, Check, ImagePlus, Pencil, Sparkles, X } from 'lucide-react';
+import { Camera, Check, ImagePlus, Pencil, RotateCw, Sparkles, X } from 'lucide-react';
 import { estimatePhoto, addLogEntry } from '../api/nutrition.js';
 import { shrinkPhoto, thumbnail } from '../utils/photo.js';
 import {
   CONFIDENCE_TEXT, PORTIONS, macroLine, photoEntry, portionLabel, scaleMacros, usageText,
 } from '../utils/nutrition.js';
 
-// Hauptfunktion der Ernährungsseite: Foto machen → KI schätzt → Nutzer prüft → Tagebuch
+// Optionale Gramm-Angabe vor der Schätzung (gleiche Grenzen wie im Ernährungsdienst)
+const MIN_GRAMS = 10;
+const MAX_GRAMS = 3000;
+
+// Hauptfunktion der Ernährungsseite: Foto wählen → optional Gramm angeben → KI schätzt → Nutzer prüft → Tagebuch.
+// Nach einem Fehler kann dasselbe Foto erneut analysiert werden, ohne es neu auszuwählen.
 export default function PhotoCapture({ authorized, usage, onSaved }) {
   const { t } = useTranslation('nutrition');
   const input = useRef(null);
   const library = useRef(null);
+  const [file, setFile] = useState(null);
+  const [grams, setGrams] = useState('');
   const [preview, setPreview] = useState('');
   const [thumb, setThumb] = useState('');
   const [estimate, setEstimate] = useState(null);
@@ -25,6 +32,8 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   function reset() {
+    setFile(null);
+    setGrams('');
     setPreview('');
     setThumb('');
     setEstimate(null);
@@ -35,16 +44,26 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
     if (library.current) library.current.value = '';
   }
 
-  async function pick(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  function pick(e) {
+    const chosen = e.target.files?.[0];
+    if (!chosen) return;
     reset();
-    setPreview(URL.createObjectURL(file));
-    thumbnail(file).then(setThumb);
+    setFile(chosen);
+    setPreview(URL.createObjectURL(chosen));
+    thumbnail(chosen).then(setThumb);
+  }
+
+  const gramsValue = grams === '' ? null : Number(grams);
+  const gramsInvalid = gramsValue !== null && (gramsValue < MIN_GRAMS || gramsValue > MAX_GRAMS);
+
+  // Analysiert das gewählte Foto; auch für "Nochmal versuchen" nach einem Fehler
+  async function analyse() {
+    if (!file || gramsInvalid) return;
+    setError('');
     setBusy('analyse');
     try {
       const blob = await shrinkPhoto(file);
-      setEstimate(await estimatePhoto(authorized, blob));
+      setEstimate(await estimatePhoto(authorized, blob, gramsValue));
     } catch (err) {
       setError(tMessage(err.message));
     } finally {
@@ -118,13 +137,33 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
                 <small>{t('photo.analysingHint')}</small>
               </div>
             )}
-            {error && (
-              <>
-                <p role="alert" className="form-errors">{error}</p>
-                <button type="button" className="btn-secondary" onClick={reset}>
-                  <ImagePlus size={16} aria-hidden="true" /> {t('photo.another')}
-                </button>
-              </>
+            {error && <p role="alert" className="form-errors">{error}</p>}
+            {!estimate && !busy && (
+              <form className="photo-ready" onSubmit={e => { e.preventDefault(); analyse(); }}>
+                <label className="diary-field photo-grams">
+                  <span>{t('photo.gramsLabel')}</span>
+                  <span className="grams-input">
+                    <input inputMode="numeric" enterKeyHint="go" value={grams} maxLength={4}
+                      placeholder={t('photo.gramsPlaceholder')} aria-invalid={gramsInvalid}
+                      aria-describedby="photo-grams-hint"
+                      onChange={e => setGrams(e.target.value.replace(/\D/g, ''))} />
+                    <span aria-hidden="true">{t('photo.gramsUnit')}</span>
+                  </span>
+                  <small id="photo-grams-hint" className={gramsInvalid ? 'grams-hint is-invalid' : 'grams-hint'}>
+                    {gramsInvalid ? t('photo.gramsRange', { min: MIN_GRAMS, max: MAX_GRAMS }) : t('photo.gramsHint')}
+                  </small>
+                </label>
+                <div className="meal-actions">
+                  <button type="submit" className="btn-primary" disabled={gramsInvalid || noneLeft}>
+                    {error
+                      ? <><RotateCw size={16} aria-hidden="true" /> {t('photo.retry')}</>
+                      : <><Sparkles size={16} aria-hidden="true" /> {t('photo.analyse')}</>}
+                  </button>
+                  <button type="button" className="btn-secondary" onClick={reset}>
+                    <ImagePlus size={16} aria-hidden="true" /> {t('photo.another')}
+                  </button>
+                </div>
+              </form>
             )}
             {estimate && (
               <>

@@ -35,8 +35,8 @@ public class FallbackNutritionAi implements NutritionAi {
     }
 
     @Override
-    public PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
-        return first(ai -> ai.estimatePhoto(image, mimeType));
+    public PhotoEstimate estimatePhoto(byte[] image, String mimeType, Integer grams) {
+        return first(ai -> ai.estimatePhoto(image, mimeType, grams));
     }
 
     private <T> T first(Function<NutritionAi, T> task) {

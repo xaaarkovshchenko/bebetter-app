@@ -85,7 +85,7 @@ Anfrage, zählt sie nicht.
 
 ## Endpunkte (alle mit Bearer-Token, Rolle USER)
 `GET /nutrition/status` · `POST /nutrition/consent` · `PUT /nutrition/preferences` · `GET /nutrition/targets` ·
-`GET /nutrition/today` · `POST /nutrition/photo` (multipart `image`, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
+`GET /nutrition/today` · `POST /nutrition/photo` (multipart `image`, optional `grams` 10–3000 als Gesamtmenge für die KI, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
 `POST /nutrition/log` (`source` manual oder photo) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen) · `GET /nutrition/images/{id}` (offen, Beispielfotos)
 
 ## Bekannte Grenze

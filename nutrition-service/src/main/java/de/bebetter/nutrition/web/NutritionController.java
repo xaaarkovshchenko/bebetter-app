@@ -127,14 +127,15 @@ public class NutritionController {
     }
 
     @PostMapping(value = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public PhotoEstimate photo(@AuthenticationPrincipal Jwt jwt, @RequestPart("image") MultipartFile image) {
+    public PhotoEstimate photo(@AuthenticationPrincipal Jwt jwt, @RequestPart("image") MultipartFile image,
+                               @RequestParam(value = "grams", required = false) Integer grams) {
         byte[] bytes;
         try {
             bytes = image.getBytes();
         } catch (IOException e) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose a photo.");
         }
-        return service.estimatePhoto(userId(jwt), bytes, image.getContentType());
+        return service.estimatePhoto(userId(jwt), bytes, image.getContentType(), grams);
     }
 
     @PostMapping("/plans/{planId}/meals/{mealId}/eaten")
