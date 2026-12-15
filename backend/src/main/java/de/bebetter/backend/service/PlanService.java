@@ -4,6 +4,7 @@ import de.bebetter.backend.catalog.CatalogEntry;
 import de.bebetter.backend.catalog.ExerciseCatalog;
 import de.bebetter.backend.media.ExerciseMedia;
 import de.bebetter.backend.domain.ExerciseResult;
+import de.bebetter.backend.domain.ExerciseSet;
 import de.bebetter.backend.domain.ExerciseStanding;
 import de.bebetter.backend.domain.PlanExercise;
 import de.bebetter.backend.domain.TrainingPlan;
@@ -250,13 +251,14 @@ public class PlanService {
                 x == null ? null : media.gifUrl(x.id()), e.getSets(), e.getReps(), e.getRepTarget(),
                 e.getWeightKg(), e.isBodyweight(),
                 x == null ? (e.isBodyweight() ? "BODYWEIGHT" : "TOTAL") : x.loadType().name(),
-                MarkResponse.of(e.getMark(), result), ResultDto.of(result),
+                MarkResponse.of(e.getMark(), result), ResultDto.withSets(result),
                 standing == null ? null : ResultDto.of(standing.getLast()),
                 standing == null ? null : ResultDto.of(standing.getBest()),
                 swappable, favorite, x == null ? List.of() : media.instructions(x.id()),
-                ResultDto.of(previous),
-                result == null ? null : CalorieEstimate.kcal(x == null ? e.getBodyPart() : x.muscleGroup(),
-                        e.getSets(), result.getReps(), bodyKg),
+                ResultDto.withSets(previous),
+                result == null ? null : CalorieEstimate.kcalFor(x == null ? e.getBodyPart() : x.muscleGroup(),
+                        e.getSets(), result.getReps(), result.getSets().size(),
+                        result.getSets().stream().mapToInt(ExerciseSet::getReps).sum(), bodyKg),
                 e.isExtra());
     }
 

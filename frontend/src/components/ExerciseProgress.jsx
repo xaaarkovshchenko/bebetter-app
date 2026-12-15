@@ -6,7 +6,7 @@ import { tMessage } from '../i18n/index.js';
 import { formatNumber, unitLabel } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadExerciseHistory } from '../api/plan.js';
-import { resultText, shortDate } from '../utils/planSummary.js';
+import { resultText, setsText, shortDate } from '../utils/planSummary.js';
 import { historyStats } from '../utils/exerciseStats.js';
 
 const RANGES = [4, 8, 12];
@@ -60,6 +60,8 @@ export default function ExerciseProgress({ exercise, today }) {
   const [weeks, setWeeks] = useState(8);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  // einzeln eingetragene Sätze: auch bei gleichem besten Satz neu laden
+  const setsKey = JSON.stringify(exercise.result?.sets ?? null);
 
   useEffect(() => {
     let active = true;
@@ -70,7 +72,7 @@ export default function ExerciseProgress({ exercise, today }) {
       .catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
     // result: nach dem Speichern neu laden, damit der heutige Eintrag erscheint
-  }, [authorized, exercise.exerciseId, exercise.result?.weight, exercise.result?.reps]);
+  }, [authorized, exercise.exerciseId, exercise.result?.weight, exercise.result?.reps, setsKey]);
 
   const loadType = data?.loadType ?? exercise.loadType;
   const weighted = loadType === 'TOTAL' || loadType === 'PER_HAND';
@@ -129,7 +131,9 @@ export default function ExerciseProgress({ exercise, today }) {
                 {recent.map((p, i) => (
                   <li key={`${p.date}-${i}`}>
                     <span className="stats-date">{shortDate(p.date)}</span>
-                    <span>{p.sets} × {resultText(p, loadType)}</span>
+                    {p.loggedSets?.length
+                      ? <span className="stats-sets">{setsText(p, loadType, p.loggedSets)}</span>
+                      : <span>{p.sets} × {resultText(p, loadType)}</span>}
                     <span className="stats-kcal">{p.kcal == null ? '' : `≈ ${p.kcal} ${t('common:kcal')}`}</span>
                   </li>
                 ))}

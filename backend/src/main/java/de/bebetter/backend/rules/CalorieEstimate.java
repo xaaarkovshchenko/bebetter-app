@@ -13,6 +13,8 @@ import java.math.BigDecimal;
  *   <li>3,5 – Krafttraining, mehrere Übungen, 8–15 Wdh. (Code 02054) für alle übrigen Übungen</li>
  * </ul>
  * Dauer je Satz: 3 Sekunden je Wiederholung plus 90 Sekunden Pause.
+ * Sind die Sätze einzeln eingetragen, zählen genau diese Sätze und ihre Wiederholungen;
+ * sonst die geplante Satzzahl mit den Wiederholungen des besten Satzes.
  */
 public final class CalorieEstimate {
 
@@ -40,8 +42,27 @@ public final class CalorieEstimate {
 
     /** Geschätzte kcal, gerundet; null, wenn Körpergewicht oder Sätze fehlen. */
     public static Integer kcal(String muscleGroup, int sets, int reps, BigDecimal bodyKg) {
-        if (bodyKg == null || bodyKg.signum() <= 0 || sets <= 0 || reps <= 0) return null;
-        double hours = minutes(sets, reps) / 60.0;
+        if (sets <= 0 || reps <= 0) return null;
+        return kcalTotal(muscleGroup, sets, sets * reps, bodyKg);
+    }
+
+    /** Geschätzte Minuten für einzeln eingetragene Sätze (Anzahl Sätze, Summe der Wiederholungen). */
+    public static double minutesTotal(int sets, int totalReps) {
+        if (sets <= 0 || totalReps <= 0) return 0;
+        return (totalReps * SECONDS_PER_REP + sets * REST_SECONDS) / 60.0;
+    }
+
+    /** Geschätzte kcal für einzeln eingetragene Sätze; null ohne Körpergewicht oder Sätze. */
+    public static Integer kcalTotal(String muscleGroup, int sets, int totalReps, BigDecimal bodyKg) {
+        if (bodyKg == null || bodyKg.signum() <= 0 || sets <= 0 || totalReps <= 0) return null;
+        double hours = minutesTotal(sets, totalReps) / 60.0;
         return (int) Math.round(met(muscleGroup) * bodyKg.doubleValue() * hours);
+    }
+
+    /** kcal eines Ergebnisses: einzelne Sätze, wenn vorhanden (loggedSets > 0), sonst Plan × bester Satz. */
+    public static Integer kcalFor(String muscleGroup, int plannedSets, int bestReps, int loggedSets,
+                                  int loggedReps, BigDecimal bodyKg) {
+        return loggedSets > 0 ? kcalTotal(muscleGroup, loggedSets, loggedReps, bodyKg)
+                : kcal(muscleGroup, plannedSets, bestReps, bodyKg);
     }
 }

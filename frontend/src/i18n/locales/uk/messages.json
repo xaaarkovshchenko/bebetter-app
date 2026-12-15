@@ -133,5 +133,7 @@
   "This training already has the maximum number of exercises.": "У цьому тренуванні вже максимальна кількість вправ.",
   "Only added exercises can be removed.": "Прибрати можна лише додані вами вправи.",
   "Session not found.": "Тренування не знайдено.",
-  "Please enter the weight as a number between 10 and 3000 g.": "Введіть вагу числом від 10 до 3000 г."
+  "Please enter the weight as a number between 10 and 3000 g.": "Введіть вагу числом від 10 до 3000 г.",
+  "Please tick at least one set.": "Позначте хоча б один підхід.",
+  "Allowed are 1 to 20 sets.": "Допустимо від 1 до 20 підходів."
 }

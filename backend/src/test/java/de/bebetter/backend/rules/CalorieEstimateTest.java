@@ -35,4 +35,17 @@ class CalorieEstimateTest {
         assertNull(CalorieEstimate.kcal("quads", 3, 10, null));
         assertNull(CalorieEstimate.kcal("quads", 0, 10, new BigDecimal("80")));
     }
+
+    @Test
+    void loggedSetsUseTheirOwnRepsAndCount() {
+        // 3 Sätze mit 10 + 8 + 6 Wdh.: (24 × 3 s + 3 × 90 s) = 342 s; 5,0 × 80 × 0,095 h = 38 kcal
+        assertEquals(38, CalorieEstimate.kcalTotal("quads", 3, 24, new BigDecimal("80")));
+        // gleiche Sätze wie geplant ergeben dieselbe Schätzung wie bisher
+        assertEquals(CalorieEstimate.kcal("quads", 3, 10, new BigDecimal("80")),
+                CalorieEstimate.kcalTotal("quads", 3, 30, new BigDecimal("80")));
+        // ohne einzelne Sätze: Plan × bester Satz
+        assertEquals(40, CalorieEstimate.kcalFor("quads", 3, 10, 0, 0, new BigDecimal("80")));
+        assertEquals(38, CalorieEstimate.kcalFor("quads", 3, 10, 3, 24, new BigDecimal("80")));
+        assertNull(CalorieEstimate.kcalTotal("quads", 3, 24, null));
+    }
 }

@@ -133,5 +133,7 @@
   "This training already has the maximum number of exercises.": "Diese Einheit hat schon die höchste Zahl an Übungen.",
   "Only added exercises can be removed.": "Nur selbst hinzugefügte Übungen können entfernt werden.",
   "Session not found.": "Einheit nicht gefunden.",
-  "Please enter the weight as a number between 10 and 3000 g.": "Bitte gib das Gewicht als Zahl zwischen 10 und 3000 g ein."
+  "Please enter the weight as a number between 10 and 3000 g.": "Bitte gib das Gewicht als Zahl zwischen 10 und 3000 g ein.",
+  "Please tick at least one set.": "Bitte hake mindestens einen Satz ab.",
+  "Allowed are 1 to 20 sets.": "Erlaubt sind 1 bis 20 Sätze."
 }

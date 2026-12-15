@@ -7,6 +7,7 @@ import de.bebetter.backend.domain.ExerciseMark;
 import de.bebetter.backend.domain.ExerciseResult;
 import de.bebetter.backend.dto.MarkRequest;
 import de.bebetter.backend.dto.MarkResponse;
+import de.bebetter.backend.rules.Performance;
 import de.bebetter.backend.rules.RepScheme;
 import de.bebetter.backend.repository.ExerciseResultRepository;
 import de.bebetter.backend.repository.PlanExerciseRepository;
@@ -15,13 +16,16 @@ import de.bebetter.backend.web.ApiException;
 import de.bebetter.backend.web.InvalidInputException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Eintrag nach einer Übung: geschafft / nicht geschafft plus bestes Satzergebnis.
+ * Eintrag nach einer Übung: geschafft / nicht geschafft plus bestes Satzergebnis,
+ * optional mit allen Sätzen einzeln (bester Satz wird dann daraus bestimmt).
  * Erneutes Senden derselben Eingabe ändert dieselben Zeilen (keine Dubletten, keine
  * zusätzliche Steigerung – Vorschläge entstehen erst beim nächsten Wochenplan).
  */
@@ -31,6 +35,7 @@ public class MarkService {
     public static final int REPS_MIN = 1;
     public static final int REPS_MAX = 200;
     public static final BigDecimal WEIGHT_MAX = new BigDecimal("500");
+    public static final int SETS_MAX = 20;
 
     private final ProfileRepository profiles;
     private final PlanExerciseRepository exercises;
@@ -56,7 +61,7 @@ public class MarkService {
     public MarkResponse save(Long userId, MarkRequest r) {
         if (r == null || r.sessionId() == null || r.sessionId() < 1
                 || r.planExerciseId() == null || r.planExerciseId() < 1
-                || (r.done() == null && r.reps() == null))
+                || (r.done() == null && r.reps() == null && !r.hasSets()))
             throw new ApiException("Invalid training values.");
 
         // Dieselbe Profilsperre wie Planerstellung/Wochenwechsel: parallele Anfragen warten
@@ -74,15 +79,26 @@ public class MarkService {
 
         LoadType type = catalog.find(exercise.getExerciseId()).map(CatalogEntry::loadType)
                 .orElse(exercise.isBodyweight() ? LoadType.BODYWEIGHT : LoadType.TOTAL);
-        BigDecimal weight = validate(r, type);
+        // Einzelne Sätze: jeder Satz geprüft, bester Satz = Ergebnis (wie bei „nur bester Satz“)
+        List<ExerciseResult.SetValue> sets = r.hasSets() ? validateSets(r.sets(), type) : List.of();
+        BigDecimal weight;
+        Integer reps;
+        if (r.hasSets()) {
+            var best = bestSet(sets, type);
+            weight = best.weightKg();
+            reps = best.reps();
+        } else {
+            weight = validate(r, type);
+            reps = r.reps();
+        }
 
         // Mit Wiederholungen gilt die Übung als erledigt; „Ziel erreicht“ leitet die App selbst ab
         // (keine Häkchen mehr): Wiederholungen ≥ Wiederholungsziel dieses Trainings.
         RepScheme scheme = RepScheme.of(profile.getGoal());
         int target = exercise.getRepTarget() != null ? exercise.getRepTarget() : scheme.target();
-        boolean done = r.reps() != null || r.done();
-        boolean targetMet = r.reps() != null && r.reps() >= target;
-        boolean jump = r.reps() != null && r.reps() >= scheme.jump();
+        boolean done = reps != null || r.done();
+        boolean targetMet = reps != null && reps >= target;
+        boolean jump = reps != null && reps >= scheme.jump();
 
         if (exercise.getMark() == null) {
             exercise.setMark(new ExerciseMark(today, done, null, 0, false, time.now()));
@@ -92,13 +108,40 @@ public class MarkService {
         exercises.flush();
 
         ExerciseResult result;
-        if (r.reps() != null) {
-            result = resultService.save(userId, exercise, session.getDate(), weight, r.reps(),
-                    targetMet, jump);
+        if (reps != null) {
+            result = resultService.save(userId, exercise, session.getDate(), weight, reps,
+                    targetMet, jump, sets);
         } else {
             result = results.findByPlanExerciseId(exercise.getId()).orElse(null);
         }
         return MarkResponse.of(exercise.getMark(), result);
+    }
+
+    /**
+     * Bester Satz nach derselben Regel wie Rekorde (Gewicht × (1 + Wdh ÷ 30), Körpergewicht: mehr
+     * Wdh., Unterstützung: weniger Hilfe); bei Gleichstand zählt der frühere Satz.
+     */
+    static ExerciseResult.SetValue bestSet(List<ExerciseResult.SetValue> sets, LoadType type) {
+        ExerciseResult.SetValue best = null;
+        for (var s : sets) {
+            if (best == null || Performance.better(type, new Performance.Result(s.weightKg(), s.reps()),
+                    new Performance.Result(best.weightKg(), best.reps()))) best = s;
+        }
+        return best;
+    }
+
+    /** Prüft alle Sätze (1 bis 20) mit denselben Regeln wie einen einzelnen Satz. */
+    private List<ExerciseResult.SetValue> validateSets(List<MarkRequest.SetInput> input, LoadType type) {
+        if (input.size() > SETS_MAX)
+            throw new InvalidInputException(Map.of("sets", "Allowed are 1 to 20 sets."));
+        List<ExerciseResult.SetValue> list = new ArrayList<>();
+        for (var set : input) {
+            if (set == null || set.reps() == null)
+                throw new InvalidInputException(Map.of("sets", "Please enter the repetitions of this set."));
+            var single = new MarkRequest(null, null, true, set.weight(), set.reps(), null);
+            list.add(new ExerciseResult.SetValue(validate(single, type), set.reps()));
+        }
+        return list;
     }
 
     /** Prüft Gewicht und Wiederholungen; Werte außerhalb des Vorgabebereichs sind erlaubt. */

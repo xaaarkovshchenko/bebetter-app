@@ -52,18 +52,24 @@ public class RecordService {
         Map<String, ResultDto> heaviest = new HashMap<>();
         // Anzahl Trainings und schwerster Satz je Übung (gleiches Gewicht: mehr Wiederholungen,
         // dann der frühere Tag). Unterstützte Übungen: weniger Unterstützung ist besser.
+        // Einzeln eingetragene Sätze zählen mit: der schwerste Satz kann ein anderer als der beste sein.
         jdbc.query("""
                 select uebung_id, gewicht_kg, wiederholungen, vorgabe_geschafft, obergrenze_alle_saetze,
-                       trainingsdatum
+                       trainingsdatum, id, 0 as quelle
                 from trainingsergebnis where nutzer_id = ?
-                order by trainingsdatum, id""", rs -> {
+                union all
+                select r.uebung_id, s.gewicht_kg, s.wiederholungen, r.vorgabe_geschafft,
+                       r.obergrenze_alle_saetze, r.trainingsdatum, r.id, 1 as quelle
+                from trainingssatz s join trainingsergebnis r on r.id = s.ergebnis_id
+                where r.nutzer_id = ?
+                order by trainingsdatum, id, quelle""", rs -> {
             String id = rs.getString(1);
-            counts.merge(id, 1, Integer::sum);
+            if (rs.getInt(8) == 0) counts.merge(id, 1, Integer::sum);
             var r = new ResultDto(rs.getBigDecimal(2), rs.getInt(3), rs.getBoolean(4), rs.getBoolean(5),
-                    rs.getDate(6).toLocalDate());
+                    rs.getDate(6).toLocalDate(), null);
             boolean assisted = catalog.find(id).map(e -> "ASSISTED".equals(e.loadType().name())).orElse(false);
             heaviest.merge(id, r, (old, neu) -> heavier(neu, old, assisted) ? neu : old);
-        }, userId);
+        }, userId, userId);
         return standings.findByUserId(userId).stream()
                 .map(s -> {
                     var entry = catalog.find(s.getExerciseId());
@@ -80,6 +86,13 @@ public class RecordService {
                         .thenComparing(r -> r.name() == null ? r.exerciseId() : r.name()))
                 .toList();
     }
+
+    /** Einzeln eingetragene Sätze je Ergebnis (Anzahl, Summe Wdh., Summe Gewicht × Wdh.), Alias s. */
+    private static final String LOGGED_SETS = """
+            left join (select ergebnis_id, count(*) as anzahl, sum(wiederholungen) as wdh,
+                              sum(coalesce(gewicht_kg, 0) * wiederholungen) as volumen
+                       from trainingssatz group by ergebnis_id) s on s.ergebnis_id = r.id
+            """;
 
     /** true, wenn a schwerer ist als b (bei Unterstützung: weniger Kilo). */
     static boolean heavier(ResultDto a, ResultDto b, boolean assisted) {
@@ -182,21 +195,35 @@ public class RecordService {
         BigDecimal kg = bodyKg(userId);
         boolean weighted = weighted(exerciseId);
         String group = muscleGroup(exerciseId);
+        // Einzeln eingetragene Sätze je Ergebnis
+        Map<Long, List<ResultDto.SetDto>> setsByResult = new HashMap<>();
+        jdbc.query("""
+                select s.ergebnis_id, s.satz_nr, s.gewicht_kg, s.wiederholungen
+                from trainingssatz s join trainingsergebnis r on r.id = s.ergebnis_id
+                where r.nutzer_id = ? and r.uebung_id = ? and r.trainingsdatum between ? and ?
+                order by s.ergebnis_id, s.satz_nr""", rs -> {
+            setsByResult.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>())
+                    .add(new ResultDto.SetDto(rs.getInt(2), rs.getBigDecimal(3), rs.getInt(4)));
+        }, userId, exerciseId, from, today);
         List<ExerciseHistoryResponse.Point> points = new ArrayList<>();
         jdbc.query("""
-                select r.trainingsdatum, r.gewicht_kg, r.wiederholungen, p.saetze, r.vorgabe_geschafft
+                select r.trainingsdatum, r.gewicht_kg, r.wiederholungen, p.saetze, r.vorgabe_geschafft, r.id
                 from trainingsergebnis r join plan_uebung p on p.id = r.plan_uebung_id
                 where r.nutzer_id = ? and r.uebung_id = ? and r.trainingsdatum between ? and ?
                 order by r.trainingsdatum, r.id""", rs -> {
             BigDecimal w = rs.getBigDecimal(2);
             int reps = rs.getInt(3);
-            int sets = rs.getInt(4);
+            List<ResultDto.SetDto> logged = setsByResult.getOrDefault(rs.getLong(6), List.of());
+            // eingetragene Sätze statt geplanter Satzzahl, wenn einzeln erfasst
+            int sets = logged.isEmpty() ? rs.getInt(4) : logged.size();
+            int loggedReps = logged.stream().mapToInt(ResultDto.SetDto::reps).sum();
             BigDecimal value = weighted && w != null && w.signum() > 0
                     ? w.multiply(BigDecimal.ONE.add(BigDecimal.valueOf(reps)
                             .divide(BigDecimal.valueOf(30), 6, RoundingMode.HALF_UP))).setScale(1, RoundingMode.HALF_UP)
                     : BigDecimal.valueOf(reps);
             points.add(new ExerciseHistoryResponse.Point(rs.getDate(1).toLocalDate(), w, reps, sets, value,
-                    rs.getBoolean(5), CalorieEstimate.kcal(group, sets, reps, kg)));
+                    rs.getBoolean(5), CalorieEstimate.kcalFor(group, sets, reps, logged.size(), loggedReps, kg),
+                    logged));
         }, userId, exerciseId, from, today);
         Integer trainings = jdbc.queryForObject(
                 "select count(*) from trainingsergebnis where nutzer_id = ? and uebung_id = ?",
@@ -219,10 +246,13 @@ public class RecordService {
         BigDecimal kg = bodyKg(userId);
         Map<LocalDate, int[]> sums = new HashMap<>(); // [kcal, Übungen]
         jdbc.query("""
-                select r.trainingsdatum, r.uebung_id, r.wiederholungen, p.saetze
+                select r.trainingsdatum, r.uebung_id, r.wiederholungen, p.saetze,
+                       coalesce(s.anzahl, 0), coalesce(s.wdh, 0)
                 from trainingsergebnis r join plan_uebung p on p.id = r.plan_uebung_id
+                """ + LOGGED_SETS + """
                 where r.nutzer_id = ? and r.trainingsdatum between ? and ?""", rs -> {
-            Integer kcal = CalorieEstimate.kcal(muscleGroup(rs.getString(2)), rs.getInt(4), rs.getInt(3), kg);
+            Integer kcal = CalorieEstimate.kcalFor(muscleGroup(rs.getString(2)), rs.getInt(4), rs.getInt(3),
+                    rs.getInt(5), rs.getInt(6), kg);
             int[] sum = sums.computeIfAbsent(rs.getDate(1).toLocalDate(), d -> new int[2]);
             sum[0] += kcal == null ? 0 : kcal;
             sum[1]++;
@@ -252,15 +282,20 @@ public class RecordService {
         java.util.Set<LocalDate> days = new java.util.TreeSet<>();
         BigDecimal[] volume = {BigDecimal.ZERO};
         jdbc.query("""
-                select r.trainingsdatum, r.uebung_id, r.gewicht_kg, r.wiederholungen, p.saetze
+                select r.trainingsdatum, r.uebung_id, r.gewicht_kg, r.wiederholungen, p.saetze,
+                       coalesce(s.anzahl, 0), coalesce(s.volumen, 0)
                 from trainingsergebnis r join plan_uebung p on p.id = r.plan_uebung_id
+                """ + LOGGED_SETS + """
                 where r.nutzer_id = ? and r.trainingsdatum <= ?""", rs -> {
             days.add(rs.getDate(1).toLocalDate());
             BigDecimal kg = rs.getBigDecimal(3);
             String type = catalog.find(rs.getString(2)).map(e -> e.loadType().name()).orElse("");
             if (kg == null || kg.signum() <= 0 || type.equals("ASSISTED") || type.equals("BODYWEIGHT")) return;
-            BigDecimal load = type.equals("PER_HAND") ? kg.multiply(BigDecimal.TWO) : kg;
-            volume[0] = volume[0].add(load.multiply(BigDecimal.valueOf((long) rs.getInt(4) * rs.getInt(5))));
+            BigDecimal hands = type.equals("PER_HAND") ? BigDecimal.TWO : BigDecimal.ONE;
+            // Einzeln eingetragene Sätze: Summe Gewicht × Wdh. je Satz; sonst Plan-Sätze × bester Satz
+            BigDecimal raw = rs.getInt(6) > 0 ? rs.getBigDecimal(7)
+                    : kg.multiply(BigDecimal.valueOf((long) rs.getInt(4) * rs.getInt(5)));
+            volume[0] = volume[0].add(raw.multiply(hands));
         }, userId, today);
 
         Map<LocalDate, Integer> trained = new HashMap<>();
