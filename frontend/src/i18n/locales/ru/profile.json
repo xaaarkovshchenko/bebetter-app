@@ -131,7 +131,11 @@
   },
   "design": {
     "title": "Дизайн",
-    "active": "Активен"
+    "active": "Активен",
+    "names": {
+      "white-neon": "Белый неон",
+      "white-glass": "Белое стекло"
+    }
   },
   "insights": {
     "records": {

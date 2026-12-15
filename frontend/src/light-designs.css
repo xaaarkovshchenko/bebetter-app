@@ -1,0 +1,291 @@
+/* Helle Designs „Weiß Glass“ und „Weiß Neon“ (Profil → Design).
+   Weiß Glass baut auf liquid-glass.css auf (gleiche Glas-Regeln, helle Farben); Weiß Neon sieht aus wie Night Lime,
+   nur hell (flache Karten, Lime-Grafiken). Die Datei wird nach liquid-glass.css geladen. */
+
+/* ===== Gemeinsam ===== */
+/* ===== Gemeinsame Basis der hellen Designs (Weiß Neon, Weiß Glass) – Entwurf ===== */
+html:is([data-design="white-glass"], [data-design="white-neon"]) {
+  color-scheme: light;
+  --color-bg: #eef1f5;
+  --color-sidebar: #ffffff;
+  --color-text: #0f1720;
+  --color-muted: #4a5868;
+  --color-faint: #6b7785;
+  --color-border: rgba(15, 23, 32, 0.10);
+  --color-border-strong: rgba(15, 23, 32, 0.20);
+  --color-surface-raised: rgba(15, 23, 32, 0.04);
+  --color-accent: #3d8c00;          /* Grün als Text/Rahmen: auf Weiß lesbar */
+  --color-accent-hover: #2f6f00;
+  --color-accent-muted: #6fae16;
+  --color-accent-tint: rgba(110, 200, 0, 0.14);
+  --color-on-accent: #0a1203;
+  --color-error: #c92a2a;
+  --color-error-tint: #fff0f0;
+}
+html:is([data-design="white-glass"], [data-design="white-neon"]) body { background: var(--color-bg); color: var(--color-text); }
+
+/* Bild-Karten (Nächstes Training, Einheiten-Köpfe) bleiben dunkel mit heller Schrift */
+html:is([data-design="white-glass"], [data-design="white-neon"]) .session-card-head,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .auth-hero {
+  --color-text: #f3f6f8; --color-muted: #d0d8e0; --color-faint: #aab6c2; --color-accent: #a3ff12;
+  color: var(--color-text);
+}
+
+/* Felder, Buttons, Balken, Spuren: dunkle statt helle Transparenz */
+html:is([data-design="white-glass"], [data-design="white-neon"]) input,
+html:is([data-design="white-glass"], [data-design="white-neon"]) select,
+html:is([data-design="white-glass"], [data-design="white-neon"]) textarea { background: #fff; color: var(--color-text); border-color: var(--color-border-strong); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .stepper { background: #fff; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) button:not(.btn-primary),
+html:is([data-design="white-glass"], [data-design="white-neon"]) .link-button:not(.btn-primary) {
+  color: var(--color-text);
+  background: rgba(15, 23, 32, 0.05);
+  border-color: rgba(15, 23, 32, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html:is([data-design="white-glass"], [data-design="white-neon"]) .bar,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .progress { background: rgba(15, 23, 32, 0.08); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .ring-track { stroke: rgba(15, 23, 32, 0.09); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .chart-bar--empty { fill: rgba(15, 23, 32, 0.12); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .day { background: rgba(15, 23, 32, 0.03) !important; border-color: rgba(15, 23, 32, 0.10) !important; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .day--today { background: rgba(110, 200, 0, 0.12) !important; border-color: #6fbf00 !important; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .day--done .day-mark { color: #fff; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .muscle-chip,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .range-picker { background: rgba(15, 23, 32, 0.04); border-color: rgba(15, 23, 32, 0.12); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .calendar-cell { background: rgba(15, 23, 32, 0.07); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .balance-track::before { background: rgba(15, 23, 32, 0.08); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .level-stats div,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .summary-tiles li { background: rgba(15, 23, 32, 0.035); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .ex-card.is-done:not(.is-current) { background: rgba(15, 23, 32, 0.03); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .favorite-star--corner { background: rgba(255, 255, 255, 0.9); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .avatar-edit { border-color: #fff; }
+
+/* Leuchten auf Weiß zurücknehmen (sonst wirkt es verwaschen) */
+html:is([data-design="white-glass"], [data-design="white-neon"]) .chart-bar:not(.chart-bar--empty):not(.chart-bar--over):not(.chart-bar--burned),
+html:is([data-design="white-glass"], [data-design="white-neon"]) .ring-value,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .chart-line { filter: none; }
+
+html:is([data-design="white-glass"], [data-design="white-neon"]) .dashboard .link-button.snap-button,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .dashboard .link-button.snap-button:hover { color: var(--color-text); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .catalog-card.is-locked,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .catalog-card.is-locked:hover { border-color: rgba(15, 23, 32, 0.45) !important; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .chart-dot { stroke: #fff; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .chart-grid { stroke: rgba(15, 23, 32, 0.08); }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .chart-label { fill: var(--color-faint); }
+
+/* Flächen mit dunklem Text auf Akzent: helles Neon-Lime statt dunklem Text-Grün */
+html:is([data-design="white-glass"], [data-design="white-neon"]) .profile-avatar { background: #a3ff12; border-color: #a3ff12; color: #0a1203; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .avatar-edit,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .filter-badge,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .chat-answer,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .ex-next,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .ex-badge,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .steps li[aria-current='step'] .step-number,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .mark-toggle.is-done .mark-check,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .photo-capture .snap-library { background: #a3ff12; border-color: #8fe60a; color: #0a1203; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .avatar-edit { border-color: #fff; }
+
+/* Nächstes Training (Startseite): helle Kachel, Foto aufgehellt, dunkle Schrift */
+html:is([data-design="white-glass"], [data-design="white-neon"]) .next-image { filter: grayscale(1) invert(1) brightness(1.08) contrast(0.85); opacity: 0.5; object-position: 85% center; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .next-card::before {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.82) 45%, rgba(255, 255, 255, 0.15) 100%);
+}
+html:is([data-design="white-glass"], [data-design="white-neon"]) .next-card .card-title > svg,
+html:is([data-design="white-glass"], [data-design="white-neon"]) .next-card .brand-mark { color: #3d8c00; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .next-card .meta-list svg { color: #3d8c00; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .next-exercises svg { color: #6b7785; }
+html:is([data-design="white-glass"], [data-design="white-neon"]) .next-exercises .is-recorded svg { color: #3d8c00; }
+
+/* ===== Weiß Glass: bunte Statistikfarben für hellen Grund ===== */
+html[data-design="white-glass"] {
+  /* Statistik-Farben kräftiger, damit sie auf Weiß sichtbar bleiben */
+  --c-kcal: #f08c00;   --c-kcal-2: #ff6b00;
+  --c-protein: #1c7ed6; --c-protein-2: #4c6ef5;
+  --c-carbs: #5cb800;  --c-carbs-2: #12b886;
+  --c-fat: #e6338a;    --c-fat-2: #ff6b6b;
+  --c-train: #7048e8;  --c-train-2: #9775fa;
+  --c-burn: #e8384f;
+  --c-weight: #0b9fbd; --c-weight-2: #1c7ed6;
+  /* dunklere Varianten für Text */
+  --t-kcal: #c25e00; --t-gold: #a86f00; --t-protein: #1864ab; --t-train: #5f3dc4; --t-fat: #c2255c; --t-weight: #0b7285;
+}
+html[data-design="white-glass"] .bar-over-bg { fill: rgba(240, 140, 0, 0.14); }
+html[data-design="white-glass"] .chart-target { stroke: rgba(240, 140, 0, 0.8); }
+html[data-design="white-glass"] .chart-label--target { fill: var(--t-kcal); }
+html[data-design="white-glass"] .week-bar-track::before { border-color: rgba(112, 72, 232, 0.4); }
+/* Farbige Texte in dunkleren Tönen (Kontrast ≥ 4,5:1) */
+html[data-design="white-glass"] .stat-tiles li:nth-child(1) strong { color: var(--t-protein); }
+html[data-design="white-glass"] .stat-tiles li:nth-child(2) strong,
+html[data-design="white-glass"] .calories-card .stat-tiles li:nth-child(1) strong,
+html[data-design="white-glass"] .food-ring .ring-center strong { color: var(--t-kcal); }
+html[data-design="white-glass"] .stat-tiles li:nth-child(3) strong { color: var(--t-train); }
+html[data-design="white-glass"] .stat-tiles li:nth-child(4) strong { color: var(--t-fat); }
+html[data-design="white-glass"] .balance-tiles .is-burned strong { color: #c92a2a; }
+html[data-design="white-glass"] .bests-tag,
+html[data-design="white-glass"] .bests-card .card-link,
+html[data-design="white-glass"] .top-value { color: var(--t-gold) !important; }
+html[data-design="white-glass"] .confidence-medium { color: var(--t-kcal); }
+html[data-design="white-glass"] .ex-tile { background: color-mix(in srgb, var(--tone) 9%, #fff); }
+html[data-design="white-glass"] .ex-tile span { color: color-mix(in srgb, var(--tone) 70%, #000); }
+/* Gold-Symbole etwas satter */
+html[data-design="white-glass"] .bests-card .card-title > svg,
+html[data-design="white-glass"] .bests-card li svg,
+html[data-design="white-glass"] .top-records-card .card-title > svg,
+html[data-design="white-glass"] .stats-tiles li:nth-child(3) svg,
+html[data-design="white-glass"] .streak-pair li:nth-child(2) svg { color: #f59f00; }
+html[data-design="white-glass"] .spark polyline { stroke: #f59f00; filter: none; }
+html[data-design="white-glass"] .spark circle { fill: #f59f00; }
+html[data-design="white-glass"] .chart g[style*='#a3ff12'] { --tone: #1c7ed6 !important; }
+html[data-design="white-glass"] .chart g[style*='#6fae16'] { --tone: #e6338a !important; }
+html[data-design="white-glass"] .chart g[style*='#9ba8b5'] { --tone: #f08c00 !important; }
+html[data-design="white-glass"] .chart-legend li:nth-child(1) span { background: #1c7ed6 !important; }
+html[data-design="white-glass"] .chart-legend li:nth-child(2) span { background: #e6338a !important; }
+html[data-design="white-glass"] .chart-legend li:nth-child(3) span { background: #f08c00 !important; }
+/* Körpergewicht und Übungsverlauf: Linie in Cyan statt Grün */
+html[data-design="white-glass"] .weight-card .chart-line, html[data-design="white-glass"] .weight-card .chart-dot { --tone: var(--c-weight) !important; }
+
+/* ===== Weiß Glass: heller Liquid-Glass-Look (halbtransparent, unscharf) – Entwurf ===== */
+html[data-design="white-glass"] {
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-shadow: 0 10px 30px rgba(40, 60, 90, 0.12), 0 1px 2px rgba(40, 60, 90, 0.06), inset 0 1px 0 var(--glass-highlight);
+  --color-surface: var(--glass-bg);
+}
+html[data-design="white-glass"] body,
+html[data-design="white-glass"] .app-backdrop { background: #e9eef5; }
+html[data-design="white-glass"] .app-backdrop img { filter: grayscale(0.6) blur(10px) brightness(1.5) contrast(0.7); opacity: 0.35; }
+html[data-design="white-glass"] .app-backdrop::after {
+  background:
+    radial-gradient(40% 35% at 15% 10%, rgba(163, 255, 18, 0.35), transparent 70%),
+    radial-gradient(45% 40% at 88% 25%, rgba(77, 171, 255, 0.35), transparent 70%),
+    radial-gradient(45% 40% at 70% 95%, rgba(255, 111, 174, 0.25), transparent 70%),
+    radial-gradient(40% 35% at 10% 80%, rgba(255, 176, 32, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(240, 244, 249, 0.55), rgba(240, 244, 249, 0.75));
+}
+html[data-design="white-glass"] .card, html[data-design="white-glass"] .panel, html[data-design="white-glass"] .dash-card,
+html[data-design="white-glass"] .session-card, html[data-design="white-glass"] .exercise-row, html[data-design="white-glass"] .notice,
+html[data-design="white-glass"] .meal-ideas, html[data-design="white-glass"] .catalog-card, html[data-design="white-glass"] .record-card,
+html[data-design="white-glass"] .filter-panel, html[data-design="white-glass"] .ex-howto, html[data-design="white-glass"] .ex-entry,
+html[data-design="white-glass"] dialog, html[data-design="white-glass"] .goal-pill, html[data-design="white-glass"] .sidebar-user,
+html[data-design="white-glass"] .search-field {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
+}
+html[data-design="white-glass"] .dash-card:hover,
+html[data-design="white-glass"] .session-card:hover { border-color: #fff !important; }
+@media (min-width: 960px) {
+  html[data-design="white-glass"] .sidebar { background: rgba(255, 255, 255, 0.5); border-color: rgba(255, 255, 255, 0.8); box-shadow: var(--glass-shadow); }
+  html[data-design="white-glass"] .sidebar > .brand { border-bottom-color: rgba(15, 23, 32, 0.08); }
+  html[data-design="white-glass"] .side-nav a { color: var(--color-muted); }
+  html[data-design="white-glass"] .side-nav a[aria-current='page'] {
+    color: #1f4d00;
+    background: linear-gradient(180deg, rgba(163, 255, 18, 0.55), rgba(163, 255, 18, 0.3));
+    border-color: rgba(110, 190, 0, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 14px rgba(110, 190, 0, 0.2);
+  }
+}
+html[data-design="white-glass"] .mobile-bar { background: rgba(255, 255, 255, 0.55); border-bottom-color: rgba(15, 23, 32, 0.06); }
+@media (max-width: 959px) {
+  html[data-design="white-glass"] .tab-bar { background: rgba(255, 255, 255, 0.6); border-color: rgba(255, 255, 255, 0.85); box-shadow: 0 12px 30px rgba(40, 60, 90, 0.18), inset 0 1px 0 #fff; }
+  html[data-design="white-glass"] .tab-bar a { color: var(--color-muted); }
+  html[data-design="white-glass"] .tab-bar a[aria-current='page'] { color: #1f4d00; background: rgba(163, 255, 18, 0.45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+}
+html[data-design="white-glass"] button:not(.btn-primary),
+html[data-design="white-glass"] .link-button:not(.btn-primary) { background: rgba(255, 255, 255, 0.6); border-color: rgba(15, 23, 32, 0.10); }
+html[data-design="white-glass"] .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 18px rgba(110, 190, 0, 0.3); }
+html[data-design="white-glass"] .session-card--today { border-color: rgba(110, 190, 0, 0.9) !important; box-shadow: var(--glass-shadow), 0 0 0 1px rgba(110, 190, 0, 0.5); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-design="white-glass"] { --glass-bg: rgba(255, 255, 255, 0.94); }
+}
+
+/* ===== Weiß Neon (neu): Formen und Grafikfarben wie Night Lime, nur hell ===== */
+html[data-design="white-neon"] {
+  --color-bg: #f2f5f8;
+  --color-surface: #ffffff;
+  --color-sidebar: #ffffff;
+  --color-border: #dde3ea;
+  --color-border-strong: #c3ccd6;
+  --color-accent: #3d8c00;
+  --color-accent-tint: rgba(163, 255, 18, 0.28);
+  --neon: #a3ff12;
+  --neon-line: #55b300;
+}
+html[data-design="white-neon"] body,
+html[data-design="white-neon"] .app-backdrop { background: var(--color-bg); }
+html[data-design="white-neon"] .app-backdrop img { display: none; }
+html[data-design="white-neon"] .app-backdrop::after { background: none; }
+
+/* Aktiver Menüpunkt wie bei Night Lime: getönt mit Rahmen */
+html[data-design="white-neon"] .side-nav a[aria-current='page'] { color: #1f4d00; background: var(--color-accent-tint); border-color: #6fbf00; }
+html[data-design="white-neon"] .tab-bar a[aria-current='page'] { color: #1f4d00; }
+html[data-design="white-neon"] .mobile-bar { background: rgba(255, 255, 255, 0.95); }
+html[data-design="white-neon"] .tab-bar { background: #fff; }
+
+/* Neon-Flächen (dunkle Schrift) wie die Lime-Flächen bei Night Lime */
+html[data-design="white-neon"] .btn-primary,
+html[data-design="white-neon"] .range-picker button[aria-pressed='true'],
+html[data-design="white-neon"] .option-chip.is-active,
+html[data-design="white-neon"] .muscle-chip.is-active,
+html[data-design="white-neon"] .set-tick[aria-pressed="true"],
+html[data-design="white-neon"] .snap-button,
+html[data-design="white-neon"] .ex-entry .mark-toggle,
+html[data-design="white-neon"] .day--done .day-mark,
+html[data-design="white-neon"] .mark-toggle.is-done .mark-check {
+  color: #0a1203; background: var(--neon); border-color: #8fe60a;
+}
+html[data-design="white-neon"] .snap-button { color: #0a1203; }
+html[data-design="white-neon"] .sort-chip.is-active { color: #1f4d00; background: var(--color-accent-tint); border-color: #6fbf00; }
+
+/* Grafiken: überall Lime wie bei Night Lime (Linien etwas dunkler, damit sie auf Weiß sichtbar sind) */
+html[data-design="white-neon"] .bar > span,
+html[data-design="white-neon"] .progress > span,
+html[data-design="white-neon"] .progress span,
+html[data-design="white-neon"] .week-bar,
+html[data-design="white-neon"] .calendar-cell.is-on,
+html[data-design="white-neon"] .goal-dots .is-on,
+html[data-design="white-neon"] .balance-track > span,
+html[data-design="white-neon"] .chart-bar,
+html[data-design="white-neon"] .ex-dots a.is-current { background: #8fe60a; fill: #8fe60a; }
+html[data-design="white-neon"] .chart-bar--over { fill: url(#over-target); stroke: #55b300; }
+html[data-design="white-neon"] .chart-bar--empty { fill: rgba(15, 23, 32, 0.12); }
+html[data-design="white-neon"] .chart-bar--burned { fill: #ff922b; }
+html[data-design="white-neon"] .ring-value { stroke: #8fe60a; }
+html[data-design="white-neon"] .bar-over-bg { fill: rgba(143, 230, 10, 0.2); }
+html[data-design="white-neon"] .bar-over-line { stroke: #55b300; }
+html[data-design="white-neon"] .chart-target { stroke: #55b300; }
+html[data-design="white-neon"] .chart-label--target { fill: #3d8c00; }
+html[data-design="white-neon"] .chart-line { stroke: var(--neon-line); }
+html[data-design="white-neon"] .chart-dot { fill: var(--neon-line); stroke: #fff; }
+html[data-design="white-neon"] .chart g[style*='#a3ff12'] { --tone: #55b300; }
+html[data-design="white-neon"] .chart g[style*='#6fae16'] { --tone: #2f7a00; }
+html[data-design="white-neon"] .chart g[style*='#9ba8b5'] { --tone: #8793a0; }
+html[data-design="white-neon"] .chart-legend li:nth-child(1) span { background: #55b300; }
+html[data-design="white-neon"] .chart-legend li:nth-child(2) span { background: #2f7a00; }
+html[data-design="white-neon"] .chart-legend li:nth-child(3) span { background: #8793a0; }
+html[data-design="white-neon"] .ring-part--carbs { stroke: #8fe60a; }
+html[data-design="white-neon"] .food-macro--carbs { border-color: #8fe60a; }
+html[data-design="white-neon"] .ring-part--protein, html[data-design="white-neon"] .food-macro--protein { stroke: #2f8fe8; border-color: #2f8fe8; }
+html[data-design="white-neon"] .ring-part--fat, html[data-design="white-neon"] .food-macro--fat { stroke: #f0489a; border-color: #f0489a; }
+html[data-design="white-neon"] .week-bar-track::before { border-color: rgba(85, 179, 0, 0.5); }
+html[data-design="white-neon"] .spark polyline { stroke: #55b300; }
+html[data-design="white-neon"] .spark circle { fill: #55b300; }
+html[data-design="white-neon"] .bests-card .card-title > svg,
+html[data-design="white-neon"] .bests-card li svg,
+html[data-design="white-neon"] .top-records-card .card-title > svg { color: var(--color-accent); }
+html[data-design="white-neon"] .bests-tag,
+html[data-design="white-neon"] .bests-card .card-link,
+html[data-design="white-neon"] .top-value { color: var(--color-accent) !important; }
+html[data-design="white-neon"] .scan-line { box-shadow: 0 0 12px 3px rgba(143, 230, 10, 0.5); }
+html[data-design="white-neon"] .session-card--today,
+html[data-design="white-neon"] .ex-card.is-current { border-color: #6fbf00; }
+
+/* Night Lime nutzt hier feste dunkle Flächen: auf Weiß ersetzen */
+html[data-design="white-neon"] .dash-card,
+html[data-design="white-neon"] .goal-pill,
+html[data-design="white-neon"] .panel,
+html[data-design="white-neon"] .session-card { background: #fff; }
+html[data-design="white-neon"] .image-download { background: rgba(255, 255, 255, 0.85); color: #0f1720; }
