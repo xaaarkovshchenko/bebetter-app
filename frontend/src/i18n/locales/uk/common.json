@@ -56,7 +56,9 @@
     "goal": "Ціль",
     "fitnessLevel": "Рівень підготовки",
     "trainingDays": "Дні тренувань",
-    "equipment": "Інвентар"
+    "equipment": "Інвентар",
+    "terms": "Умови та конфіденційність",
+    "healthConsent": "Дані про здоров’я"
   },
   "gender": {
     "male": "Чоловіча",

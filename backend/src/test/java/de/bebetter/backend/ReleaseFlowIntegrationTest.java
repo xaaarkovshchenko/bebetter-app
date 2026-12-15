@@ -25,7 +25,7 @@ class ReleaseFlowIntegrationTest extends Sprint5Support {
         String email = UUID.randomUUID() + "@example.org";
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON).content(
                         json.writeValueAsString(Map.of("name", "Release Flow", "email", email,
-                                "password", PASSWORD))))
+                                "password", PASSWORD, "acceptTerms", true, "healthConsent", true))))
                 .andExpect(status().isOk());
         JsonNode auth = login(email);
         user = auth.get("userId").asLong();

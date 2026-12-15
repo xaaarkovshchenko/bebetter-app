@@ -37,7 +37,7 @@ class ProfilePageIntegrationTest {
     String newToken() throws Exception {
         email = UUID.randomUUID() + "@example.org";
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("name", "Tester", "email", email, "password", PASSWORD))))
+                        .content(json.writeValueAsString(Map.of("name", "Tester", "email", email, "password", PASSWORD, "acceptTerms", true, "healthConsent", true))))
                 .andExpect(status().isOk());
         return login(email, PASSWORD);
     }
@@ -124,7 +124,8 @@ class ProfilePageIntegrationTest {
         mvc.perform(as(token, get("/account/export"), null))
                 .andExpect(jsonPath("$.account.email").value(email))
                 .andExpect(jsonPath("$.profile", hasSize(1)))
-                .andExpect(jsonPath("$.results", hasSize(0)));
+                .andExpect(jsonPath("$.results", hasSize(0)))
+                .andExpect(jsonPath("$.consents", hasSize(2)));
 
         mvc.perform(as(token, post("/account/password-check"), Map.of("password", "Wrong123!")))
                 .andExpect(status().isBadRequest());

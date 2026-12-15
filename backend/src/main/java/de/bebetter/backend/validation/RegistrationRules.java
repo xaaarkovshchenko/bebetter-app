@@ -52,6 +52,18 @@ public final class RegistrationRules {
         return errors;
     }
 
+    /** Beide Zustimmungen der Registrierung (Nutzungsbedingungen/Datenschutz, Gesundheitsdaten) sind Pflicht. */
+    public static Map<String, String> checkConsents(Boolean acceptTerms, Boolean healthConsent) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (!Boolean.TRUE.equals(acceptTerms)) {
+            errors.put("terms", "Please accept the terms of use and confirm that you have read the privacy policy.");
+        }
+        if (!Boolean.TRUE.equals(healthConsent)) {
+            errors.put("healthConsent", "Please agree to the processing of your health data. Without it, BeBetter cannot create your plan.");
+        }
+        return errors;
+    }
+
     public static String normalizeEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }

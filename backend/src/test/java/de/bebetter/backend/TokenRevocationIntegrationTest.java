@@ -30,7 +30,7 @@ class TokenRevocationIntegrationTest {
     String register() throws Exception {
         String email = UUID.randomUUID() + "@example.org";
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Max\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
+                        .content("{\"name\":\"Max\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"acceptTerms\":true,\"healthConsent\":true}"))
                 .andExpect(status().isOk());
         return email;
     }

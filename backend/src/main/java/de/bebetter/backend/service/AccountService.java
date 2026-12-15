@@ -225,6 +225,8 @@ public class AccountService {
                 .map(row -> Map.of("date", row.get("datum"), "image",
                         "data:image/jpeg;base64," + Base64.getEncoder().encodeToString((byte[]) row.get("bild"))))
                 .toList());
+        out.put("consents", jdbc.queryForList(
+                "select art, version, zugestimmt_am from nutzer_einwilligung where nutzer_id = ? order by art", userId));
         return out;
     }
 

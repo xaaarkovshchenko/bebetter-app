@@ -19,6 +19,7 @@ import de.bebetter.backend.web.ApiException;
 import de.bebetter.backend.web.InvalidInputException;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -36,13 +37,14 @@ public class AuthService {
     private final Clock clock;
     private final AttemptLimiter limiter;
     private final AttemptLimits limits;
+    private final LegalConsents consents;
     // Wird bei unbekannter E-Mail geprüft, damit die Antwortzeit nichts verrät
     private final String dummyHash;
 
     public AuthService(UserRepository userRepository, ProfileRepository profileRepository,
                        PasswordEncoder passwordEncoder, TokenService tokenService,
                        TokenBlocklist tokenBlocklist, Clock clock,
-                       AttemptLimiter limiter, AttemptLimits limits) {
+                       AttemptLimiter limiter, AttemptLimits limits, LegalConsents consents) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.passwordEncoder = passwordEncoder;
@@ -51,6 +53,7 @@ public class AuthService {
         this.clock = clock;
         this.limiter = limiter;
         this.limits = limits;
+        this.consents = consents;
         this.dummyHash = passwordEncoder.encode("bebetter-dummy-password");
     }
 
@@ -61,7 +64,9 @@ public class AuthService {
         if (request == null) {
             throw new InvalidInputException(Map.of());
         }
-        Map<String, String> errors = RegistrationRules.check(request.name(), request.email(), request.password());
+        Map<String, String> errors = new LinkedHashMap<>(
+                RegistrationRules.check(request.name(), request.email(), request.password()));
+        errors.putAll(RegistrationRules.checkConsents(request.acceptTerms(), request.healthConsent()));
         if (!errors.isEmpty()) {
             throw new InvalidInputException(errors);
         }
@@ -70,8 +75,10 @@ public class AuthService {
             throw new ApiException("User already exists.");
         }
         // Registrierung erzeugt immer USER, ein mitgeschicktes "role"-Feld wird ignoriert
-        User user = userRepository.save(new User(request.name().trim(), email,
-                passwordEncoder.encode(request.password()), Role.USER, OffsetDateTime.now(clock)));
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        User user = userRepository.saveAndFlush(new User(request.name().trim(), email,
+                passwordEncoder.encode(request.password()), Role.USER, now));
+        consents.recordRegistration(user.getId(), now);
         return new RegistrationResponse("User created successfully.", user.getId(), user.getName(),
                 user.getEmail(), user.getRole().name());
     }

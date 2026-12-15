@@ -1,0 +1,17 @@
+{
+  "links": {
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "label": "Rechtliches"
+  },
+  "updated": "Stand: {{date}}",
+  "translationNote": "Dies ist eine Übersetzung. Rechtsverbindlich ist die deutsche Fassung.",
+  "showGerman": "Deutsche Fassung anzeigen",
+  "showTranslation": "Übersetzung anzeigen",
+  "placeholderNote": "Markierte Stellen sind Platzhalter und müssen noch ausgefüllt werden.",
+  "register": {
+    "terms": "Ich akzeptiere die <terms>Nutzungsbedingungen</terms> und habe die <privacy>Datenschutzerklärung</privacy> gelesen.",
+    "health": "Ich willige ausdrücklich ein, dass BeBetter meine Gesundheits- und Körperdaten (z. B. Alter, Größe, Gewicht, Fortschrittsfotos, Trainings- und Ernährungsangaben) verarbeitet, um meinen Plan zu erstellen. Ich kann die Einwilligung jederzeit widerrufen, indem ich mein Konto lösche."
+  }
+}

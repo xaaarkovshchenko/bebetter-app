@@ -59,7 +59,7 @@ class AccountIntegrationTest {
         // "role":"ADMIN" im Request muss ignoriert werden
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("name", "Tester", "email", email,
-                                "password", PASSWORD, "role", "ADMIN"))))
+                                "password", PASSWORD, "role", "ADMIN", "acceptTerms", true, "healthConsent", true))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("USER"))
                 .andExpect(jsonPath("$.password").doesNotExist())
@@ -103,14 +103,41 @@ class AccountIntegrationTest {
         register(email);
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("name", "Tester",
-                                "email", email.toUpperCase(), "password", PASSWORD))))
+                                "email", email.toUpperCase(), "password", PASSWORD, "acceptTerms", true, "healthConsent", true))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("User already exists."));
     }
 
+    @Test void registrationStoresBothConsentsWithVersion() throws Exception {
+        String email = email();
+        register(email);
+        Long id = users.findByEmailIgnoreCase(email).orElseThrow().getId();
+        var rows = jdbc.queryForList("select art, version from nutzer_einwilligung where nutzer_id = ? order by art", id);
+        assertEquals(2, rows.size());
+        assertEquals("GESUNDHEITSDATEN", rows.get(0).get("art"));
+        assertEquals("NUTZUNG_DATENSCHUTZ", rows.get(1).get("art"));
+        assertEquals(1, ((Number) rows.get(0).get("version")).intValue());
+    }
+
+    @Test void registrationWithoutConsentsIsRejected() throws Exception {
+        String email = email();
+        mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("name", "Tester", "email", email,
+                                "password", PASSWORD, "acceptTerms", true, "healthConsent", false))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.healthConsent").isString())
+                .andExpect(jsonPath("$.errors.terms").doesNotExist());
+        mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("name", "Tester", "email", email, "password", PASSWORD))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.terms").isString())
+                .andExpect(jsonPath("$.errors.healthConsent").isString());
+        assertTrue(users.findByEmailIgnoreCase(email).isEmpty());
+    }
+
     @Test void weakPasswordHasFieldError() throws Exception {
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Tester\",\"email\":\"a@b.de\",\"password\":\"weak\"}"))
+                        .content("{\"name\":\"Tester\",\"email\":\"a@b.de\",\"password\":\"weak\",\"acceptTerms\":true,\"healthConsent\":true}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.password").isString());
     }

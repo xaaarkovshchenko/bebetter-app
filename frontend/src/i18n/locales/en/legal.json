@@ -1,0 +1,17 @@
+{
+  "links": {
+    "imprint": "Legal notice",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "label": "Legal"
+  },
+  "updated": "Last updated: {{date}}",
+  "translationNote": "This is a translation. The German version is legally binding.",
+  "showGerman": "Show German version",
+  "showTranslation": "Show translation",
+  "placeholderNote": "Highlighted parts are placeholders and still need to be filled in.",
+  "register": {
+    "terms": "I accept the <terms>terms of use</terms> and have read the <privacy>privacy policy</privacy>.",
+    "health": "I explicitly consent to BeBetter processing my health and body data (e.g. age, height, weight, progress photos, training and nutrition data) to create my plan. I can withdraw this consent at any time by deleting my account."
+  }
+}

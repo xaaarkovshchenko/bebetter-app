@@ -138,5 +138,7 @@
   "Allowed are 1 to 20 sets.": "Erlaubt sind 1 bis 20 Sätze.",
   "Too many attempts. Please try again in a few minutes.": "Zu viele Versuche. Bitte versuche es in ein paar Minuten erneut.",
   "The AI has reached its limit for today. Please try again tomorrow. You can still add food manually.": "Die KI hat ihr Tageslimit erreicht. Bitte versuche es morgen wieder. Du kannst Essen weiterhin von Hand eintragen.",
-  "The request is too large.": "Die Anfrage ist zu groß."
+  "The request is too large.": "Die Anfrage ist zu groß.",
+  "Please accept the terms of use and confirm that you have read the privacy policy.": "Bitte akzeptiere die Nutzungsbedingungen und bestätige, dass du die Datenschutzerklärung gelesen hast.",
+  "Please agree to the processing of your health data. Without it, BeBetter cannot create your plan.": "Bitte willige in die Verarbeitung deiner Gesundheitsdaten ein. Ohne sie kann BeBetter keinen Plan erstellen."
 }

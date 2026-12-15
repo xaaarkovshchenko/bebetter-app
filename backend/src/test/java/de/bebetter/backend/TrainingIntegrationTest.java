@@ -109,7 +109,7 @@ class TrainingIntegrationTest {
     JsonNode register(String name) throws Exception {
         String email = UUID.randomUUID() + "@example.org";
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON).content(
-                        json.writeValueAsString(Map.of("name", name, "email", email, "password", PASSWORD))))
+                        json.writeValueAsString(Map.of("name", name, "email", email, "password", PASSWORD, "acceptTerms", true, "healthConsent", true))))
                 .andExpect(status().isOk());
         return json.readTree(mvc.perform(post("/auth").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("email", email, "password", PASSWORD))))

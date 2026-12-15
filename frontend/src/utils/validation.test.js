@@ -5,6 +5,7 @@ import { loadDraft, saveDraft, clearDraft } from './onboardingDraft.js';
 // KI-Log Nr. 11
 const account = {
     name: 'Test', email: 'test@example.org', password: 'Secure123!', confirm: 'Secure123!',
+    acceptTerms: true, healthConsent: true,
 };
 const profile = {
     age: '23', gender: 'male', height: '180', weight: '78,5',
@@ -21,6 +22,13 @@ test('password confirmation and UTF-8 length', () => {
     assert.ok(registrationErrors({ ...account, confirm: 'different' }).confirm);
     const password = 'Ä'.repeat(36) + '1!'; // 38 Zeichen, aber 74 Byte
     assert.ok(registrationErrors({ ...account, password, confirm: password }).password);
+});
+
+test('both consents are required', () => {
+    const errors = registrationErrors({ ...account, acceptTerms: false, healthConsent: false });
+    assert.deepEqual(Object.keys(errors).sort(), ['healthConsent', 'terms']);
+    assert.ok(registrationErrors({ ...account, healthConsent: undefined }).healthConsent);
+    assert.equal(registrationErrors({ ...account, healthConsent: undefined }).terms, undefined);
 });
 
 test('missing uppercase, number or special character', () => {

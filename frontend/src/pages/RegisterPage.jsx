@@ -5,19 +5,23 @@ import { Lock, Mail, User } from 'lucide-react'
 import AuthField from '../components/AuthField.jsx'
 import FormErrors from '../components/FormErrors.jsx'
 import { NAME_MAX_LENGTH, passwordChecks, registrationErrors } from '../utils/validation.js'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { tMessage } from '../i18n/index.js'
 // KI-Log Nr. 9, 11
 export default function RegisterPage() {
   const navigate = useNavigate()
   const { t } = useTranslation('auth')
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', acceptTerms: false, healthConsent: false })
   const [fields, setFields] = useState({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
   function update(field) {
     return (event) => setForm({ ...form, [field]: event.target.value })
+  }
+
+  function toggle(field) {
+    return (event) => setForm({ ...form, [field]: event.target.checked })
   }
 
   async function handleSubmit(event) {
@@ -29,7 +33,8 @@ export default function RegisterPage() {
 
     setBusy(true)
     try {
-      await registerUser({ name: form.name.trim(), email: form.email.trim(), password: form.password })
+      await registerUser({ name: form.name.trim(), email: form.email.trim(), password: form.password,
+        acceptTerms: form.acceptTerms, healthConsent: form.healthConsent })
       navigate('/login', { state: { registered: true } })
     } catch (error) {
       setMessage(error.message)
@@ -66,6 +71,22 @@ export default function RegisterPage() {
           <AuthField label={t('common:fields.confirm')} icon={Lock} type="password" reveal value={form.confirm}
             onChange={update('confirm')} autoComplete="new-password" placeholder={t('register.confirmPlaceholder')}
             aria-invalid={Boolean(fields.confirm)} />
+          {/* Pflicht-Zustimmungen (nicht vorausgewählt); Links öffnen in neuem Tab, damit das Formular bleibt */}
+          <div className="consent-checks">
+            <label className="consent-check" aria-invalid={Boolean(fields.terms)}>
+              <input type="checkbox" checked={form.acceptTerms} onChange={toggle('acceptTerms')} />
+              <span>
+                <Trans t={t} i18nKey="legal:register.terms" components={{
+                  terms: <Link to="/nutzungsbedingungen" target="_blank" rel="noreferrer" />,
+                  privacy: <Link to="/datenschutz" target="_blank" rel="noreferrer" />,
+                }} />
+              </span>
+            </label>
+            <label className="consent-check" aria-invalid={Boolean(fields.healthConsent)}>
+              <input type="checkbox" checked={form.healthConsent} onChange={toggle('healthConsent')} />
+              <span>{t('legal:register.health')}</span>
+            </label>
+          </div>
           <button type="submit" className="btn-primary auth-submit">{busy ? t('register.busy') : t('register.submit')}</button>
         </fieldset>
       </form>
