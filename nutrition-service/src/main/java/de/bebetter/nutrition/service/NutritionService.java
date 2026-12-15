@@ -156,6 +156,7 @@ public class NutritionService {
         if (!store.tryUse(userId, day, USE_PLAN, props.plansPerDay()))
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
                     "You have used all " + props.plansPerDay() + " meal idea sets for today. Try again tomorrow.");
+        useGlobal(day);
 
         MealPlanRequest request = new MealPlanRequest(targets.daily(), slots(targets.daily(), prefs.mealsPerDay()),
                 targets.goal(), prefs.diet(), prefs.allergies(), InputGuard.dislikes(prefs.dislikes()),
@@ -173,6 +174,18 @@ public class NutritionService {
         meals = meals.stream().map(m -> m.withImage(images.find(m.imageQuery()))).toList();
         long id = store.savePlan(userId, day, targets.daily(), ai.modelName(), meals, OffsetDateTime.now(clock));
         return store.latestPlan(userId, day).filter(p -> p.id() == id).orElseThrow();
+    }
+
+    static final String GLOBAL_LIMIT_MESSAGE =
+            "The AI has reached its limit for today. Please try again tomorrow. You can still add food manually.";
+
+    /**
+     * Gemeinsames Tageslimit aller Nutzer. Erst nach dem Nutzerlimit geprüft, damit ein Nutzer über seinem
+     * Limit das gemeinsame nicht verbraucht. Scheitert es, wird die Transaktion samt Nutzerzähler zurückgerollt.
+     */
+    private void useGlobal(LocalDate day) {
+        if (!store.tryUseGlobal(day, props.aiRequestsPerDay()))
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, GLOBAL_LIMIT_MESSAGE);
     }
 
     /** Erlaubte Gramm-Angabe für ein Foto (optional) */
@@ -193,6 +206,7 @@ public class NutritionService {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
                     "You have used all " + props.photosPerDay() + " photo estimates for today. "
                             + "You can still add food manually.");
+        useGlobal(today());
         try {
             return ai.estimatePhoto(image, mime, grams);
         } catch (NotFoodException e) {

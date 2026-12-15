@@ -65,7 +65,9 @@ Lebensmittelnamen, typische Umlenkungsversuche („ignore“, „prompt“, „p
 
 ## Tageslimits
 Pro Nutzer und Tag (Europe/Berlin): `NUTRITION_PHOTOS_PER_DAY` (Standard 20) und `NUTRITION_PLANS_PER_DAY`
-(Standard 5). Ist das Gemini-Kontingent selbst erschöpft (HTTP 429), sieht der Nutzer „try again in a few minutes“. Die Seite zeigt, wie viele Anfragen heute noch übrig sind. Scheitert eine
+(Standard 5). Zusätzlich gilt ein gemeinsames Tageslimit aller Nutzer zusammen,
+`NUTRITION_AI_REQUESTS_PER_DAY` (Standard 300), damit viele (Fake-)Konten das Free-Tier-Kontingent nicht
+leerräumen können. Ist das Gemini-Kontingent selbst erschöpft (HTTP 429), sieht der Nutzer „try again in a few minutes“. Die Seite zeigt, wie viele Anfragen heute noch übrig sind. Scheitert eine
 Anfrage, zählt sie nicht.
 
 ## Umgebungsvariablen
