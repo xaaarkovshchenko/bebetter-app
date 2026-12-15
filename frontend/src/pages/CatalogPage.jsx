@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { tMessage } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loadCatalog } from '../api/plan.js';
+import { MuscleIcon } from '../components/MuscleChips.jsx';
 import { muscleGroupName } from '../utils/planSummary.js';
 import {
   EMPTY_FILTER, EQUIPMENT_LABELS, PANEL_KEYS, activeFilterCount, equipmentName, filterCatalog, groupByMuscle,
@@ -34,6 +35,12 @@ function CatalogCard({ item, open, reload }) {
 }
 
 // Übungskatalog mit Suche und Filtern
+// Muskelgruppe des Katalogs → Symbol (Farbe über data-muscle im CSS)
+const GROUP_ICON = {
+  quads: 'legs', glutes_hamstrings: 'legs', chest: 'chest', back: 'back',
+  shoulders: 'shoulders', biceps: 'arms', triceps: 'arms', core: 'core',
+};
+
 export default function CatalogPage() {
   const { authorized } = useAuth();
   const { t } = useTranslation('catalog');
@@ -112,7 +119,10 @@ export default function CatalogPage() {
       {items && shown.length === 0 && <p className="detail-empty">{t('noMatch')}</p>}
       {groupByMuscle(shown).map(([group, list]) => (
         <section key={group} className="catalog-group">
-          <h2>{muscleGroupName(group)}</h2>
+          <h2 className="catalog-group-title">
+            <span className="group-icon" data-muscle={GROUP_ICON[group] ?? 'all'}><MuscleIcon name={GROUP_ICON[group] ?? 'all'} /></span>
+            {muscleGroupName(group)}
+          </h2>
           <ul className="catalog-grid">
             {list.map(item => (
               <CatalogCard key={item.exerciseId} item={item} open={setSelected} reload={reload} />
