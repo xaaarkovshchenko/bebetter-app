@@ -22,4 +22,6 @@ nutrition:
   # Tageslimits pro Nutzer (Free Tier von Gemini ist begrenzt)
   plans-per-day: ${NUTRITION_PLANS_PER_DAY:5}
   photos-per-day: ${NUTRITION_PHOTOS_PER_DAY:20}
+  # Alle Nutzer zusammen (Pläne + Fotos): viele Fake-Konten können das Kontingent so nicht leerräumen
+  ai-requests-per-day: ${NUTRITION_AI_REQUESTS_PER_DAY:300}
   zone: Europe/Berlin

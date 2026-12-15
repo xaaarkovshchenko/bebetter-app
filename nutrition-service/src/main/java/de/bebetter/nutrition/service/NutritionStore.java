@@ -143,6 +143,15 @@ public class NutritionStore {
                 """).params(userId, day, kind, limit).query(Integer.class).optional().isPresent();
     }
 
+    /** Pseudo-Nutzer-ID der Zeile, die alle KI-Anfragen eines Tages zusammen zählt. */
+    static final long ALL_USERS = 0;
+    static final String ALL_KINDS = "all";
+
+    /** Zählt eine KI-Anfrage im gemeinsamen Tageslimit aller Nutzer (atomar). */
+    public boolean tryUseGlobal(LocalDate day, int limit) {
+        return tryUse(ALL_USERS, day, ALL_KINDS, limit);
+    }
+
     public int used(long userId, LocalDate day, String kind) {
         return db.sql("SELECT anzahl FROM ki_nutzung WHERE nutzer_id = ? AND datum = ? AND art = ?")
                 .params(userId, day, kind).query(Integer.class).optional().orElse(0);

@@ -11,3 +11,8 @@ training:
 
 exercise-media:
   enabled: false
+
+# Viele Tests melden sich von derselben Adresse an: IP-Grenzen hier hoch (eigene Tests in AttemptLimitIntegrationTest)
+limits:
+  login-per-ip-per-minute: 100000
+  registrations-per-ip-per-hour: 100000

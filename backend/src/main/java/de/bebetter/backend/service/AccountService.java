@@ -39,14 +39,20 @@ public class AccountService {
     private final PasswordEncoder passwords;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final de.bebetter.backend.security.AttemptLimiter limiter;
+    private final de.bebetter.backend.security.AttemptLimits limits;
 
     public AccountService(UserRepository users, ProfileRepository profiles, PasswordEncoder passwords,
-                          JdbcTemplate jdbc, Clock clock) {
+                          JdbcTemplate jdbc, Clock clock,
+                          de.bebetter.backend.security.AttemptLimiter limiter,
+                          de.bebetter.backend.security.AttemptLimits limits) {
         this.users = users;
         this.profiles = profiles;
         this.passwords = passwords;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.limiter = limiter;
+        this.limits = limits;
     }
 
     private User user(Long userId) {
@@ -57,8 +63,15 @@ public class AccountService {
         String value = password == null ? "" : password;
         if (value.isEmpty())
             throw new InvalidInputException(Map.of(field, "Please enter your current password."));
-        if (PasswordPolicy.exceedsByteLimit(value) || !passwords.matches(value, user.getPasswordHash()))
+        // Gegen Passwort-Raten mit einem gestohlenen Token (falsche Versuche je Nutzer begrenzen)
+        String failures = "password-fail:" + user.getId();
+        var window = de.bebetter.backend.security.AttemptLimits.FAILURE_WINDOW;
+        limiter.check(failures, limits.passwordFailuresPerUser(), window);
+        if (PasswordPolicy.exceedsByteLimit(value) || !passwords.matches(value, user.getPasswordHash())) {
+            limiter.record(failures, window);
             throw new InvalidInputException(Map.of(field, "The password is wrong."));
+        }
+        limiter.reset(failures);
     }
 
     @Transactional(readOnly = true)
