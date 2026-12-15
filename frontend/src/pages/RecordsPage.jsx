@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { ChevronRight, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { tMessage } from '../i18n/index.js';
 import { formatNumber, unitLabel } from '../utils/locale.js';
@@ -11,6 +11,7 @@ import { inCategory, matchesQuery, sortRecords } from '../utils/catalogFilter.js
 import MuscleChips from '../components/MuscleChips.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StillImage from '../components/StillImage.jsx';
+import RecordStatsModal from '../components/RecordStatsModal.jsx';
 
 const SORTS = ['most', 'recent', 'name'];
 
@@ -23,6 +24,7 @@ export default function RecordsPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('most');
+  const [selected, setSelected] = useState(null);   // Übung, deren Statistik offen ist
 
   useEffect(() => {
     let active = true;
@@ -69,23 +71,26 @@ export default function RecordsPage() {
         <p className="detail-empty">{t('catalog:noMatch')}</p>
       )}
       <ul className="records-grid">
-        {shown.map(r => <RecordCard key={r.exerciseId} record={r} />)}
+        {shown.map(r => <RecordCard key={r.exerciseId} record={r} open={() => setSelected(r)} />)}
       </ul>
+      {selected && <RecordStatsModal record={selected} close={() => setSelected(null)} />}
     </div>
   );
 }
 
 // Eine Übung: Bild, großer Rekord (Gewicht betont), darunter Zusatzinfos
-function RecordCard({ record: r }) {
+function RecordCard({ record: r, open }) {
   const { t } = useTranslation('records');
   const main = headlineRecord(r);
   const other = otherRecord(r);
   const weighted = main?.weight != null && r.loadType !== 'BODYWEIGHT';
   return (
-    <li className="record-card">
+    <li className="record-card is-clickable" onClick={open}>
       <StillImage url={r.imageUrl} />
       <div className="record-body">
-        <span className="records-name">{r.name || r.exerciseId}</span>
+        <button type="button" className="records-name records-name-btn" aria-label={t('openStats', { name: r.name || r.exerciseId })}>
+          {r.name || r.exerciseId}<ChevronRight size={18} aria-hidden="true" />
+        </button>
         <span className="catalog-meta">{muscleGroupName(r.muscleGroup)}
           {' · '}{t('trainings', { count: r.trainings })}</span>
         <div className="record-main" aria-label={t('recordLabel', { result: resultText(main, r.loadType) })}>

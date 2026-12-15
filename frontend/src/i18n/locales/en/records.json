@@ -21,5 +21,6 @@
     "heaviest": "Heaviest",
     "bestSet": "Best set"
   },
-  "last": "Last"
+  "last": "Last",
+  "openStats": "Open statistics for {{name}}"
 }

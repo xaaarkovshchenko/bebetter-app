@@ -44,6 +44,12 @@ const ICONS = {
   ),
 };
 
+// Symbol eines Muskelbereichs (chest, back, legs, shoulders, arms, core, all)
+export function MuscleIcon({ name }) {
+  const Icon = ICONS[name];
+  return Icon ? <Icon /> : null;
+}
+
 // Chips für die Muskelbereiche (Katalog und Bestleistungen)
 export default function MuscleChips({ value, onChange, counts }) {
   const { t } = useTranslation();

@@ -335,3 +335,78 @@ html[data-design="liquid-glass"] .bests-card .record-trophy { color: #ffd43b; }
 
 html[data-design="liquid-glass"] .bests-card .card-link { color: #ffd43b !important; }
 
+
+/* ======================================================================
+   Feinschliff
+   ====================================================================== */
+
+/* Aktive Chips: das Glas der Kapsel-Buttons überdeckte das Grün, der dunkle Text war unsichtbar */
+html[data-design="liquid-glass"] .muscle-chip.is-active,
+html[data-design="liquid-glass"] .option-chip.is-active,
+html[data-design="liquid-glass"] .range-picker button[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: linear-gradient(180deg, #c4ff5c 0%, #a3ff12 60%, #8fe60a 100%);
+  border-color: rgba(196, 255, 92, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 16px rgba(163, 255, 18, 0.25);
+}
+html[data-design="liquid-glass"] .sort-chip.is-active {
+  color: var(--color-accent);
+  background: rgba(163, 255, 18, 0.14);
+  border-color: rgba(163, 255, 18, 0.55);
+}
+
+/* Kacheln der Übungsseite: jede mit eigener Farbe (Symbol, Rahmen, leichte Tönung) */
+html[data-design="liquid-glass"] .ex-tile {
+  --tone: var(--c-train);
+  background: color-mix(in srgb, var(--tone) 12%, rgba(22, 32, 42, 0.42));
+  border-color: color-mix(in srgb, var(--tone) 38%, transparent);
+}
+html[data-design="liquid-glass"] .ex-tile span { color: color-mix(in srgb, var(--tone) 70%, #fff); }
+html[data-design="liquid-glass"] .ex-tile span svg { color: var(--tone); }
+html[data-design="liquid-glass"] .ex-tile:nth-child(1) { --tone: var(--c-train); }
+html[data-design="liquid-glass"] .ex-tile:nth-child(2) { --tone: var(--c-protein); }
+html[data-design="liquid-glass"] .ex-tile:nth-child(3) { --tone: #ffd43b; }
+html[data-design="liquid-glass"] .ex-tile:nth-child(4) { --tone: var(--c-fat); }
+html[data-design="liquid-glass"] .ex-tile:nth-child(5) { --tone: var(--c-weight); }
+
+/* Statistik-Kacheln (Veränderung, Verbrannt, Trainings) */
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(1) svg { color: var(--c-carbs); }
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(2) svg { color: var(--c-burn); }
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(3) svg { color: #ffd43b; }
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(1) { border-color: rgba(163, 255, 18, 0.3); }
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(2) { border-color: rgba(255, 93, 115, 0.35); }
+html[data-design="liquid-glass"] .stats-tiles li:nth-child(3) { border-color: rgba(255, 212, 59, 0.35); }
+
+/* Hinweis-Knöpfe und Beschriftungen besser lesbar */
+html[data-design="liquid-glass"] .hint-toggle > summary { color: var(--color-text); }
+
+/* Muskelgruppen-Symbole in der Farbe des Balkens */
+html[data-design="liquid-glass"] .muscle-list li:nth-child(1) .muscle-name svg { color: #ff6b8b; }
+html[data-design="liquid-glass"] .muscle-list li:nth-child(2) .muscle-name svg { color: #4dabff; }
+html[data-design="liquid-glass"] .muscle-list li:nth-child(3) .muscle-name svg { color: #34d399; }
+html[data-design="liquid-glass"] .muscle-list li:nth-child(4) .muscle-name svg { color: #ffb020; }
+html[data-design="liquid-glass"] .muscle-list li:nth-child(5) .muscle-name svg { color: #b388ff; }
+html[data-design="liquid-glass"] .muscle-list li:nth-child(6) .muscle-name svg { color: #22d3ee; }
+
+/* Große Lime-Knöpfe (Speichern, Foto aufnehmen): das Glas der Kapsel-Buttons überdeckte das Grün */
+html[data-design="liquid-glass"] .ex-entry .mark-toggle,
+html[data-design="liquid-glass"] .snap-button,
+html[data-design="liquid-glass"] .photo-capture .snap-library {
+  color: var(--color-on-accent);
+  background: linear-gradient(180deg, #c4ff5c 0%, #a3ff12 55%, #8fe60a 100%);
+  border-color: rgba(196, 255, 92, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 20px rgba(163, 255, 18, 0.28);
+}
+html[data-design="liquid-glass"] .ex-entry .mark-toggle:hover:not(:disabled) {
+  color: var(--color-on-accent);
+  background: linear-gradient(180deg, #d2ff7d 0%, #b9ff52 55%, #a3ff12 100%);
+}
+
+html[data-design="liquid-glass"] .records-name-btn {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 0;
+}
