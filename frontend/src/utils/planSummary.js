@@ -180,6 +180,13 @@ export function resultText(result, loadType) {
   return `${value} ${unitLabel('kg')} × ${result.reps}`;
 }
 
+/** Alle einzeln eingetragenen Sätze („60 kg × 8 · 60 kg × 7“); ohne Sätze der beste Satz. */
+export function setsText(result, loadType, sets = result?.sets) {
+  if (!result) return '';
+  if (!sets?.length) return resultText(result, loadType);
+  return sets.map(s => resultText(s, loadType)).join(' · ');
+}
+
 const MUSCLE_CODES = ['quads', 'glutes_hamstrings', 'chest', 'back', 'shoulders', 'biceps', 'triceps', 'core'];
 
 export function muscleGroupName(code) {

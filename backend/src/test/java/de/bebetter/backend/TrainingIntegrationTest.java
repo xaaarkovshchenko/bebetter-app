@@ -669,6 +669,105 @@ class TrainingIntegrationTest {
         mvc.perform(get("/records/calories")).andExpect(status().isBadRequest());
     }
 
+    // ---- Einzelne Sätze ----
+
+    JsonNode markSets(long s, long e, List<Map<String, Object>> sets) throws Exception {
+        var body = new LinkedHashMap<String, Object>();
+        body.put("sessionId", s);
+        body.put("planExerciseId", e);
+        body.put("done", true);
+        body.put("sets", sets);
+        return postMark(body);
+    }
+
+    static Map<String, Object> set(Object weight, int reps) {
+        var m = new LinkedHashMap<String, Object>();
+        m.put("weight", weight);
+        m.put("reps", reps);
+        return m;
+    }
+
+    @Test void singleSetsStoreBestSetAndCountForCaloriesRecordsAndVolume() throws Exception {
+        long e = planExercise(0, 2);   // leg_press, 2 Sätze geplant
+        // erst falsch, dann korrigiert: alte Sätze werden ersetzt, keine Dubletten
+        markSets(session, e, List.of(set(40, 10), set(40, 10)));
+        var result = markSets(session, e, List.of(set(50, 10), set(55, 8), set(57.5, 5)));
+        // bester Satz nach Gewicht × (1 + Wdh ÷ 30): 55 × 8 (2090) vor 57,5 × 5 (2012,5) und 50 × 10 (2000)
+        assertEquals(55.0, result.get("weight").asDouble());
+        assertEquals(8, result.get("reps").asInt());
+        assertEquals(3, count("SELECT COUNT(*) FROM trainingssatz s JOIN trainingsergebnis r ON r.id = s.ergebnis_id "
+                + "WHERE r.plan_uebung_id = ?", e));
+
+        var ex = exerciseOf(0, 2);
+        assertEquals(3, ex.get("result").get("sets").size());
+        assertEquals(57.5, ex.get("result").get("sets").get(2).get("weight").asDouble());
+        assertEquals(3, ex.get("result").get("sets").get(2).get("number").asInt());
+        assertEquals(55.0, ex.get("best").get("weight").asDouble());
+        // 5,0 MET × 78,5 kg × (23 Wdh × 3 s + 3 × 90 s) = 37 kcal (statt Plan 2 Sätze × bester Satz)
+        assertEquals(37, ex.get("kcal").asInt());
+
+        var history = json.readTree(mvc.perform(get("/records/history/leg_press?weeks=4")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        var point = history.get("points").get(0);
+        assertEquals(3, point.get("sets").asInt());
+        assertEquals(3, point.get("loggedSets").size());
+        assertEquals(37, point.get("kcal").asInt());
+        assertEquals(69.7, point.get("value").asDouble(), 0.001);   // 55 × (1 + 8 ÷ 30)
+
+        var days = json.readTree(mvc.perform(get("/records/calories?days=1")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(37, days.get(0).get("kcal").asInt());
+
+        // Volumen = Summe Gewicht × Wdh. je Satz: 500 + 440 + 287,5
+        assertEquals(1228, summary().get("volumeKg").asInt());
+
+        // Schwerster Satz kann ein anderer als der beste sein
+        var records = json.readTree(mvc.perform(get("/records").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode leg = null;
+        for (var r : records) if (r.get("exerciseId").asText().equals("leg_press")) leg = r;
+        assertNotNull(leg);
+        assertEquals(57.5, leg.get("heaviest").get("weight").asDouble());
+        assertEquals(55.0, leg.get("best").get("weight").asDouble());
+        assertEquals(1, leg.get("trainings").asInt());
+
+        // Wechsel auf „nur bester Satz“: Sätze werden entfernt, Kalorien wieder nach Plan
+        mark(session, e, true, 50, 10);
+        assertEquals(0, count("SELECT COUNT(*) FROM trainingssatz"
+                + " s JOIN trainingsergebnis r ON r.id = s.ergebnis_id WHERE r.plan_uebung_id = ?", e));
+        ex = exerciseOf(0, 2);
+        assertEquals(0, ex.get("result").get("sets").size());
+        assertEquals(26, ex.get("kcal").asInt());
+    }
+
+    @Test void singleSetsForBodyweightIgnoreWeight() throws Exception {
+        long e = planExercise(0, 4);   // push_up
+        var result = markSets(session, e, List.of(set(20, 12), set(null, 15), set(null, 9)));
+        assertTrue(result.get("weight").isNull());
+        assertEquals(15, result.get("reps").asInt());
+        var sets = exerciseOf(0, 4).get("result").get("sets");
+        assertEquals(3, sets.size());
+        assertTrue(sets.get(0).get("weight").isNull());
+    }
+
+    @Test void invalidSetsDoNotWrite() throws Exception {
+        long e = planExercise(0, 2);
+        for (var bad : List.of(List.of(set(50, 10), set(null, 8)), List.of(set(50, 0)),
+                java.util.Collections.nCopies(21, set(50, 10)))) {
+            var body = new LinkedHashMap<String, Object>();
+            body.put("sessionId", session);
+            body.put("planExerciseId", e);
+            body.put("sets", bad);
+            mvc.perform(post("/marks").header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
+                    .andExpect(status().isBadRequest());
+        }
+        assertEquals(0, count("SELECT COUNT(*) FROM trainingsergebnis WHERE plan_uebung_id = ?", e));
+        assertEquals(0, count("SELECT COUNT(*) FROM markierung WHERE plan_uebung_id = ?", e));
+    }
+
     // ---- Alternative ----
 
     @Test void alternativesHaveSameMuscleGroupAndSwapRecalculates() throws Exception {

@@ -46,11 +46,28 @@ public class ResultService {
     public ExerciseResult save(Long userId, PlanExercise exercise, LocalDate trainingDate,
                                BigDecimal weight, int reps, boolean targetMet,
                                boolean allSetsTop) {
+        return save(userId, exercise, trainingDate, weight, reps, targetMet, allSetsTop, List.of());
+    }
+
+    /**
+     * Wie oben, zusätzlich mit allen Sätzen einzeln (leer = nur der beste Satz; vorher einzeln
+     * gespeicherte Sätze werden dann entfernt, damit Verlauf und Ergebnis zusammenpassen).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public ExerciseResult save(Long userId, PlanExercise exercise, LocalDate trainingDate,
+                               BigDecimal weight, int reps, boolean targetMet,
+                               boolean allSetsTop, List<ExerciseResult.SetValue> sets) {
         var now = time.now();
         var result = results.findByPlanExerciseId(exercise.getId())
                 .orElseGet(() -> new ExerciseResult(userId, exercise.getExerciseId(),
                         exercise.getId(), now));
         result.update(trainingDate, weight, reps, targetMet, allSetsTop, now);
+        if (!result.getSets().isEmpty()) {
+            // Alte Sätze zuerst löschen, dann neue anlegen (Satznummer ist je Ergebnis eindeutig)
+            result.replaceSets(List.of());
+            result = results.saveAndFlush(result);
+        }
+        result.replaceSets(sets);
         result = results.saveAndFlush(result);
         recompute(userId, exercise.getExerciseId());
         return result;

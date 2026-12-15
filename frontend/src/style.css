@@ -1480,6 +1480,8 @@ span.alternative-thumb { background: var(--color-border); }
 .ex-trend.is-up { color: var(--color-accent); }
 .ex-trend.is-down { color: var(--color-faint); }
 .ex-today { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--color-accent); }
+.ex-entry .ex-today { flex-wrap: nowrap; align-items: flex-start; }
+.ex-entry .ex-today svg { flex: none; margin-top: 2px; }
 .ex-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; font-size: 0.72rem; font-weight: 700; color: var(--color-on-accent); background: var(--color-accent); border-radius: 999px; }
 .ex-card .mark-state { margin-top: 2px; font-size: 0.85rem; }
 .ex-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 8px 0 0; }
@@ -1501,6 +1503,28 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
 .result-inputs .stepper input { flex: 1; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0 4px; font-size: 1.2rem; font-weight: 700; text-align: center; background: transparent; border: 0; border-radius: 0; }
 .stepper:has(input[aria-invalid="true"]) { border-color: var(--color-error); }
 .stepper:focus-within { border-color: var(--color-accent); }
+
+/* Einzelne Sätze: Nummer zum Abhaken, Gewicht und Wiederholungen je Zeile */
+.set-mode { margin: 0; }
+.set-list { display: grid; gap: var(--space-2); min-width: 0; }
+.set-list ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.set-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.set-row.is-bodyweight { grid-template-columns: 44px minmax(0, 1fr); }
+.set-head { font-size: 0.75rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.set-head span:first-child { text-align: center; }
+.set-field { display: block; min-width: 0; }
+.stepper--compact { height: 44px; margin-top: 0; }
+.stepper--compact button { width: 36px; }
+.stepper--compact input { flex: 1; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0 2px; font-size: 1.05rem; font-weight: 700; text-align: center; background: transparent; border: 0; border-radius: 0; }
+.set-tick { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; font-weight: 700; color: var(--color-muted); background: transparent; border: 2px solid var(--color-border-strong); border-radius: 50%; cursor: pointer; }
+.set-tick:hover { border-color: var(--color-accent); color: var(--color-text); }
+.set-tick[aria-pressed="true"] { color: var(--color-on-accent); background: var(--color-accent); border-color: var(--color-accent); }
+.set-row:not(.is-done) .stepper--compact { opacity: 0.75; }
+.set-error { grid-column: 1 / -1; margin: 0; }
+.set-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.set-actions .muscle-chip { display: inline-flex; align-items: center; gap: 4px; }
+.set-best { margin: 0; font-size: 0.88rem; color: var(--color-muted); }
+.stats-sets { overflow-wrap: anywhere; }
 
 /* Übungsseite (eine Übung einer Einheit) */
 .exercise-page { display: grid; gap: var(--space-4); }

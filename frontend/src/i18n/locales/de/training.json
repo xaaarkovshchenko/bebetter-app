@@ -196,5 +196,22 @@
     "none": "Keine passende Übung gefunden.",
     "use": "Hinzufügen",
     "more": "Die ersten {{count}} werden angezeigt. Suche, um die Liste einzugrenzen."
+  },
+  "sets": {
+    "modeLabel": "Wie möchtest du eintragen?",
+    "modeBest": "Nur bester Satz",
+    "modeEach": "Jeder Satz",
+    "set": "Satz",
+    "setLabel": "Satz {{n}}",
+    "tick": "Satz {{n}}: als erledigt abhaken",
+    "untick": "Satz {{n}}: erledigt, tippen zum Rückgängigmachen",
+    "weightOf": "Satz {{n}}: {{label}}",
+    "repsOf": "Satz {{n}}: Wiederholungen",
+    "add": "Satz hinzufügen",
+    "removeLast": "Satz entfernen",
+    "best": "Bester Satz: {{result}}. Er zählt für Rekorde und dein nächstes Gewicht.",
+    "tickHint": "Hake jeden Satz ab, den du gemacht hast. Gespeichert werden nur abgehakte Sätze.",
+    "count_one": "{{count}} Satz",
+    "count_other": "{{count}} Sätze"
   }
 }
