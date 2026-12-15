@@ -17,6 +17,7 @@ import {
   nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName, weekdayShort,
 } from '../utils/planSummary.js';
 import { MUSCLE_CATEGORIES } from '../utils/catalogFilter.js';
+import { MuscleIcon } from '../components/MuscleChips.jsx';
 import nextImage from '../assets/dashboard-next.webp';
 // KI-Log Nr. 13
 
@@ -520,7 +521,7 @@ function MuscleGroups({ plan }) {
       <ul className="muscle-list">
         {rows.map(r => (
           <li key={r.key}>
-            <span className="muscle-name">{t(`common:category.${r.key}`)}</span>
+            <span className="muscle-name"><MuscleIcon name={r.key} />{t(`common:category.${r.key}`)}</span>
             <Bar value={r.done} max={r.planned} />
             <span className="muscle-value">{r.planned ? `${r.done}/${r.planned}` : '–'}</span>
           </li>

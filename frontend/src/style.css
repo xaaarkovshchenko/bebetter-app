@@ -884,7 +884,7 @@ a.day--today:hover { border-color: var(--color-accent-hover); }
 
 /* Muskelgruppen */
 .muscle-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-6); }
-.muscle-list li { display: grid; grid-template-columns: 80px minmax(0, 1fr) 3.5em; align-items: center; gap: var(--space-3); }
+.muscle-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 3.5em; align-items: center; gap: var(--space-3); }
 .muscle-name { font-size: 0.9rem; }
 .muscle-value { font-size: 0.9rem; font-weight: 600; text-align: right; }
 
@@ -1560,7 +1560,7 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
 }
 @media (min-width: 960px) {
   .ex-layout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
-  .ex-entry { position: sticky; top: var(--space-4); grid-row: 1 / span 2; grid-column: 2; }
+  .ex-entry { position: sticky; top: var(--space-4); margin-top: 72px; grid-row: 1 / span 2; grid-column: 2; }
   .ex-more { grid-column: 1; }
   .ex-media-row { grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); }
 }
@@ -1615,7 +1615,7 @@ button.ex-pill:hover { color: var(--color-text); border-color: var(--color-muted
 .avatar-button:hover .profile-avatar { box-shadow: 0 0 0 3px var(--color-accent-muted); }
 .profile-avatar { display: grid; place-items: center; overflow: hidden; font-weight: 700; color: var(--color-on-accent); background: var(--color-accent); border: 3px solid var(--color-accent); border-radius: 50%; }
 .profile-avatar img, .profile-avatar svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-.avatar-edit { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 30px; height: 30px; color: var(--color-text); background: var(--color-surface-raised); border: 1px solid var(--color-border-strong); border-radius: 50%; }
+.avatar-edit { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 32px; height: 32px; color: var(--color-on-accent); background: var(--color-accent); border: 2px solid var(--color-bg); border-radius: 50%; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
 .profile-name { flex: 1; min-width: 0; }
 .profile-name .dash-sub { color: var(--color-muted); font-size: 0.95rem; }
 .profile-settings { margin-left: auto; }
@@ -1802,3 +1802,14 @@ html:not([lang="en"]) :is(.ex-name, .exercise-name, .modal-head h2, .modal-facts
   .ex-pill--remove .ex-pill-label { display: none; }
   .ex-pill--remove { width: 34px; padding: 0; justify-content: center; }
 }
+
+/* Muskelgruppen mit Symbol (Startseite) */
+.muscle-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.muscle-name svg { flex: none; width: 18px; height: 18px; color: var(--color-muted); }
+
+/* Bestleistungen: ganze Karte öffnet die Statistik der Übung */
+.record-card.is-clickable { cursor: pointer; }
+.records-name-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 0; padding: 0; text-align: left; color: inherit; font: inherit; font-weight: 700; background: transparent; border: 0; box-shadow: none; }
+.records-name-btn svg { flex: none; color: var(--color-muted); }
+.record-card.is-clickable:hover .records-name-btn svg { color: var(--color-accent); }
+.stats-modal { width: min(94vw, 560px); }
