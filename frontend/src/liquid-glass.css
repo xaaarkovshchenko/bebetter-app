@@ -416,3 +416,30 @@ html[data-design="liquid-glass"] .dashboard .link-button.snap-button,
 html[data-design="liquid-glass"] .dashboard .link-button.snap-button:hover {
   color: #fff;
 }
+
+/* Profil-Kacheln */
+html[data-design="liquid-glass"] .top-records-card .card-title > svg { color: #ffcf4a; }
+html[data-design="liquid-glass"] .spark polyline { stroke: #ffcf4a; filter: drop-shadow(0 0 5px rgba(255, 207, 74, 0.5)); }
+html[data-design="liquid-glass"] .spark circle { fill: #ffcf4a; }
+html[data-design="liquid-glass"] .top-value { color: #ffcf4a; }
+html[data-design="liquid-glass"] .calendar-card .card-title > svg,
+html[data-design="liquid-glass"] .goal-card .card-title > svg { color: var(--c-train); }
+html[data-design="liquid-glass"] .calendar-cell.is-on { background: linear-gradient(135deg, var(--c-train), var(--c-train-2)); box-shadow: 0 0 8px rgba(179, 136, 255, 0.45); }
+html[data-design="liquid-glass"] .calendar-cell { background: rgba(255, 255, 255, 0.07); }
+html[data-design="liquid-glass"] .streak-pair .is-active svg { color: var(--c-kcal); }
+html[data-design="liquid-glass"] .streak-pair li:nth-child(2) svg { color: #ffcf4a; }
+html[data-design="liquid-glass"] .streak-pair li:nth-child(3) svg { color: var(--c-train); }
+html[data-design="liquid-glass"] .goal-ring .ring-value { stroke: var(--c-train); }
+html[data-design="liquid-glass"] .goal-dots .is-on { background: var(--c-train); box-shadow: 0 0 6px rgba(179, 136, 255, 0.5); }
+html[data-design="liquid-glass"] .goal-dots .is-open { border-color: var(--c-train); }
+html[data-design="liquid-glass"] .balance-card .card-title > svg { color: var(--c-burn); }
+html[data-design="liquid-glass"] .balance-track::before { background: rgba(255, 255, 255, 0.08); }
+html[data-design="liquid-glass"] .balance-list li:nth-child(1) { --m: #ff6fae; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(2) { --m: #4dabff; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(3) { --m: #a3ff12; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(4) { --m: #ffb020; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(5) { --m: #b388ff; }
+html[data-design="liquid-glass"] .balance-list li:nth-child(6) { --m: #22d3ee; }
+html[data-design="liquid-glass"] .balance-track > span { background: var(--m); box-shadow: 0 0 10px color-mix(in srgb, var(--m) 45%, transparent); }
+html[data-design="liquid-glass"] .food-card .card-title > svg { color: var(--c-kcal); }
+html[data-design="liquid-glass"] .food-ring .ring-center strong { color: var(--c-kcal); }

@@ -9,8 +9,16 @@
     "another": "Tippen, um ein anderes zu wählen.",
     "pickOurs": "Oder nimm einen von unseren",
     "suggested": "Vorgeschlagene Avatare",
-    "presets": { "flame": "Flamme", "dumbbell": "Hantel", "bolt": "Blitz", "mountain": "Berg", "leaf": "Blatt",
-      "heart": "Herz", "kettlebell": "Kettlebell", "runner": "Läufer" }
+    "presets": {
+      "flame": "Flamme",
+      "dumbbell": "Hantel",
+      "bolt": "Blitz",
+      "mountain": "Berg",
+      "leaf": "Blatt",
+      "heart": "Herz",
+      "kettlebell": "Kettlebell",
+      "runner": "Läufer"
+    }
   },
   "weight": {
     "title": "Körpergewicht",
@@ -32,9 +40,22 @@
     "emptyText": "Trag dein Gewicht regelmäßig ein, um hier deinen Verlauf zu sehen.",
     "noEntries": "Keine Einträge in diesem Zeitraum.",
     "range": "Zeitraum",
-    "rangeChip": { "8w": "8 W", "3m": "3 M", "1y": "1 J", "all": "Alle" },
-    "rangeText": { "8w": "in 8 Wochen", "3m": "in 3 Monaten", "1y": "in 1 Jahr", "all": "insgesamt" },
-    "goalName": { "fat_loss": "Fettabbau", "muscle_gain": "Muskelaufbau" },
+    "rangeChip": {
+      "8w": "8 W",
+      "3m": "3 M",
+      "1y": "1 J",
+      "all": "Alle"
+    },
+    "rangeText": {
+      "8w": "in 8 Wochen",
+      "3m": "in 3 Monaten",
+      "1y": "in 1 Jahr",
+      "all": "insgesamt"
+    },
+    "goalName": {
+      "fat_loss": "Fettabbau",
+      "muscle_gain": "Muskelaufbau"
+    },
     "colorNote": {
       "good": "Grün, weil dein Ziel {{goal}} ist. Ein neuer Eintrag aktualisiert auch dein Profilgewicht.",
       "bad": "Rot, weil dein Ziel {{goal}} ist. Ein neuer Eintrag aktualisiert auch dein Profilgewicht.",
@@ -101,5 +122,51 @@
   "design": {
     "title": "Design",
     "active": "Aktiv"
+  },
+  "insights": {
+    "records": {
+      "title": "Rekorde",
+      "all": "Alle Rekorde",
+      "since": "Bestwert seit {{date}}",
+      "empty": "Rekorde erscheinen, sobald du eine Übung mit Gewicht zweimal eingetragen hast.",
+      "note": "Dieselben 3 Übungen wie im Kraftverlauf auf Start. Rechts der beste echte Satz (wie auf der Rekorde-Seite), die Linie zeigt den besten Satz je Woche der letzten 12 Wochen."
+    },
+    "consistency": {
+      "title": "Regelmäßigkeit",
+      "range": "12 Wochen",
+      "label": "{{count}} Trainingstage in den letzten 12 Wochen",
+      "current": "Aktuelle Serie",
+      "days": "Trainingstage",
+      "note": "Ein Tag zählt, sobald du mindestens ein Ergebnis eingetragen hast. Serie = Wochen in Folge, in denen alle geplanten Trainings gemacht wurden, gleiche Zahl wie auf Start.",
+      "empty": "Noch keine Trainingstage. Jeder Tag mit einem Ergebnis wird hier lila."
+    },
+    "goal": {
+      "title": "Wochenziel",
+      "weeks": "Wochen",
+      "ring": "Wochenziel in {{done}} von {{total}} Wochen erreicht",
+      "now": "Diese Woche: {{done}} von {{total}} Trainings",
+      "note": "Ziel erreicht = alle geplanten Trainings der Woche gemacht. Die laufende Woche zählt erst, wenn sie voll ist (gleiche Regel wie die Serie).",
+      "empty": "Noch keine Woche abgeschlossen. Diese Woche sind {{total}} Trainings geplant, danach siehst du hier, wie oft du dein Ziel erreichst."
+    },
+    "balance": {
+      "title": "Muskel-Balance",
+      "range": "4 Wochen",
+      "note": "Eingetragene von geplanten Sätzen je Körperteil in den letzten 4 Wochen, gezählt wie die Karte Muskelgruppen auf Start (dort nur diese Woche).",
+      "empty": "Erscheint nach deinem ersten Training: wie viele Sätze du je Körperteil gemacht hast."
+    },
+    "food": {
+      "title": "Ernährung",
+      "range": "30 Tage",
+      "empty": "Noch keine Mahlzeiten eingetragen. Der Schnitt erscheint nach dem ersten Eintrag.",
+      "avg": "Ø kcal/Tag",
+      "ring": "Durchschnitt {{kcal}} kcal pro Tag",
+      "protein": "Eiweiß",
+      "carbs": "Kohlenhydrate",
+      "fat": "Fett",
+      "logged": "{{count}} von {{total}} Tagen eingetragen",
+      "goal": "Ziel heute {{kcal}} kcal",
+      "today": "Heute auf Start",
+      "note": "Schnitt nur über Tage mit Einträgen, leere Tage zählen nicht als 0. Der Ring zeigt den Anteil der Makros an den Kalorien."
+    }
   }
 }

@@ -15,6 +15,9 @@ import StillImage from '../components/StillImage.jsx';
 import Hint from '../components/Hint.jsx';
 import { BodyWeightCard, DesignCard, ProgressPhotosCard } from '../components/BodyCards.jsx';
 import { loadPhotos, loadWeights } from '../api/body.js';
+import { loadProgress, loadRecords } from '../api/plan.js';
+import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
+import { ConsistencyCard, MuscleBalanceCard, NutritionTrendCard, TopRecordsCard, WeekGoalCard } from '../components/ProfileInsights.jsx';
 // KI-Log Nr. 17
 
 const longDate = iso => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -67,10 +70,6 @@ function TrainingNumbers({ state, units }) {
       ) : (
         <ul className="stat-tiles">
           <li><strong>{s.trainings}</strong><span>{t('numbers.trainings', { count: s.trainings })}</span></li>
-          <li>
-            <strong>{t('numbers.streakValue', { count: s.longestStreak })}</strong><span>{t('numbers.longestStreak')}</span>
-            <Link className="card-link" to="/home">{t('numbers.currentOnHome')}<ChevronRight size={14} aria-hidden="true" /></Link>
-          </li>
           <li><strong>{s.weeksWithBeBetter}</strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
           <li><strong>{formatVolume(s.volumeKg, units)}</strong><span>{t('numbers.volume')}</span></li>
         </ul>
@@ -146,6 +145,10 @@ export default function ProfilePage() {
   const [summary] = useLoad(() => loadTrainingSummary(authorized), [user.userId]);
   const [weights, setWeights] = useLoad(() => loadWeights(authorized), [user.userId]);
   const [photos, setPhotos] = useLoad(() => loadPhotos(authorized), [user.userId]);
+  const [progress] = useLoad(() => loadProgress(authorized, 12), [user.userId]);   // wie Startseite
+  const [records] = useLoad(() => loadRecords(authorized), [user.userId]);
+  const [foodHistory] = useLoad(() => loadNutritionHistory(authorized, 30), [user.userId]);
+  const [foodToday] = useLoad(() => loadToday(authorized), [user.userId]);
   const [dialog, setDialog] = useState(null); // 'avatar' | 'edit'
   const [notice, setNotice] = useState('');
   const units = account.data?.units ?? 'kg';
@@ -189,7 +192,12 @@ export default function ProfilePage() {
           loadProfile(authorized).then(setProfile).catch(() => {});   // Profilgewicht folgt dem Eintrag von heute
         }} />
       <ProgressPhotosCard state={photos} setData={setPhotos} />
+      <TopRecordsCard progress={progress} records={records} />
+      <WeekGoalCard progress={progress} />
+      <ConsistencyCard progress={progress} summary={summary} />
+      <NutritionTrendCard history={foodHistory} today={foodToday} />
       <TrainingNumbers state={summary} units={units} />
+      <MuscleBalanceCard progress={progress} />
       <MyData state={profile} edit={() => setDialog('edit')} />
       {account.data && <DesignCard design={account.data.design} setAccount={setAccount} />}
 

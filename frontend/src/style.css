@@ -1830,3 +1830,69 @@ html:not([lang="en"]) :is(.ex-name, .exercise-name, .modal-head h2, .modal-facts
 .records-name-btn svg { flex: none; color: var(--color-muted); }
 .record-card.is-clickable:hover .records-name-btn svg { color: var(--color-accent); }
 .stats-modal { width: min(94vw, 560px); }
+
+/* ---------- Profil-Kacheln (Rekorde, Regelmäßigkeit, Wochenziel, Muskel-Balance, Ernährung) ---------- */
+.insight-card .card-title .card-link { margin-left: auto; font-size: 0.85rem; }
+.top-records { display: grid; gap: var(--space-2); }
+.top-records li { display: grid; grid-template-columns: 28px minmax(0, 1fr) 120px auto; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.top-rank { display: grid; place-items: center; width: 28px; height: 28px; font-weight: 700; border-radius: 50%; color: #1a1300; background: #ffcf4a; }
+.top-records li:nth-child(2) .top-rank { background: #d8dee6; }
+.top-records li:nth-child(3) .top-rank { background: #e0a36b; }
+.top-name { display: grid; font-weight: 600; min-width: 0; }
+.top-name small { font-weight: 400; font-size: 0.78rem; color: var(--color-muted); }
+.top-value { font-size: 1.05rem; white-space: nowrap; text-align: right; }
+.spark polyline { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--color-accent); }
+.calendar-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
+.calendar { display: grid; grid-template-columns: 26px repeat(12, 18px); gap: 4px; font-size: 0.72rem; color: var(--color-muted); }
+.calendar-row { display: contents; }
+.calendar-month { white-space: nowrap; overflow: visible; }
+.calendar-cell { width: 18px; height: 18px; border-radius: 5px; background: var(--color-border); }
+.calendar-cell.is-on { background: var(--color-accent); }
+.calendar-cell.is-future { background: transparent; border: 1px dashed var(--color-border); }
+.calendar-cell.is-today { outline: 2px solid var(--color-text); outline-offset: 1px; }
+.streak-pair { display: grid; gap: var(--space-2); flex: 1; min-width: 180px; }
+.streak-pair li { display: grid; grid-template-columns: 26px auto 1fr; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.streak-pair strong { font-size: 1.15rem; }
+.streak-pair span { font-size: 0.82rem; color: var(--color-muted); }
+.goal-body, .food-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
+.goal-ring .ring-center strong, .food-ring .ring-center strong { font-size: 1.35rem; }
+.goal-dots { display: flex; gap: 6px; margin-bottom: var(--space-3); }
+.goal-dots li { width: 14px; height: 14px; border-radius: 50%; background: var(--color-border); }
+.goal-dots .is-on { background: var(--color-accent); }
+.goal-dots .is-off { background: transparent; border: 2px solid var(--color-border); }
+.goal-dots .is-open { background: transparent; border: 2px dashed var(--color-accent); }
+.goal-now { font-weight: 600; }
+.balance-list { display: grid; gap: var(--space-3); }
+.balance-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 3.5em; align-items: center; gap: var(--space-3); }
+.balance-track { position: relative; display: block; height: 10px; border-radius: 999px; }
+.balance-track::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--planned); background: var(--color-border); border-radius: inherit; }
+.balance-track > span { position: absolute; inset: 0 auto 0 0; width: var(--value); background: var(--color-accent); border-radius: inherit; }
+.ring-part { fill: none; stroke-linecap: butt; }
+.ring-part--protein { stroke: #4dabff; } .ring-part--carbs { stroke: #a3ff12; } .ring-part--fat { stroke: #ff6fae; }
+.food-macros { display: grid; gap: var(--space-2); flex: 1; min-width: 170px; }
+.food-macros li { display: grid; grid-template-columns: 1fr auto 3em; align-items: baseline; gap: var(--space-2); padding-left: var(--space-3); border-left: 3px solid; }
+.food-macro--protein { border-color: #4dabff; } .food-macro--carbs { border-color: #a3ff12; } .food-macro--fat { border-color: #ff6fae; }
+.food-macros small { color: var(--color-muted); text-align: right; }
+.food-meta { margin-top: var(--space-3); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+@media (min-width: 1100px) {
+  .top-records-card, .calendar-card { grid-column: span 7; }
+  .goal-card, .food-card, .balance-card { grid-column: span 5; }
+}
+@media (max-width: 599px) {
+  .top-records li { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .top-records .spark { grid-row: 2; grid-column: 2 / -1; width: 100%; }
+  .top-records .top-value { grid-row: 1; grid-column: 3; }
+  .calendar { grid-template-columns: 24px repeat(12, minmax(0, 1fr)); }
+  .calendar-cell { width: auto; aspect-ratio: 1; height: auto; }
+  .calendar-body { display: grid; }
+  .balance-list li { grid-template-columns: 96px minmax(0, 1fr) 3em; }
+}
+@media (min-width: 600px) { .numbers-card .stat-tiles:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.goal-body > div { display: grid; gap: var(--space-3); }
+.goal-dots { margin: 0; flex-wrap: wrap; }
+.goal-now { margin: 0; }
+@media (min-width: 1100px) { .profile-page .data-card { grid-column: 1 / -1; } }
+.calendar-empty { flex-basis: 100%; margin: 0; }
