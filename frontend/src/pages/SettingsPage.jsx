@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, Download, KeyRound, Languages, Scale, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, Bot, Download, KeyRound, Languages, Trash2, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage, tMessage } from '../i18n/index.js';
-import { LANGUAGES, formatDate, unitLabel } from '../utils/locale.js';
+import { LANGUAGES, formatDate } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   changePassword, checkPassword, deleteAccount, exportAccount, loadAccount, updateAccount, updateSettings,
@@ -25,28 +25,6 @@ function Section({ icon: Icon, title, className = '', children }) {
   );
 }
 
-function Units({ account, setAccount }) {
-  const { authorized } = useAuth();
-  const { t } = useTranslation('settings');
-  const [error, setError] = useState('');
-  async function choose(units) {
-    setError('');
-    try { setAccount(await updateSettings(authorized, { units })); } catch (e) { setError(e.message); }
-  }
-  return (
-    <Section icon={Scale} title={t('units.title')} className="settings-half">
-      <p className="dash-muted">{t('units.text')}</p>
-      <div className="option-chips" role="group" aria-label={t('units.title')}>
-        {['kg', 'lb'].map(u => (
-          <button key={u} type="button" className={`option-chip${account.units === u ? ' is-active' : ''}`}
-            aria-pressed={account.units === u} onClick={() => choose(u)}>{unitLabel(u)}</button>
-        ))}
-      </div>
-      {error && <p role="alert">{tMessage(error)}</p>}
-    </Section>
-  );
-}
-
 // Sprache der App: sofort umschalten und im Konto speichern (gilt dann auf jedem Gerät)
 function Language({ account, setAccount }) {
   const { authorized } = useAuth();
@@ -58,7 +36,7 @@ function Language({ account, setAccount }) {
     try { setAccount(await updateSettings(authorized, { language })); } catch (e) { setError(e.message); }
   }
   return (
-    <Section icon={Languages} title={t('language.title')} className="settings-half">
+    <Section icon={Languages} title={t('language.title')} className="settings-full">
       <p className="dash-muted">{t('language.text')}</p>
       <div className="option-chips" role="group" aria-label={t('language.title')}>
         {LANGUAGES.map(l => (
@@ -298,7 +276,6 @@ export default function SettingsPage() {
       {account && (
         <>
           <Language account={account} setAccount={setAccount} />
-          <Units account={account} setAccount={setAccount} />
           <AiConsent />
           <AccountDetails account={account} setAccount={setAccount} />
           <Password />

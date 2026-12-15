@@ -5,10 +5,6 @@
     "text": "Language of the app. Saved in your account, so it applies on all your devices.",
     "fromBrowser": "Not chosen yet: the app follows your browser language."
   },
-  "units": {
-    "title": "Units",
-    "text": "Used on your profile for body weight and training volume. Saved values stay the same."
-  },
   "ai": {
     "title": "AI notice & consent",
     "text": "Photo estimates and meal ideas in Nutrition are made with Google Gemini (free tier), with Groq as a backup. Both providers may use what is sent to improve their products. Only your answers, body data, goal and food photos are sent, never your name or email.",

@@ -65,9 +65,8 @@ public class AccountService {
     public AccountResponse load(Long userId) {
         User u = user(userId);
         var rows = jdbc.queryForList("""
-                select einheit, avatar_vorlage, avatar_bild, avatar_mime, design, sprache from nutzer_einstellung
+                select avatar_vorlage, avatar_bild, avatar_mime, design, sprache from nutzer_einstellung
                 where nutzer_id = ?""", userId);
-        String units = "kg";
         String preset = null;
         String image = null;
         String design = "liquid-glass";
@@ -76,12 +75,11 @@ public class AccountService {
             var row = rows.get(0);
             language = (String) row.get("sprache");
             design = (String) row.get("design");
-            units = (String) row.get("einheit");
             preset = (String) row.get("avatar_vorlage");
             if (row.get("avatar_bild") instanceof byte[] bytes)
                 image = "data:" + row.get("avatar_mime") + ";base64," + Base64.getEncoder().encodeToString(bytes);
         }
-        return new AccountResponse(u.getName(), u.getEmail(), u.getRegisteredAt().toLocalDate(), units,
+        return new AccountResponse(u.getName(), u.getEmail(), u.getRegisteredAt().toLocalDate(),
                 preset, image, design, language);
     }
 
@@ -127,12 +125,10 @@ public class AccountService {
 
     @Transactional
     public AccountResponse updateSettings(Long userId, AccountRequests.Settings request) {
-        if (request == null || (request.units() == null && request.design() == null && request.language() == null))
+        if (request == null || (request.design() == null && request.language() == null))
             throw new InvalidInputException(Map.of());
         if (request.language() != null && !LANGUAGES.contains(request.language()))
             throw new InvalidInputException(Map.of("language", "This language is not available."));
-        if (request.units() != null && !"kg".equals(request.units()) && !"lb".equals(request.units()))
-            throw new InvalidInputException(Map.of("units", "Please choose kg or lb."));
         if (request.design() != null && !DESIGNS.contains(request.design()))
             throw new InvalidInputException(Map.of("design", "This design is not available yet."));
         user(userId);
@@ -140,9 +136,9 @@ public class AccountService {
         jdbc.update("insert into nutzer_einstellung (nutzer_id, aktualisiert_am) values (?, ?) on conflict do nothing",
                 userId, now);
         jdbc.update("""
-                update nutzer_einstellung set einheit = coalesce(?, einheit), design = coalesce(?, design),
+                update nutzer_einstellung set design = coalesce(?, design),
                     sprache = coalesce(?, sprache), aktualisiert_am = ? where nutzer_id = ?""",
-                request.units(), request.design(), request.language(), now, userId);
+                request.design(), request.language(), now, userId);
         return load(userId);
     }
 

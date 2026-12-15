@@ -43,7 +43,7 @@ function useLoad(load, deps) {
   return [state, data => setState({ data, error: '', busy: false })];
 }
 
-function TrainingNumbers({ state, units }) {
+function TrainingNumbers({ state }) {
   const { t } = useTranslation('profile');
   const s = state.data;
   const title = <Title icon={BarChart3} id="numbers-title" aside={<span className="card-aside">{t('numbers.since')}</span>}>
@@ -72,7 +72,7 @@ function TrainingNumbers({ state, units }) {
             <Link className="card-link" to="/home">{t('numbers.currentOnHome')}<ChevronRight size={14} aria-hidden="true" /></Link>
           </li>
           <li><strong>{s.weeksWithBeBetter}</strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
-          <li><strong>{formatVolume(s.volumeKg, units)}</strong><span>{t('numbers.volume')}</span></li>
+          <li><strong>{formatVolume(s.volumeKg)}</strong><span>{t('numbers.volume')}</span></li>
         </ul>
       )}
       <div className="favorites-block">
@@ -148,7 +148,6 @@ export default function ProfilePage() {
   const [photos, setPhotos] = useLoad(() => loadPhotos(authorized), [user.userId]);
   const [dialog, setDialog] = useState(null); // 'avatar' | 'edit'
   const [notice, setNotice] = useState('');
-  const units = account.data?.units ?? 'kg';
   const name = account.data?.name ?? user.name;
 
   async function saveAvatar(choice) {
@@ -183,13 +182,13 @@ export default function ProfilePage() {
       {notice && <p role="status" className="dash-status profile-notice">
         {t(notice.key, { date: notice.date && longDate(notice.date) })}</p>}
 
-      <BodyWeightCard state={weights} units={units} profileWeight={profile.data?.personal.weight}
+      <BodyWeightCard state={weights} profileWeight={profile.data?.personal.weight}
         setData={data => {
           setWeights(data);
           loadProfile(authorized).then(setProfile).catch(() => {});   // Profilgewicht folgt dem Eintrag von heute
         }} />
       <ProgressPhotosCard state={photos} setData={setPhotos} />
-      <TrainingNumbers state={summary} units={units} />
+      <TrainingNumbers state={summary} />
       <MyData state={profile} edit={() => setDialog('edit')} />
       {account.data && <DesignCard design={account.data.design} setAccount={setAccount} />}
 
