@@ -28,7 +28,7 @@ export function pickLanguage(candidates = []) {
   return 'en';
 }
 
-// Einheitenzeichen: auf Russisch und Ukrainisch kyrillisch (кг, см, т); lb bleibt
+// Einheitenzeichen: auf Russisch und Ukrainisch kyrillisch (кг, см, т)
 const CYRILLIC_UNITS = { kg: 'кг', cm: 'см', t: 'т' };
 export const unitLabel = unit => (['ru', 'uk'].includes(current) && CYRILLIC_UNITS[unit]) || unit;
 
