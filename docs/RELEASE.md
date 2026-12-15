@@ -14,7 +14,7 @@ DATABASE_URL=kommt vom PostgreSQL-Add-on (nicht anfassen)
 FRONTEND_URL=echte HTTPS-Frontend-Adresse ohne Pfad und ohne / am Ende
 JWT_SECRET=vorhandenes privates Secret (unverändert lassen)
 MAVEN_CUSTOM_OPTS=-DskipTests
-SPRING_PROFILES_ACTIVE=heroku   <- NEU in Sprint 6
+SPRING_PROFILES_ACTIVE=heroku   <- NEU in Sprint 6 (aktiviert auch das Profil prod, application-prod.yml)
 Einmalig für den Admin (danach wieder entfernen): ADMIN_BOOTSTRAP_ENABLED=true,
 ADMIN_NAME, ADMIN_EMAIL (neue Adresse), ADMIN_PASSWORD (privat)
 
