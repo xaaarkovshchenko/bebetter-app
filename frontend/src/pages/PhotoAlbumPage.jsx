@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Camera, Download, Trash2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { deletePhoto, loadPhoto, loadPhotos, loadWeights } from '../api/body.js';
-import { loadAccount } from '../api/account.js';
 import { formatWeight } from '../utils/units.js';
 import { saveImage } from '../utils/photo.js';
 import { shortDay, usePhotoUpload } from '../components/BodyCards.jsx';
@@ -15,7 +14,7 @@ import { formatDate } from '../utils/locale.js';
 const longDay = iso => formatDate(iso, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 // Großansicht eines Fotos mit Löschen (und Ersetzen, wenn es das Foto von heute ist)
-function PhotoViewer({ photo, today, weight, units, replace, remove, close }) {
+function PhotoViewer({ photo, today, weight, replace, remove, close }) {
   const { authorized } = useAuth();
   const { t } = useTranslation('profile');
   const dialog = useRef(null);
@@ -42,7 +41,7 @@ function PhotoViewer({ photo, today, weight, units, replace, remove, close }) {
       <div className="modal-head">
         <div>
           <h2 id="photo-title">{longDay(photo.date)}</h2>
-          {weight != null && <p className="stats-sub">{formatWeight(weight, units)}</p>}
+          {weight != null && <p className="stats-sub">{formatWeight(weight)}</p>}
         </div>
         <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}><X size={20} aria-hidden="true" /></button>
       </div>
@@ -79,7 +78,6 @@ export default function PhotoAlbumPage() {
   const { t } = useTranslation('profile');
   const [data, setData] = useState(null);
   const [weights, setWeights] = useState({});
-  const [units, setUnits] = useState('kg');
   const [error, setError] = useState('');
   const [open, setOpen] = useState(null);
   const upload = usePhotoUpload(d => { setData(d); setOpen(null); });
@@ -87,7 +85,6 @@ export default function PhotoAlbumPage() {
   useEffect(() => {
     loadPhotos(authorized).then(setData).catch(e => setError(e.message));
     loadWeights(authorized).then(w => setWeights(Object.fromEntries(w.entries.map(e => [e.date, e.weight])))).catch(() => {});
-    loadAccount(authorized).then(a => setUnits(a.units)).catch(() => {});
   }, [user.userId]);
 
   async function remove(date) {
@@ -122,7 +119,7 @@ export default function PhotoAlbumPage() {
                 aria-label={t('photos.openPhoto', { date: longDay(p.date) })}>
                 <img src={p.thumbnail} alt="" />
                 <span className="photo-date">{shortDay(p.date)}{weights[p.date] != null
-                  ? ` · ${formatWeight(weights[p.date], units)}` : ''}</span>
+                  ? ` · ${formatWeight(weights[p.date])}` : ''}</span>
               </button>
             </li>
           ))}
@@ -132,7 +129,7 @@ export default function PhotoAlbumPage() {
         <Hint className="chart-note album-note">{t('photos.albumNote')}</Hint>
       )}
       {open && (
-        <PhotoViewer photo={open} today={data.today} weight={weights[open.date]} units={units}
+        <PhotoViewer photo={open} today={data.today} weight={weights[open.date]}
           replace={upload.open} remove={() => remove(open.date)} close={() => setOpen(null)} />
       )}
       {upload.field}

@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 public class TokenService {
 
     public static final String ISSUER = "bebetter";
+    /** Token-Version des Nutzers beim Ausstellen (siehe User.revokeTokens). */
+    public static final String VERSION_CLAIM = "ver";
     private static final long VALIDITY_SECONDS = 3600;
 
     private final JwtEncoder encoder;
@@ -38,6 +40,7 @@ public class TokenService {
                 .expiresAt(now.plusSeconds(VALIDITY_SECONDS))
                 .subject(String.valueOf(user.getId()))
                 .claim("role", user.getRole().name())
+                .claim(VERSION_CLAIM, user.getTokenVersion())
                 .claim("name", user.getName())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();

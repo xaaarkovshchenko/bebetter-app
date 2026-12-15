@@ -94,5 +94,21 @@
     "all": "All sessions trained",
     "train": "Train all sessions of a week",
     "chartNote": "Training days per week (outline: planned sessions)."
+  },
+  "levelUp": {
+    "title": "Ready for advanced?",
+    "lead": "Your beginner progress is slowing down. That is normal and a good sign: the next level brings new stimulus.",
+    "weeks": "Weeks training",
+    "trainings": "Trainings logged",
+    "progressed": "New bests in the last {{window}} weeks",
+    "progressedValue": "{{progressed}} of {{checked}} exercises",
+    "why": "Why this suggestion?",
+    "rule": "We suggest the switch when you have trained for at least {{weeks}} weeks, logged at least {{trainings}} trainings and set a new best in fewer than half of your exercises over the last {{window}} weeks.",
+    "changes": "As advanced you get 6 instead of 5 exercises per session, start one weight step higher on new exercises, and exercises that were locked for you (dashed in the catalog) are suggested too.",
+    "accept": "Switch from {{date}}",
+    "later": "Later",
+    "laterNote": "Fine. We will ask again in 4 weeks at the earliest. You can also change your level any time in your profile.",
+    "done": "Done: from {{date}} you train as advanced. Your current week stays as it is.",
+    "error": "That did not work. Please try again."
   }
 }

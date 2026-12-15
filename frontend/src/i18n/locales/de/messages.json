@@ -58,11 +58,9 @@
   "Please choose a photo.": "Bitte wähle ein Foto.",
   "Please choose an avatar.": "Bitte wähle einen Avatar.",
   "Please choose done or not done.": "Bitte wähle „geschafft“ oder „nicht geschafft“.",
-  "Please choose kg or lb.": "Bitte wähle kg oder lb.",
   "Please complete your profile first.": "Bitte vervollständige zuerst dein Profil.",
   "Please confirm that plan changes apply from next week.": "Bitte bestätige, dass Änderungen am Plan ab nächster Woche gelten.",
   "Please enter 30 to 250 kg.": "Bitte gib 30 bis 250 kg ein.",
-  "Please enter 66 to 551 lb.": "Bitte gib 66 bis 551 lb ein.",
   "Please enter a password.": "Bitte gib ein Passwort ein.",
   "Please enter a valid email address.": "Bitte gib eine gültige E-Mail-Adresse ein.",
   "Please enter at most 10 foods.": "Bitte gib höchstens 10 Lebensmittel ein.",
@@ -135,5 +133,8 @@
   "This training already has the maximum number of exercises.": "Diese Einheit hat schon die höchste Zahl an Übungen.",
   "Only added exercises can be removed.": "Nur selbst hinzugefügte Übungen können entfernt werden.",
   "Session not found.": "Einheit nicht gefunden.",
-  "Please enter the weight as a number between 10 and 3000 g.": "Bitte gib das Gewicht als Zahl zwischen 10 und 3000 g ein."
+  "Please enter the weight as a number between 10 and 3000 g.": "Bitte gib das Gewicht als Zahl zwischen 10 und 3000 g ein.",
+  "Too many attempts. Please try again in a few minutes.": "Zu viele Versuche. Bitte versuche es in ein paar Minuten erneut.",
+  "The AI has reached its limit for today. Please try again tomorrow. You can still add food manually.": "Die KI hat ihr Tageslimit erreicht. Bitte versuche es morgen wieder. Du kannst Essen weiterhin von Hand eintragen.",
+  "The request is too large.": "Die Anfrage ist zu groß."
 }

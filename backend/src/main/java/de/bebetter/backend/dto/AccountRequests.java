@@ -15,7 +15,7 @@ public final class AccountRequests {
     public record Confirm(String password) {}
 
     /** Nur gesetzte Felder werden geändert. */
-    public record Settings(String units, String design, String language) {}
+    public record Settings(String design, String language) {}
 
     /** Entweder preset (gezeichneter Avatar) oder image (data-URL eines kleinen JPEG/PNG). */
     public record Avatar(String preset, String image) {}

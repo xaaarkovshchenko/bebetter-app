@@ -4,7 +4,7 @@ import { Camera, ChevronRight, Palette, Plus, Scale, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { logWeight, saveGoalWeight, savePhoto } from '../api/body.js';
 import { progressPhoto } from '../utils/photo.js';
-import { formatWeight, fromUnit, toUnit } from '../utils/units.js';
+import { formatWeight, parseKg, roundKg } from '../utils/units.js';
 import { RANGES, change, inRange, tone, toGoal } from '../utils/weightTrend.js';
 import Hint from './Hint.jsx';
 import { THEMES, applyDesign } from '../utils/themes.js';
@@ -16,11 +16,11 @@ import { formatDate, formatNumber, unitLabel } from '../utils/locale.js';
 export const shortDay = iso => formatDate(iso, { day: 'numeric', month: 'short' });
 
 // Liniendiagramm des Körpergewichts, Ziel als gestrichelte Linie
-function WeightChart({ points, goalWeight, units }) {
+function WeightChart({ points, goalWeight }) {
   const { t } = useTranslation('profile');
   const W = 520, H = 170, L = 40, R = 12, T = 14, B = 24;
-  const values = points.map(p => toUnit(p.weight, units));
-  const goal = toUnit(goalWeight, units);
+  const values = points.map(p => roundKg(p.weight));
+  const goal = roundKg(goalWeight);
   let lo = Math.min(...values, goal ?? Infinity);
   let hi = Math.max(...values, goal ?? -Infinity);
   const pad = Math.max(0.5, (hi - lo) * 0.15);
@@ -34,7 +34,7 @@ function WeightChart({ points, goalWeight, units }) {
   const labelIdx = points.length <= 1 ? [0] : [0, Math.floor((points.length - 1) / 2), points.length - 1];
   return (
     <svg className="chart weight-chart" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`${t('weight.title')}: ${points.map(p => `${shortDay(p.date)} ${formatWeight(p.weight, units)}`).join(', ')}`}>
+      aria-label={`${t('weight.title')}: ${points.map(p => `${shortDay(p.date)} ${formatWeight(p.weight)}`).join(', ')}`}>
       {ticks.map(tick => (
         <g key={tick}>
           <line className="chart-grid" x1={L} x2={W} y1={y(tick)} y2={y(tick)} />
@@ -61,12 +61,12 @@ function WeightChart({ points, goalWeight, units }) {
 }
 
 // Kleines Fenster: Gewicht für heute oder Zielgewicht eintragen
-function WeightDialog({ mode, data, units, save, close }) {
+function WeightDialog({ mode, data, save, close }) {
   const { t } = useTranslation('profile');
   const dialog = useRef(null);
   const latest = data.entries.at(-1);
   const start = mode === 'goal' ? data.goalWeight : (latest?.date === data.today ? latest.weight : null);
-  const [value, setValue] = useState(start == null ? '' : formatNumber(toUnit(start, units), { useGrouping: false }));
+  const [value, setValue] = useState(start == null ? '' : formatNumber(roundKg(start), { useGrouping: false }));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -82,9 +82,9 @@ function WeightDialog({ mode, data, units, save, close }) {
 
   async function submit(e, clear = false) {
     e.preventDefault();
-    const kg = clear ? null : fromUnit(value, units);
+    const kg = clear ? null : parseKg(value);
     if (!clear && (kg == null || kg < 30 || kg > 250)) {
-      setError(units === 'lb' ? 'Please enter 66 to 551 lb.' : 'Please enter 30 to 250 kg.');   // englisch, übersetzt beim Anzeigen
+      setError('Please enter 30 to 250 kg.');   // englisch, übersetzt beim Anzeigen
       return;
     }
     setBusy(true);
@@ -102,7 +102,7 @@ function WeightDialog({ mode, data, units, save, close }) {
           <button type="button" className="icon-button" onClick={close} aria-label={t('common:close')}><X size={20} aria-hidden="true" /></button>
         </div>
         <fieldset className="edit-body" disabled={busy}>
-          <label>{mode === 'goal' ? t('weight.goalLabel', { units: units === 'lb' ? 'lb' : unitLabel('kg') }) : t('weight.todayLabel', { units: units === 'lb' ? 'lb' : unitLabel('kg') })}
+          <label>{mode === 'goal' ? t('weight.goalLabel', { units: unitLabel('kg') }) : t('weight.todayLabel', { units: unitLabel('kg') })}
             <input inputMode="decimal" autoFocus value={value} aria-invalid={Boolean(error)}
               onChange={e => { setValue(e.target.value); setError(''); }} /></label>
           {error && <p role="alert">{tMessage(error)}</p>}
@@ -120,7 +120,7 @@ function WeightDialog({ mode, data, units, save, close }) {
   );
 }
 
-export function BodyWeightCard({ state, setData, units, profileWeight }) {
+export function BodyWeightCard({ state, setData, profileWeight }) {
   const { authorized } = useAuth();
   const { t } = useTranslation('profile');
   const [range, setRange] = useState('8w');
@@ -146,7 +146,7 @@ export function BodyWeightCard({ state, setData, units, profileWeight }) {
   const left = toGoal(latest?.weight, data.goalWeight);
   const rangeLabel = t(`weight.rangeText.${range}`);
   const dialogs = dialog && (
-    <WeightDialog mode={dialog} data={data} units={units} close={() => setDialog(null)}
+    <WeightDialog mode={dialog} data={data} close={() => setDialog(null)}
       save={async kg => setData(dialog === 'goal' ? await saveGoalWeight(authorized, kg) : await logWeight(authorized, kg))} />
   );
 
@@ -156,13 +156,13 @@ export function BodyWeightCard({ state, setData, units, profileWeight }) {
         {title}
         <div className="profile-empty">
           <strong>{t('weight.emptyTitle')}</strong>
-          <p>{profileWeight != null ? `${t('weight.profileSays', { weight: formatWeight(profileWeight, units) })} ` : ''}
+          <p>{profileWeight != null ? `${t('weight.profileSays', { weight: formatWeight(profileWeight) })} ` : ''}
             {t('weight.emptyText')}</p>
           <div className="settings-row">
             <button type="button" className="btn-primary" onClick={() => setDialog('log')}>
               <Plus size={16} aria-hidden="true" />{t('weight.log')}</button>
             <button type="button" className="btn-secondary" onClick={() => setDialog('goal')}>
-              {data.goalWeight != null ? t('weight.goalShort', { value: formatWeight(data.goalWeight, units) }) : t('weight.setGoal')}</button>
+              {data.goalWeight != null ? t('weight.goalShort', { value: formatWeight(data.goalWeight) }) : t('weight.setGoal')}</button>
           </div>
         </div>
         {dialogs}
@@ -174,21 +174,21 @@ export function BodyWeightCard({ state, setData, units, profileWeight }) {
     <section className="dash-card weight-card" aria-labelledby="weight-card-title">
       {title}
       <div className="weight-summary">
-        <p><strong>{formatWeight(latest.weight, units)}</strong>
+        <p><strong>{formatWeight(latest.weight)}</strong>
           <span>{latest.date === data.today ? t('weight.today') : shortDay(latest.date)}</span></p>
         {delta != null && (
           <p className={`weight-delta is-${mood}`}>{delta > 0 ? '+' : delta < 0 ? '−' : '±'}
-            {formatWeight(Math.abs(delta), units)} {rangeLabel}</p>
+            {formatWeight(Math.abs(delta))} {rangeLabel}</p>
         )}
         <button type="button" className="weight-goal" onClick={() => setDialog('goal')}>
           {data.goalWeight != null
-            ? `${t('weight.goalShort', { value: formatWeight(data.goalWeight, units) })} · ${left
-              ? t('weight.toGo', { value: formatWeight(left, units) }) : t('weight.reached')}`
+            ? `${t('weight.goalShort', { value: formatWeight(data.goalWeight) })} · ${left
+              ? t('weight.toGo', { value: formatWeight(left) }) : t('weight.reached')}`
             : t('weight.setGoalOptional')}
         </button>
       </div>
       {points.length > 0
-        ? <WeightChart points={points} goalWeight={data.goalWeight} units={units} />
+        ? <WeightChart points={points} goalWeight={data.goalWeight} />
         : <p className="dash-empty">{t('weight.noEntries')}</p>}
       <div className="muscle-chips" role="group" aria-label={t('weight.range')}>
         {RANGES.map(r => (

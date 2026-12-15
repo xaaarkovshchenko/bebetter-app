@@ -91,13 +91,14 @@ public class SecurityConfig {
                         new OAuth2Error("invalid_token"))
                         : OAuth2TokenValidatorResult.success();
 
-        //Konto muss noch existieren und die Rolle zum Token passen.
+        //Konto muss noch existieren, Rolle und Token-Version (Passwortwechsel) zum Token passen.
         OAuth2TokenValidator<Jwt> activeAccount = jwt -> {
             try {
                 boolean active = users.findById(
                                 Long.valueOf(jwt.getSubject()))
                         .map(u -> u.getRole().name().equals(
-                                jwt.getClaimAsString("role")))
+                                jwt.getClaimAsString("role"))
+                                && u.getTokenVersion() == version(jwt))
                         .orElse(false);
 
                 return active
@@ -120,6 +121,12 @@ public class SecurityConfig {
                         activeAccount));
 
         return decoder;
+    }
+
+    // Tokens von vor der Einführung der Version gelten als Version 0
+    private static long version(Jwt jwt) {
+        Object value = jwt.getClaims().get(TokenService.VERSION_CLAIM);
+        return value instanceof Number n ? n.longValue() : 0;
     }
 
     // Claim "role" (USER/ADMIN) wird zur Spring-Rolle ROLE_USER/ROLE_ADMIN.
@@ -225,7 +232,7 @@ public class SecurityConfig {
                                 "/plans",
                                 "/plans/**",
                                 "/marks",
-                                "/profile",
+                                "/profile", "/profile/**",
                                 "/records", "/records/progress", "/records/summary",
                                 "/account", "/account/**", "/body/**",
                                 "/favorites", "/favorites/**",

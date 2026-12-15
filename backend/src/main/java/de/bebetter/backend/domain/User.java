@@ -43,6 +43,10 @@ public class User {
     @Column(name = "zeit_versatz_tage", nullable = false)
     private int timeOffsetDays;
 
+    // Steht im Token (Claim "ver"); erhöhen macht alle älteren Tokens des Nutzers ungültig
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
+
     protected User() {
         // für JPA
     }
@@ -70,4 +74,7 @@ public class User {
     public void setCanSimulate(boolean canSimulate) { this.canSimulate = canSimulate; }
     public int getTimeOffsetDays() { return timeOffsetDays; }
     public void setTimeOffsetDays(int timeOffsetDays) { this.timeOffsetDays = timeOffsetDays; }
+    public int getTokenVersion() { return tokenVersion; }
+    /** Meldet den Nutzer auf allen Geräten ab (alle bisher ausgestellten Tokens werden ungültig). */
+    public void revokeTokens() { this.tokenVersion++; }
 }

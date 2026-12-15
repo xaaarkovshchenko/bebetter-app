@@ -1,0 +1,22 @@
+# Produktionsprofil: beim Hosting SPRING_PROFILES_ACTIVE=prod setzen, lokal NICHT einschalten.
+# (SPRING_PROFILES_ACTIVE=heroku schaltet dieses Profil ebenfalls ein, siehe application.yml.)
+spring:
+  # Keine Standardwerte: Ohne gesetzte Variablen startet die App nicht,
+  # statt still mit dem Übungspasswort "bebetter" zu laufen.
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+server:
+  # Der Hoster terminiert HTTPS am Proxy -> X-Forwarded-*-Header auswerten (korrekte https-Redirects)
+  forward-headers-strategy: framework
+  tomcat:
+    redirect-context-root: false
+  servlet:
+    session:
+      cookie:
+        # Admin-Session-Cookie nur über HTTPS, nicht per JavaScript lesbar
+        secure: true
+        http-only: true
+        same-site: lax

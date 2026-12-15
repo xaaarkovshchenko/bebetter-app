@@ -39,14 +39,20 @@ public class AccountService {
     private final PasswordEncoder passwords;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final de.bebetter.backend.security.AttemptLimiter limiter;
+    private final de.bebetter.backend.security.AttemptLimits limits;
 
     public AccountService(UserRepository users, ProfileRepository profiles, PasswordEncoder passwords,
-                          JdbcTemplate jdbc, Clock clock) {
+                          JdbcTemplate jdbc, Clock clock,
+                          de.bebetter.backend.security.AttemptLimiter limiter,
+                          de.bebetter.backend.security.AttemptLimits limits) {
         this.users = users;
         this.profiles = profiles;
         this.passwords = passwords;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.limiter = limiter;
+        this.limits = limits;
     }
 
     private User user(Long userId) {
@@ -57,17 +63,23 @@ public class AccountService {
         String value = password == null ? "" : password;
         if (value.isEmpty())
             throw new InvalidInputException(Map.of(field, "Please enter your current password."));
-        if (PasswordPolicy.exceedsByteLimit(value) || !passwords.matches(value, user.getPasswordHash()))
+        // Gegen Passwort-Raten mit einem gestohlenen Token (falsche Versuche je Nutzer begrenzen)
+        String failures = "password-fail:" + user.getId();
+        var window = de.bebetter.backend.security.AttemptLimits.FAILURE_WINDOW;
+        limiter.check(failures, limits.passwordFailuresPerUser(), window);
+        if (PasswordPolicy.exceedsByteLimit(value) || !passwords.matches(value, user.getPasswordHash())) {
+            limiter.record(failures, window);
             throw new InvalidInputException(Map.of(field, "The password is wrong."));
+        }
+        limiter.reset(failures);
     }
 
     @Transactional(readOnly = true)
     public AccountResponse load(Long userId) {
         User u = user(userId);
         var rows = jdbc.queryForList("""
-                select einheit, avatar_vorlage, avatar_bild, avatar_mime, design, sprache from nutzer_einstellung
+                select avatar_vorlage, avatar_bild, avatar_mime, design, sprache from nutzer_einstellung
                 where nutzer_id = ?""", userId);
-        String units = "kg";
         String preset = null;
         String image = null;
         String design = "liquid-glass";
@@ -76,12 +88,11 @@ public class AccountService {
             var row = rows.get(0);
             language = (String) row.get("sprache");
             design = (String) row.get("design");
-            units = (String) row.get("einheit");
             preset = (String) row.get("avatar_vorlage");
             if (row.get("avatar_bild") instanceof byte[] bytes)
                 image = "data:" + row.get("avatar_mime") + ";base64," + Base64.getEncoder().encodeToString(bytes);
         }
-        return new AccountResponse(u.getName(), u.getEmail(), u.getRegisteredAt().toLocalDate(), units,
+        return new AccountResponse(u.getName(), u.getEmail(), u.getRegisteredAt().toLocalDate(),
                 preset, image, design, language);
     }
 
@@ -109,14 +120,16 @@ public class AccountService {
     }
 
     @Transactional
-    public void changePassword(Long userId, AccountRequests.Password request) {
+    public User changePassword(Long userId, AccountRequests.Password request) {
         if (request == null) throw new InvalidInputException(Map.of());
         User u = user(userId);
         requirePassword(u, request.currentPassword(), "currentPassword");
         String error = RegistrationRules.checkPassword(request.newPassword());
         if (error != null) throw new InvalidInputException(Map.of("newPassword", error));
         u.setPasswordHash(passwords.encode(request.newPassword()));
-        users.saveAndFlush(u);
+        // Alle anderen Geräte abmelden (z. B. wenn das alte Passwort gestohlen wurde)
+        u.revokeTokens();
+        return users.saveAndFlush(u);
     }
 
     /** Prüft nur das Passwort (vor dem Löschen der Ernährungsdaten im anderen Dienst). */
@@ -127,12 +140,10 @@ public class AccountService {
 
     @Transactional
     public AccountResponse updateSettings(Long userId, AccountRequests.Settings request) {
-        if (request == null || (request.units() == null && request.design() == null && request.language() == null))
+        if (request == null || (request.design() == null && request.language() == null))
             throw new InvalidInputException(Map.of());
         if (request.language() != null && !LANGUAGES.contains(request.language()))
             throw new InvalidInputException(Map.of("language", "This language is not available."));
-        if (request.units() != null && !"kg".equals(request.units()) && !"lb".equals(request.units()))
-            throw new InvalidInputException(Map.of("units", "Please choose kg or lb."));
         if (request.design() != null && !DESIGNS.contains(request.design()))
             throw new InvalidInputException(Map.of("design", "This design is not available yet."));
         user(userId);
@@ -140,9 +151,9 @@ public class AccountService {
         jdbc.update("insert into nutzer_einstellung (nutzer_id, aktualisiert_am) values (?, ?) on conflict do nothing",
                 userId, now);
         jdbc.update("""
-                update nutzer_einstellung set einheit = coalesce(?, einheit), design = coalesce(?, design),
+                update nutzer_einstellung set design = coalesce(?, design),
                     sprache = coalesce(?, sprache), aktualisiert_am = ? where nutzer_id = ?""",
-                request.units(), request.design(), request.language(), now, userId);
+                request.design(), request.language(), now, userId);
         return load(userId);
     }
 

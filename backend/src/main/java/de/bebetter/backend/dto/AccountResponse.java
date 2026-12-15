@@ -8,6 +8,6 @@ import java.time.LocalDate;
  * language: gewählte Sprache (en, de, ru, uk) oder null, wenn noch keine gewählt ist.
  * avatarPreset: Name eines gezeichneten Avatars oder null; avatarImage: eigenes Bild als data-URL oder null.
  */
-public record AccountResponse(String name, String email, LocalDate memberSince, String units,
+public record AccountResponse(String name, String email, LocalDate memberSince,
                               String avatarPreset, String avatarImage, String design, String language) {
 }

@@ -56,29 +56,27 @@ class ProfilePageIntegrationTest {
     }
 
     @Test
-    void accountShowsDefaultsAndSavesUnitsAndAvatar() throws Exception {
+    void accountShowsDefaultsAndSavesLanguageAndAvatar() throws Exception {
         String token = newToken();
         mvc.perform(as(token, get("/account"), null))
                 .andExpect(jsonPath("$.name").value("Tester"))
                 .andExpect(jsonPath("$.email").value(email))
-                .andExpect(jsonPath("$.units").value("kg"))
+                .andExpect(jsonPath("$.units").doesNotExist())
                 .andExpect(jsonPath("$.avatarPreset").doesNotExist());
 
-        mvc.perform(as(token, put("/account/settings"), Map.of("units", "stone"))).andExpect(status().isBadRequest());
-        mvc.perform(as(token, put("/account/settings"), Map.of("units", "lb")))
-                .andExpect(jsonPath("$.units").value("lb"));
+        // kg/lb gibt es nicht mehr: ohne andere Einstellung ist die Anfrage leer
+        mvc.perform(as(token, put("/account/settings"), Map.of("units", "lb"))).andExpect(status().isBadRequest());
 
-        // Sprache: zuerst nicht gewählt, dann eine der vier Sprachen; Einheit bleibt erhalten
+        // Sprache: zuerst nicht gewählt, dann eine der vier Sprachen; sie bleibt beim Avatar erhalten
         mvc.perform(as(token, get("/account"), null)).andExpect(jsonPath("$.language").doesNotExist());
         mvc.perform(as(token, put("/account/settings"), Map.of("language", "fr"))).andExpect(status().isBadRequest());
         mvc.perform(as(token, put("/account/settings"), Map.of("language", "uk")))
-                .andExpect(jsonPath("$.language").value("uk"))
-                .andExpect(jsonPath("$.units").value("lb"));
+                .andExpect(jsonPath("$.language").value("uk"));
 
         mvc.perform(as(token, put("/account/avatar"), Map.of("preset", "unknown"))).andExpect(status().isBadRequest());
         mvc.perform(as(token, put("/account/avatar"), Map.of("preset", "bolt")))
                 .andExpect(jsonPath("$.avatarPreset").value("bolt"))
-                .andExpect(jsonPath("$.units").value("lb"));
+                .andExpect(jsonPath("$.language").value("uk"));
 
         // eigenes Bild ersetzt die Vorlage; nur echte JPEG/PNG-Daten
         String fake = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString("hello".getBytes());

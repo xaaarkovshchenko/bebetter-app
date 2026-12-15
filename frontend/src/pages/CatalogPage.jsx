@@ -18,7 +18,7 @@ import SearchBar from '../components/SearchBar.jsx';
 function CatalogCard({ item, open, reload }) {
   const { t } = useTranslation('catalog');
   return (
-    <li className={`catalog-card${item.fits ? '' : ' is-unavailable'}`}>
+    <li className={`catalog-card${item.fits ? '' : ' is-unavailable'}${item.locked ? ' is-locked' : ''}`}>
       <FavoriteButton exerciseId={item.exerciseId} favorite={item.favorite} label={item.name}
         onChanged={reload} />
       <button type="button" className="catalog-open" onClick={() => open(item)}>
@@ -26,7 +26,7 @@ function CatalogCard({ item, open, reload }) {
         <span className="catalog-name">{item.name}</span>
         <span className="catalog-meta">
           {equipmentName(item.equipment)}
-          {item.advancedOnly && ` · ${t('advanced')}`}
+          {item.advancedOnly && ` · ${item.locked ? t('locked') : t('advanced')}`}
           {item.inToday && ` · ${t('inToday')}`}
         </span>
       </button>

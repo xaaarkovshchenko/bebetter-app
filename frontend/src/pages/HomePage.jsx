@@ -13,6 +13,7 @@ import { loadProgress, loadRecords, loadTrainingCalories } from '../api/plan.js'
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import Hint from '../components/Hint.jsx';
+import LevelSuggestion from '../components/LevelSuggestion.jsx';
 import {
   nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName, weekdayShort,
 } from '../utils/planSummary.js';
@@ -633,6 +634,7 @@ export default function HomePage() {
         <ApiDownBanner missing={plan && !plan.exerciseDataAvailable} error={error} busy={busy} retry={reload} />
       </div>
 
+      <LevelSuggestion />
       {plan && <NextTraining plan={plan} session={next} />}
       <NutritionToday state={nutrition} />
       {plan && <WeekCard plan={plan} days={days} stats={stats} week={progress.data?.weeks?.at(-1)} />}

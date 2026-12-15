@@ -1,6 +1,10 @@
 {
   "title": "Personal profile",
-  "steps": { "personal": "Personal details", "training": "Training", "review": "Review" },
+  "steps": {
+    "personal": "Personal details",
+    "training": "Training",
+    "review": "Review"
+  },
   "stepOf": "Step {{step}} of {{total}}",
   "years_one": "{{count}} year",
   "years_other": "{{count}} years",
@@ -14,5 +18,10 @@
   "daysHint": "Select three training days with at least one rest day in between.",
   "check": "Please check your data:",
   "save": "Save profile",
-  "loadSaved": "Load saved profile"
+  "loadSaved": "Load saved profile",
+  "levelHint": {
+    "label": "What does beginner mean?",
+    "body": "As a beginner, some harder exercises (for example Barbell Bench Press or Barbell Back Squat) are not suggested to you yet. You still see them in the exercise catalog, with a dashed outline.",
+    "later": "Once you have trained regularly for a while (at least 12 weeks and 24 trainings) and your progress slows down, we suggest switching to advanced. Then these exercises are unlocked."
+  }
 }

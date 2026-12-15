@@ -85,7 +85,7 @@ public class CatalogService {
                             s == null ? null : s.weight(), s == null ? null : s.repTarget(),
                             standing == null ? null : ResultDto.of(standing.getBest()),
                             standing == null ? null : ResultDto.of(standing.getLast()),
-                            slot, inToday);
+                            slot, inToday, profile != null && locked(e, profile));
                 })
                 .toList();
     }
@@ -111,6 +111,12 @@ public class CatalogService {
     private boolean fits(CatalogEntry e, Profile p) {
         return e.equipment().availableWith(p.getEquipment())
                 && (!e.advancedOnly() || p.getFitnessLevel() == FitnessLevel.ADVANCED);
+    }
+
+    /** Nur das Level fehlt: Fortgeschrittenen-Übung, Ausstattung vorhanden. */
+    private boolean locked(CatalogEntry e, Profile p) {
+        return e.advancedOnly() && p.getFitnessLevel() != FitnessLevel.ADVANCED
+                && e.equipment().availableWith(p.getEquipment());
     }
 
     private boolean sameRoot(String planExerciseId, CatalogEntry root) {

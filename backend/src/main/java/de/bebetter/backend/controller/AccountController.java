@@ -3,7 +3,9 @@ package de.bebetter.backend.controller;
 import de.bebetter.backend.dto.AccountRequests;
 import de.bebetter.backend.dto.AccountResponse;
 import de.bebetter.backend.dto.MessageResponse;
+import de.bebetter.backend.dto.PasswordChangedResponse;
 import de.bebetter.backend.security.TokenBlocklist;
+import de.bebetter.backend.security.TokenService;
 import de.bebetter.backend.service.AccountService;
 import java.util.Map;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,10 +23,12 @@ public class AccountController {
 
     private final AccountService accounts;
     private final TokenBlocklist blocklist;
+    private final TokenService tokens;
 
-    public AccountController(AccountService accounts, TokenBlocklist blocklist) {
+    public AccountController(AccountService accounts, TokenBlocklist blocklist, TokenService tokens) {
         this.accounts = accounts;
         this.blocklist = blocklist;
+        this.tokens = tokens;
     }
 
     private static Long id(Jwt jwt) {
@@ -43,10 +47,11 @@ public class AccountController {
     }
 
     @PutMapping("/account/password")
-    public MessageResponse password(@AuthenticationPrincipal Jwt jwt,
-                                    @RequestBody(required = false) AccountRequests.Password request) {
-        accounts.changePassword(id(jwt), request);
-        return new MessageResponse("Password changed.");
+    public PasswordChangedResponse password(@AuthenticationPrincipal Jwt jwt,
+                                            @RequestBody(required = false) AccountRequests.Password request) {
+        var user = accounts.changePassword(id(jwt), request);
+        // Alle alten Tokens (auch dieses) sind jetzt ungültig; dieses Gerät bleibt mit einem neuen angemeldet
+        return new PasswordChangedResponse("Password changed.", tokens.create(user), tokens.validitySeconds());
     }
 
     @PutMapping("/account/settings")
