@@ -48,11 +48,16 @@ try {
     if (!js.ok || !(js.headers.get('content-type') || '').includes('javascript'))
         throw new Error('JavaScript asset is not served correctly.');
 
+    // Sicherheits-Header aus dist/serve.json (siehe src/utils/securityHeaders.js)
+    const csp = response.headers.get('content-security-policy') || '';
+    if (!csp.includes("script-src 'self'") || response.headers.get('x-frame-options') !== 'DENY')
+        throw new Error('Security headers (dist/serve.json) are not sent.');
+
     const deepLink = await fetch(`${base}/training`);
     if (!deepLink.ok || !(await deepLink.text()).includes('<div id="root">'))
         throw new Error('Deep link /training does not fall back to index.html.');
 
-    console.log('Static frontend: HTML, JavaScript, deep link and port checked successfully.');
+    console.log('Static frontend: HTML, JavaScript, deep link, security headers and port checked successfully.');
 } finally {
     if (!ended) {
         child.kill('SIGTERM');
