@@ -97,6 +97,27 @@ class GeminiNutritionAiTest {
     }
 
     @Test
+    void photoSendsUserGramsOnlyWhenGiven() throws Exception {
+        expectModelList("test-model");
+        String apple = """
+                {"isFood":true,"dish":"Apple","confidence":"high","note":"",
+                 "items":[{"name":"Apple","grams":180,"kcal":94,"protein":0,"carbs":25,"fat":0}]}
+                """;
+        List<String> bodies = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++)
+            server.expect(requestTo(URL))
+                    .andExpect(request -> bodies.add(((MockClientHttpRequest) request).getBodyAsString()))
+                    .andRespond(withSuccess(wrap(apple), MediaType.APPLICATION_JSON));
+
+        ai.estimatePhoto(new byte[] {1}, "image/jpeg", 180);
+        ai.estimatePhoto(new byte[] {1}, "image/jpeg");
+
+        assertThat(bodies.get(0)).contains("weighs about 180 g in total");
+        assertThat(bodies.get(1)).doesNotContain("weighs about");
+        server.verify();
+    }
+
+    @Test
     void photoWithoutFoodIsRejected() throws Exception {
         expectModelList("test-model");
         expectAnswer("{\"isFood\":false}");

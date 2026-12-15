@@ -156,11 +156,19 @@ public class FakeNutritionAi implements NutritionAi {
 
     /** Ohne echte KI: immer dieselbe Beispielschätzung, deutlich als Demo gekennzeichnet. */
     @Override
-    public PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
+    public PhotoEstimate estimatePhoto(byte[] image, String mimeType, Integer grams) {
         List<PhotoEstimate.Item> items = List.of(
                 new PhotoEstimate.Item("Wholegrain pasta, cooked", 250, new Macros(375, 15, 75, 3)),
                 new PhotoEstimate.Item("Tomato sauce", 150, new Macros(60, 2, 11, 1)),
                 new PhotoEstimate.Item("Parmesan", 10, new Macros(40, 4, 0, 3)));
+        if (grams != null) {
+            // Demo: Beispiel auf die angegebene Menge umrechnen, damit die Gramm-Angabe sichtbar wirkt
+            double f = grams / 410.0;
+            items = items.stream().map(i -> new PhotoEstimate.Item(i.name(), (int) Math.round(i.grams() * f),
+                    new Macros((int) Math.round(i.macros().kcal() * f), (int) Math.round(i.macros().proteinG() * f),
+                            (int) Math.round(i.macros().carbsG() * f), (int) Math.round(i.macros().fatG() * f))))
+                    .toList();
+        }
         Macros total = items.stream().map(PhotoEstimate.Item::macros).reduce(Macros.ZERO, Macros::plus);
         return new PhotoEstimate("Pasta with tomato sauce (demo)", items, total, "low",
                 "Demo estimate: no AI key is set, so the photo was not analysed.");

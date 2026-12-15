@@ -12,10 +12,11 @@ export const markEaten = (authorized, planId, mealId) =>
   authorized(`/nutrition/plans/${planId}/meals/${mealId}/eaten`, { method: 'POST' });
 export const addLogEntry = (authorized, body) => authorized('/nutrition/log', { method: 'POST', body });
 export const deleteLogEntry = (authorized, id) => authorized(`/nutrition/log/${id}`, { method: 'DELETE' });
-// Foto als multipart; die KI braucht je nach Bild einige Sekunden
-export function estimatePhoto(authorized, blob) {
+// Foto als multipart; die KI braucht je nach Bild einige Sekunden. grams = optionale Menge des Gerichts
+export function estimatePhoto(authorized, blob, grams) {
   const body = new FormData();
   body.append('image', blob, 'meal.jpg');
+  if (grams) body.append('grams', String(grams));
   return authorized('/nutrition/photo', { method: 'POST', body, timeout: 90000 });
 }
 // Settings-Seite: Zustimmung zurücknehmen, Export und Löschen der Ernährungsdaten

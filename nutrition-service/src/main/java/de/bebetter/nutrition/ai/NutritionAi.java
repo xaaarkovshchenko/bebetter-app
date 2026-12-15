@@ -18,7 +18,13 @@ public interface NutritionAi {
 
     /**
      * Schätzt Gericht, Portion, kcal und Makros auf einem Foto.
+     * grams: optionale Angabe des Nutzers, wie viel Gramm das Gericht ungefähr wiegt (null = unbekannt).
      * Wirft NotFoodException, wenn auf dem Bild kein Essen zu sehen ist.
      */
-    PhotoEstimate estimatePhoto(byte[] image, String mimeType);
+    PhotoEstimate estimatePhoto(byte[] image, String mimeType, Integer grams);
+
+    /** Ohne Gramm-Angabe */
+    default PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
+        return estimatePhoto(image, mimeType, null);
+    }
 }

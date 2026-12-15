@@ -175,17 +175,26 @@ public class NutritionService {
         return store.latestPlan(userId, day).filter(p -> p.id() == id).orElseThrow();
     }
 
-    /** Schätzt ein Essensfoto. Gespeichert wird nichts; scheitert die KI, zählt die Anfrage nicht. */
+    /** Erlaubte Gramm-Angabe für ein Foto (optional) */
+    static final int MIN_PHOTO_GRAMS = 10;
+    static final int MAX_PHOTO_GRAMS = 3000;
+
+    /**
+     * Schätzt ein Essensfoto. Gespeichert wird nichts; scheitert die KI, zählt die Anfrage nicht.
+     * grams: optionale Gesamtmenge laut Nutzer, hilft der KI bei der Portion.
+     */
     @Transactional
-    public PhotoEstimate estimatePhoto(long userId, byte[] image, String contentType) {
+    public PhotoEstimate estimatePhoto(long userId, byte[] image, String contentType, Integer grams) {
         requireConsent(userId);
+        if (grams != null && (grams < MIN_PHOTO_GRAMS || grams > MAX_PHOTO_GRAMS))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Please enter the weight as a number between 10 and 3000 g.");
         String mime = PhotoCheck.mimeType(image, contentType);
         if (!store.tryUse(userId, today(), USE_PHOTO, props.photosPerDay()))
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
                     "You have used all " + props.photosPerDay() + " photo estimates for today. "
                             + "You can still add food manually.");
         try {
-            return ai.estimatePhoto(image, mime);
+            return ai.estimatePhoto(image, mime, grams);
         } catch (NotFoodException e) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
                     "I couldn't recognize any food on this photo. Please try another one.");

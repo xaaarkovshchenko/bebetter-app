@@ -46,10 +46,10 @@ public class GroqNutritionAi implements NutritionAi {
     }
 
     @Override
-    public PhotoEstimate estimatePhoto(byte[] image, String mimeType) {
+    public PhotoEstimate estimatePhoto(byte[] image, String mimeType, Integer grams) {
         String dataUrl = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(image);
         List<Map<String, Object>> content = List.of(
-                Map.of("type", "text", "text", AiAnswers.photoTask() + "\n" + AiAnswers.PHOTO_FORMAT),
+                Map.of("type", "text", "text", AiAnswers.photoTask(grams) + "\n" + AiAnswers.PHOTO_FORMAT),
                 Map.of("type", "image_url", "image_url", Map.of("url", dataUrl)));
         return AiAnswers.photo(call(content));
     }
