@@ -5,6 +5,7 @@ import { profileErrors, profileBody } from '../utils/validation.js';
 import { loadDraft, saveDraft, clearDraft } from '../utils/onboardingDraft.js';
 import { Check, Dumbbell, Flame, HeartPulse } from 'lucide-react';
 import FormErrors from '../components/FormErrors.jsx';
+import Hint from '../components/Hint.jsx';
 import { useTranslation } from 'react-i18next';
 import { unitLabel } from '../utils/locale.js';
 // KI-Log Nr. 11, 13, 17
@@ -178,7 +179,7 @@ export default function OnboardingPage() {
     }
 
     // Auswahlkarten (Radio-Buttons): gleiche Werte wie die bisherigen Auswahllisten
-    function choices(name, label, values, textKey, icons = {}) {
+    function choices(name, label, values, textKey, icons = {}, extra = null) {
         return (
             <fieldset className="choice-group">
                 <legend>{label}</legend>
@@ -206,6 +207,7 @@ export default function OnboardingPage() {
                         );
                     })}
                 </div>
+                {extra}
             </fieldset>
         );
     }
@@ -291,7 +293,13 @@ export default function OnboardingPage() {
                     {step === 2 && (
                         <>
                             {choices('goal', t('common:fields.goal'), GOALS, 'goal', GOAL_ICONS)}
-                            {choices('fitnessLevel', t('common:fields.fitnessLevel'), LEVELS, 'level')}
+                            {choices('fitnessLevel', t('common:fields.fitnessLevel'), LEVELS, 'level', {},
+                                // Aufklappbarer Hinweis: was Anfänger (noch) nicht vorgeschlagen bekommen
+                                <Hint className="level-hint" label={t('levelHint.label')}>
+                                    <p>{t('levelHint.body')}</p>
+                                    <p>{t('levelHint.later')}</p>
+                                </Hint>
+                            )}
                             {choices('equipment', t('common:fields.equipment'), EQUIPMENT, 'equipment')}
 
                             <fieldset className="choice-group">

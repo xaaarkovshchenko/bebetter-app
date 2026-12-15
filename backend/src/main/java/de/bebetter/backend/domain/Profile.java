@@ -59,6 +59,10 @@ public class Profile {
     @Column(name = "neu_planen_ab")
     private java.time.LocalDate replanFrom;
 
+    // Vorschlag „Fortgeschritten“ zuletzt ausgeblendet (null = nie)
+    @Column(name = "level_vorschlag_ausgeblendet")
+    private java.time.LocalDate levelHintDismissed;
+
     protected Profile() {
         // für JPA
     }
@@ -99,4 +103,6 @@ public class Profile {
 
     public java.time.LocalDate getReplanFrom() { return replanFrom; }
     public void setReplanFrom(java.time.LocalDate replanFrom) { this.replanFrom = replanFrom; }
+    public java.time.LocalDate getLevelHintDismissed() { return levelHintDismissed; }
+    public void setLevelHintDismissed(java.time.LocalDate d) { this.levelHintDismissed = d; }
 }
