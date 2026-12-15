@@ -134,7 +134,7 @@ function AccountDetails({ account, setAccount }) {
 }
 
 function Password() {
-  const { authorized } = useAuth();
+  const { authorized, updateUser } = useAuth();
   const { t } = useTranslation('settings');
   const empty = { currentPassword: '', newPassword: '' };
   const [form, setForm] = useState(empty);
@@ -145,7 +145,9 @@ function Password() {
     setBusy(true);
     setResult({ message: '', fields: {}, ok: '' });
     try {
-      await changePassword(authorized, form);
+      const data = await changePassword(authorized, form);
+      // Der Server meldet alle anderen Geräte ab; dieses Gerät bekommt ein neues Token
+      if (typeof data?.token === 'string') updateUser({ token: data.token });
       setForm(empty);
       setResult({ message: '', fields: {}, ok: t('password.changed') });
     } catch (error) {

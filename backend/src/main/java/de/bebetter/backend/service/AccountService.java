@@ -120,14 +120,16 @@ public class AccountService {
     }
 
     @Transactional
-    public void changePassword(Long userId, AccountRequests.Password request) {
+    public User changePassword(Long userId, AccountRequests.Password request) {
         if (request == null) throw new InvalidInputException(Map.of());
         User u = user(userId);
         requirePassword(u, request.currentPassword(), "currentPassword");
         String error = RegistrationRules.checkPassword(request.newPassword());
         if (error != null) throw new InvalidInputException(Map.of("newPassword", error));
         u.setPasswordHash(passwords.encode(request.newPassword()));
-        users.saveAndFlush(u);
+        // Alle anderen Geräte abmelden (z. B. wenn das alte Passwort gestohlen wurde)
+        u.revokeTokens();
+        return users.saveAndFlush(u);
     }
 
     /** Prüft nur das Passwort (vor dem Löschen der Ernährungsdaten im anderen Dienst). */

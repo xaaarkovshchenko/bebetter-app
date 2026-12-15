@@ -17,6 +17,12 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import de.bebetter.nutrition.profile.BackendTokenCheck;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -32,8 +38,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 /**
  * Der Dienst hat keinen eigenen Login: Er prüft das JWT, das das Haupt-Backend ausstellt
  * (HS256, gleicher JWT_SECRET, Aussteller "bebetter", Rolle USER).
- * Einschränkung: Die Logout-Sperrliste liegt nur im Haupt-Backend. Ein ausgeloggtes Token
- * bleibt hier bis zu seinem Ablauf gültig; jeder Profilabruf geht aber über das Haupt-Backend.
+ * Ob ein Token noch gilt (abgemeldet, Konto gelöscht, Passwort geändert), fragt der Dienst beim Haupt-Backend
+ * nach (BackendTokenCheck, 60 Sekunden zwischengespeichert).
  */
 @Configuration
 public class SecurityConfig {
@@ -47,12 +53,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(@Value("${JWT_SECRET}") String secret) {
+    JwtDecoder jwtDecoder(@Value("${JWT_SECRET}") String secret, BackendTokenCheck tokenCheck) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) throw new IllegalStateException("JWT_SECRET must be at least 32 bytes long");
         SecretKey key = new SecretKeySpec(bytes, "HmacSHA256");
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(ISSUER));
+        // Signatur, Ablauf und Aussteller prüfen, dann beim Backend: abgemeldet, Konto gelöscht, Passwort geändert?
+        OAuth2TokenValidator<Jwt> active = jwt -> tokenCheck.isActive(jwt)
+                ? OAuth2TokenValidatorResult.success()
+                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(ISSUER), active));
         return decoder;
     }
 

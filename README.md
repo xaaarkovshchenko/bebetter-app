@@ -81,7 +81,7 @@ Trainingslogik v2 (eigener Übungskatalog, Gewichtssteigerung aus erreichten Wie
 Wochen-Simulation für freigegebene Nutzer): siehe [docs/TRAININGSLOGIK.md](docs/TRAININGSLOGIK.md).
 Die Sprint-Dokumente unter `docs/` beschreiben den Stand der Uni-Abgabe (noch mit ExerciseDB).
 
-Admin-Session und Logout-Sperrliste liegen im Backendprozess (nach Neustart neu anmelden).
+Die Admin-Session liegt im Backendprozess (nach Neustart neu anmelden); die Logout-Sperrliste liegt in der Datenbank.
 
 ## Dokumente
 [API](docs/API.md) · [Setup](docs/SETUP.md) · [Nutzerhandbuch](docs/NUTZERHANDBUCH.md) · 

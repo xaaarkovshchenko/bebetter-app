@@ -90,6 +90,7 @@ Anfrage, zählt sie nicht.
 `GET /nutrition/today` · `POST /nutrition/photo` (multipart `image`, optional `grams` 10–3000 als Gesamtmenge für die KI, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
 `POST /nutrition/log` (`source` manual oder photo) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen) · `GET /nutrition/images/{id}` (offen, Beispielfotos)
 
-## Bekannte Grenze
-Die Logout-Sperrliste liegt nur im Haupt-Backend. Ein ausgeloggtes Token bleibt im Ernährungsdienst bis zu
-seinem Ablauf gültig. Der Profilabruf über das Haupt-Backend schlägt dann aber fehl.
+## Abgemeldete Tokens
+Der Dienst fragt beim Haupt-Backend (`GET /auth/check`), ob ein Token noch gilt (nicht abgemeldet, Konto nicht
+gelöscht, Passwort seitdem nicht geändert). Gültige Antworten merkt er sich 60 Sekunden; ein abgemeldetes Token
+gilt hier also höchstens noch eine Minute. Ist das Backend nicht erreichbar, lehnt der Dienst ab.
