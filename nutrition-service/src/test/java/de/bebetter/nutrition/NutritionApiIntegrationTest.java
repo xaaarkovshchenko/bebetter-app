@@ -69,11 +69,13 @@ class NutritionApiIntegrationTest {
     @Autowired JdbcClient db;
     @Autowired ObjectMapper json;
     @MockitoBean ProfileClient profiles;
+    @MockitoBean de.bebetter.nutrition.profile.BackendTokenCheck tokenCheck;
 
     @BeforeEach
     void clean() {
         db.sql("TRUNCATE ki_einwilligung, ernaehrungsprofil, ernaehrungsplan, plan_mahlzeit, mahlzeit_eintrag, ki_nutzung, gericht_bild")
                 .update();
+        when(tokenCheck.isActive(org.mockito.ArgumentMatchers.any())).thenReturn(true);
         when(profiles.load(anyString())).thenReturn(
                 new TrainingProfile(30, "male", 180, new BigDecimal("80.0"), "muscle_gain", 3));
     }
@@ -289,6 +291,10 @@ class NutritionApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Token is wrong."));
         mvc.perform(get("/nutrition/status").header(HttpHeaders.AUTHORIZATION, "Bearer " + token("bebetter", "ADMIN")))
                 .andExpect(jsonPath("$.message").value("Access denied."));
+        // Beim Backend abgemeldet, gelöscht oder Passwort geändert: hier ebenfalls ungültig
+        when(tokenCheck.isActive(org.mockito.ArgumentMatchers.any())).thenReturn(false);
+        mvc.perform(get("/nutrition/status").header(HttpHeaders.AUTHORIZATION, "Bearer " + token("bebetter", "USER")))
+                .andExpect(jsonPath("$.message").value("Token is wrong."));
     }
 
     private static final String OV = "https://openverse.test/v1";

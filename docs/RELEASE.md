@@ -20,7 +20,7 @@ ADMIN_NAME, ADMIN_EMAIL (neue Adresse), ADMIN_PASSWORD (privat)
 
 Buildpacks: 1. https://github.com/lstoll/heroku-buildpack-monorepo  2. heroku/java
 Procfile (backend/Procfile): startet target/backend-0.0.1-SNAPSHOT.jar mit JDBC_DATABASE_*-Variablen.
-Eine web-Instanz (Admin-Session und Sperrliste liegen im Prozessspeicher).
+Eine web-Instanz (Admin-Session liegt im Prozessspeicher; die Logout-Sperrliste seit V24 in der Datenbank).
 
 ## Frontend-App – Config Vars
 APP_BASE=frontend
