@@ -12,3 +12,4 @@ export const deleteAccount = (authorized, password) =>
 
 // „Training in numbers“: Kennzahlen seit der Registrierung
 export const loadTrainingSummary = authorized => authorized('/records/summary');
+export const saveConsents = (authorized, body) => authorized('/account/consents', { method: 'POST', body });

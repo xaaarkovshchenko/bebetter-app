@@ -34,7 +34,7 @@ class AttemptLimitIntegrationTest {
     ResultActions register(String email, String ip) throws Exception {
         return mvc.perform(post("/users").with(r -> { r.setRemoteAddr(ip); return r; })
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Max\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"));
+                .content("{\"name\":\"Max\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"acceptTerms\":true,\"healthConsent\":true}"));
     }
 
     ResultActions login(String email, String password, String ip) throws Exception {

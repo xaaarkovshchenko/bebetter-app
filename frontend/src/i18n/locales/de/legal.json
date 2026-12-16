@@ -1,0 +1,35 @@
+{
+  "links": {
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "label": "Rechtliches"
+  },
+  "updated": "Stand: {{date}}",
+  "translationNote": "Dies ist eine Übersetzung. Rechtsverbindlich ist die deutsche Fassung.",
+  "showGerman": "Deutsche Fassung anzeigen",
+  "showTranslation": "Übersetzung anzeigen",
+  "placeholderNote": "Markierte Stellen sind Platzhalter und müssen noch ausgefüllt werden.",
+  "register": {
+    "terms": "Ich bin mindestens 16 Jahre alt, akzeptiere die <terms>Nutzungsbedingungen</terms> und habe die <privacy>Datenschutzerklärung</privacy> gelesen.",
+    "health": "Ich willige ausdrücklich ein, dass BeBetter meine Gesundheits- und Körperdaten (z. B. Alter, Größe, Gewicht, Fortschrittsfotos, Trainings- und Ernährungsangaben) verarbeitet, um meinen Plan zu erstellen. Ich kann die Einwilligung jederzeit widerrufen, indem ich mein Konto lösche."
+  },
+  "gate": {
+    "title": "Bitte bestätige, um weiterzumachen",
+    "text": "Wir haben Nutzungsbedingungen und Datenschutzerklärung eingeführt bzw. aktualisiert. Damit du BeBetter weiter nutzen kannst, brauchen wir deine Zustimmung. Das dauert nur einen Moment.",
+    "submit": "Zustimmen und weiter",
+    "busy": "Wird gespeichert …",
+    "alternative": "Du möchtest nicht zustimmen? Daten herunterladen oder Konto löschen kannst du in den",
+    "settings": "Einstellungen",
+    "logout": "Abmelden"
+  },
+  "notice": {
+    "training": "BeBetter ersetzt keine ärztliche Beratung. Bei Schmerzen, Verletzungen oder Vorerkrankungen sprich vor dem Training mit einer Ärztin oder einem Arzt und hör auf, wenn sich etwas falsch anfühlt.",
+    "more": "Nutzungsbedingungen"
+  },
+  "ai": {
+    "badge": "KI",
+    "assistant": "Du schreibst mit einem KI-Assistenten (Google Gemini). Antworten können falsch sein.",
+    "estimate": "Von KI geschätzt"
+  }
+}

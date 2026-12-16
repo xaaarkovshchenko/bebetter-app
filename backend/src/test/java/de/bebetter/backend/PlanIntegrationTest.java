@@ -49,7 +49,7 @@ class PlanIntegrationTest {
         String email = UUID.randomUUID() + "@example.org";
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON).content(
                         json.writeValueAsString(Map.of("name", "Plan Test", "email", email,
-                                "password", PASSWORD))))
+                                "password", PASSWORD, "acceptTerms", true, "healthConsent", true))))
                 .andExpect(status().isOk());
         var auth = json.readTree(mvc.perform(post("/auth").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("email", email, "password", PASSWORD))))

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { PlanProvider } from './context/PlanContext.jsx';
 import { RequireAuth, GuestOnly } from './components/RouteGuards.jsx';
@@ -18,6 +18,8 @@ import PhotoAlbumPage from './pages/PhotoAlbumPage.jsx';
 import RecordsPage from './pages/RecordsPage.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
 import NutritionPage from './pages/NutritionPage.jsx';
+import LegalPage from './pages/LegalPage.jsx';
+import ConsentGate from './components/ConsentGate.jsx';
 import { CalendarDays, Target, TrendingUp } from 'lucide-react';
 import AppNav, { Brand } from './components/AppNav.jsx';
 import heroImage from './assets/auth-hero.webp';
@@ -25,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 import LanguageSwitch from './components/LanguageSwitch.jsx';
 // KI-Log Nr. 9, 10, 11, 13, 17
 // Quellenhinweis der Übungs-GIFs (ExerciseDB V1 verlangt Attribution, bleibt sichtbar)
+// und Links zu Impressum, Datenschutz und Nutzungsbedingungen (auf jeder Seite, auch vor dem Login)
 function Attribution() {
   const { t } = useTranslation();
   return (
@@ -35,15 +38,25 @@ function Attribution() {
           ExerciseDB / AscendAPI
         </a>
       </p>
+      <nav className="legal-links" aria-label={t('legal:links.label')}>
+        <Link to="/impressum">{t('legal:links.imprint')}</Link>
+        <Link to="/datenschutz">{t('legal:links.privacy')}</Link>
+        <Link to="/nutzungsbedingungen">{t('legal:links.terms')}</Link>
+      </nav>
     </footer>
   );
 }
 
 // Angemeldet: App-Layout mit Navigation.
 // Gäste (Login, Registrierung): Bildbereich und Formular, ohne App-Tabs.
+// Ohne aktuelle Zustimmung zeigt die App nur die Abfrage; Rechtsseiten und Einstellungen bleiben offen
+const CONSENT_FREE = ['/impressum', '/datenschutz', '/nutzungsbedingungen', '/profile/settings'];
+
 function Shell({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const gated = isAuthenticated && user?.consentRequired === true && !CONSENT_FREE.includes(pathname);
 
   if (!isAuthenticated) {
     return (
@@ -77,7 +90,7 @@ function Shell({ children }) {
       <div className="app-backdrop" aria-hidden="true"><img src={heroImage} alt="" /></div>
       <AppNav />
       <div className="app-content">
-        <main className="app-main">{children}</main>
+        <main className="app-main">{gated ? <ConsentGate /> : children}</main>
         <Attribution />
       </div>
     </div>
@@ -128,6 +141,10 @@ export default function App() {
               <Route path="/nutrition" element={<RequireAuth><NutritionPage /></RequireAuth>} />
               <Route path="/session/:id" element={<RequireAuth><SessionPage /></RequireAuth>} />
               <Route path="/session/:id/exercise/:exerciseId" element={<RequireAuth><ExercisePage /></RequireAuth>} />
+              {/* Rechtsseiten: angemeldet und ohne Anmeldung erreichbar */}
+              <Route path="/impressum" element={<LegalPage kind="imprint" />} />
+              <Route path="/datenschutz" element={<LegalPage kind="privacy" />} />
+              <Route path="/nutzungsbedingungen" element={<LegalPage kind="terms" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Shell>

@@ -15,6 +15,7 @@ import en_records from './locales/en/records.json' with { type: 'json' };
 import en_catalog from './locales/en/catalog.json' with { type: 'json' };
 import en_exercises from './locales/en/exercises.json' with { type: 'json' };
 import en_nutrition from './locales/en/nutrition.json' with { type: 'json' };
+import en_legal from './locales/en/legal.json' with { type: 'json' };
 import de_common from './locales/de/common.json' with { type: 'json' };
 import de_auth from './locales/de/auth.json' with { type: 'json' };
 import de_onboarding from './locales/de/onboarding.json' with { type: 'json' };
@@ -27,6 +28,7 @@ import de_records from './locales/de/records.json' with { type: 'json' };
 import de_catalog from './locales/de/catalog.json' with { type: 'json' };
 import de_exercises from './locales/de/exercises.json' with { type: 'json' };
 import de_nutrition from './locales/de/nutrition.json' with { type: 'json' };
+import de_legal from './locales/de/legal.json' with { type: 'json' };
 import ru_common from './locales/ru/common.json' with { type: 'json' };
 import ru_auth from './locales/ru/auth.json' with { type: 'json' };
 import ru_onboarding from './locales/ru/onboarding.json' with { type: 'json' };
@@ -39,6 +41,7 @@ import ru_records from './locales/ru/records.json' with { type: 'json' };
 import ru_catalog from './locales/ru/catalog.json' with { type: 'json' };
 import ru_exercises from './locales/ru/exercises.json' with { type: 'json' };
 import ru_nutrition from './locales/ru/nutrition.json' with { type: 'json' };
+import ru_legal from './locales/ru/legal.json' with { type: 'json' };
 import uk_common from './locales/uk/common.json' with { type: 'json' };
 import uk_auth from './locales/uk/auth.json' with { type: 'json' };
 import uk_onboarding from './locales/uk/onboarding.json' with { type: 'json' };
@@ -51,15 +54,16 @@ import uk_records from './locales/uk/records.json' with { type: 'json' };
 import uk_catalog from './locales/uk/catalog.json' with { type: 'json' };
 import uk_exercises from './locales/uk/exercises.json' with { type: 'json' };
 import uk_nutrition from './locales/uk/nutrition.json' with { type: 'json' };
+import uk_legal from './locales/uk/legal.json' with { type: 'json' };
 
 const STORAGE_KEY = 'bebetter.language';
 
 // Explizite Importe (statt import.meta.glob), damit auch die Tests unter Node die Texte nutzen können
 const resources = {
-  en: { common: en_common, auth: en_auth, onboarding: en_onboarding, settings: en_settings, profile: en_profile, messages: en_messages, training: en_training, home: en_home, records: en_records, catalog: en_catalog, exercises: en_exercises, nutrition: en_nutrition },
-  de: { common: de_common, auth: de_auth, onboarding: de_onboarding, settings: de_settings, profile: de_profile, messages: de_messages, training: de_training, home: de_home, records: de_records, catalog: de_catalog, exercises: de_exercises, nutrition: de_nutrition },
-  ru: { common: ru_common, auth: ru_auth, onboarding: ru_onboarding, settings: ru_settings, profile: ru_profile, messages: ru_messages, training: ru_training, home: ru_home, records: ru_records, catalog: ru_catalog, exercises: ru_exercises, nutrition: ru_nutrition },
-  uk: { common: uk_common, auth: uk_auth, onboarding: uk_onboarding, settings: uk_settings, profile: uk_profile, messages: uk_messages, training: uk_training, home: uk_home, records: uk_records, catalog: uk_catalog, exercises: uk_exercises, nutrition: uk_nutrition },
+  en: { common: en_common, auth: en_auth, onboarding: en_onboarding, settings: en_settings, profile: en_profile, messages: en_messages, training: en_training, home: en_home, records: en_records, catalog: en_catalog, exercises: en_exercises, nutrition: en_nutrition, legal: en_legal },
+  de: { common: de_common, auth: de_auth, onboarding: de_onboarding, settings: de_settings, profile: de_profile, messages: de_messages, training: de_training, home: de_home, records: de_records, catalog: de_catalog, exercises: de_exercises, nutrition: de_nutrition, legal: de_legal },
+  ru: { common: ru_common, auth: ru_auth, onboarding: ru_onboarding, settings: ru_settings, profile: ru_profile, messages: ru_messages, training: ru_training, home: ru_home, records: ru_records, catalog: ru_catalog, exercises: ru_exercises, nutrition: ru_nutrition, legal: ru_legal },
+  uk: { common: uk_common, auth: uk_auth, onboarding: uk_onboarding, settings: uk_settings, profile: uk_profile, messages: uk_messages, training: uk_training, home: uk_home, records: uk_records, catalog: uk_catalog, exercises: uk_exercises, nutrition: uk_nutrition, legal: uk_legal },
 };
 
 function storedLanguage() {

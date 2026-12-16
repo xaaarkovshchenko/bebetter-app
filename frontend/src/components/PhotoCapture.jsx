@@ -168,6 +168,7 @@ export default function PhotoCapture({ authorized, usage, onSaved }) {
             {estimate && (
               <>
                 <h3>{estimate.dish}</h3>
+                <p className="ai-note"><span className="ai-badge">{t('legal:ai.badge')}</span> {t('legal:ai.estimate')}</p>
                 <p className={`confidence confidence-${estimate.confidence}`}>{CONFIDENCE_TEXT[estimate.confidence]}</p>
                 <ul className="photo-items">
                   {estimate.items.map(i => (

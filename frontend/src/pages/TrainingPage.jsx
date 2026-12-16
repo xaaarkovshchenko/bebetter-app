@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FastForward, Info, RefreshCw, RotateCcw } from 'lucide-react';
 import { usePlan } from '../context/PlanContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -116,6 +117,10 @@ export default function TrainingPage() {
               </ul>
             </div>
           </details>
+          {/* Haftungshinweis: kein medizinischer Rat (ausführlich in den Nutzungsbedingungen) */}
+          <p className="health-note">
+            {t('legal:notice.training')} <Link to="/nutzungsbedingungen">{t('legal:notice.more')}</Link>
+          </p>
         </>
       )}
     </div>

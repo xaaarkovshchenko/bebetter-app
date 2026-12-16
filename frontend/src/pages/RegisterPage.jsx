@@ -6,12 +6,13 @@ import AuthField from '../components/AuthField.jsx'
 import FormErrors from '../components/FormErrors.jsx'
 import { NAME_MAX_LENGTH, passwordChecks, registrationErrors } from '../utils/validation.js'
 import { useTranslation } from 'react-i18next'
+import ConsentChecks from '../components/ConsentChecks.jsx'
 import { tMessage } from '../i18n/index.js'
 // KI-Log Nr. 9, 11
 export default function RegisterPage() {
   const navigate = useNavigate()
   const { t } = useTranslation('auth')
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', acceptTerms: false, healthConsent: false })
   const [fields, setFields] = useState({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -19,6 +20,7 @@ export default function RegisterPage() {
   function update(field) {
     return (event) => setForm({ ...form, [field]: event.target.value })
   }
+
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -29,7 +31,8 @@ export default function RegisterPage() {
 
     setBusy(true)
     try {
-      await registerUser({ name: form.name.trim(), email: form.email.trim(), password: form.password })
+      await registerUser({ name: form.name.trim(), email: form.email.trim(), password: form.password,
+        acceptTerms: form.acceptTerms, healthConsent: form.healthConsent })
       navigate('/login', { state: { registered: true } })
     } catch (error) {
       setMessage(error.message)
@@ -66,6 +69,8 @@ export default function RegisterPage() {
           <AuthField label={t('common:fields.confirm')} icon={Lock} type="password" reveal value={form.confirm}
             onChange={update('confirm')} autoComplete="new-password" placeholder={t('register.confirmPlaceholder')}
             aria-invalid={Boolean(fields.confirm)} />
+          <ConsentChecks value={form} errors={fields}
+            onChange={value => setForm({ ...form, acceptTerms: value.acceptTerms, healthConsent: value.healthConsent })} />
           <button type="submit" className="btn-primary auth-submit">{busy ? t('register.busy') : t('register.submit')}</button>
         </fieldset>
       </form>

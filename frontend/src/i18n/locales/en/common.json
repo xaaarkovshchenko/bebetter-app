@@ -56,7 +56,9 @@
     "goal": "Goal",
     "fitnessLevel": "Fitness level",
     "trainingDays": "Training days",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "terms": "Terms and privacy",
+    "healthConsent": "Health data"
   },
   "gender": {
     "male": "Male",

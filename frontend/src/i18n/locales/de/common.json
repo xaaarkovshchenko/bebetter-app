@@ -56,7 +56,9 @@
     "goal": "Ziel",
     "fitnessLevel": "Fitnesslevel",
     "trainingDays": "Trainingstage",
-    "equipment": "Ausstattung"
+    "equipment": "Ausstattung",
+    "terms": "Nutzungsbedingungen und Datenschutz",
+    "healthConsent": "Gesundheitsdaten"
   },
   "gender": {
     "male": "Männlich",

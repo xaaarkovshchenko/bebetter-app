@@ -1,0 +1,35 @@
+{
+  "links": {
+    "imprint": "Legal notice",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "label": "Legal"
+  },
+  "updated": "Last updated: {{date}}",
+  "translationNote": "This is a translation. The German version is legally binding.",
+  "showGerman": "Show German version",
+  "showTranslation": "Show translation",
+  "placeholderNote": "Highlighted parts are placeholders and still need to be filled in.",
+  "register": {
+    "terms": "I am at least 16 years old, accept the <terms>terms of use</terms> and have read the <privacy>privacy policy</privacy>.",
+    "health": "I explicitly consent to BeBetter processing my health and body data (e.g. age, height, weight, progress photos, training and nutrition data) to create my plan. I can withdraw this consent at any time by deleting my account."
+  },
+  "gate": {
+    "title": "Please confirm to continue",
+    "text": "Our terms of use and privacy policy have been added or updated. To keep using BeBetter, we need your consent. It only takes a moment.",
+    "submit": "Agree and continue",
+    "busy": "Saving …",
+    "alternative": "Don't want to agree? You can download your data or delete your account in the",
+    "settings": "settings",
+    "logout": "Log out"
+  },
+  "notice": {
+    "training": "BeBetter does not replace medical advice. If you have pain, injuries or health conditions, talk to a doctor before training and stop if something feels wrong.",
+    "more": "Terms of use"
+  },
+  "ai": {
+    "badge": "AI",
+    "assistant": "You are chatting with an AI assistant (Google Gemini). Answers can be wrong.",
+    "estimate": "Estimated by AI"
+  }
+}

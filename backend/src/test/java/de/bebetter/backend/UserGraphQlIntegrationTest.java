@@ -171,7 +171,7 @@ class UserGraphQlIntegrationTest extends Sprint5Support {
                         .content(json.writeValueAsString(Map.of(
                                 "name", "GraphQL Test",
                                 "email", email,
-                                "password", PASSWORD
+                                "password", PASSWORD, "acceptTerms", true, "healthConsent", true
                         ))))
                 .andExpect(status().isOk());
 
