@@ -247,8 +247,8 @@ export function NutritionTrendCard({ history, today }) {
             {parts.map(([k, e]) => (
               <li key={k} className={`food-macro--${k}`}>
                 <span>{t(`insights.food.${k}`)}</span>
-                <strong>{fmt(k === 'protein' ? p : k === 'carbs' ? c : f)} g</strong>
-                <small>{Math.round((e / energy) * 100)} %</small>
+                <strong><CountUp value={k === 'protein' ? p : k === 'carbs' ? c : f} format={fmt} /> g</strong>
+                <small><CountUp value={(e / energy) * 100} format={Math.round} /> %</small>
               </li>
             ))}
           </ul>

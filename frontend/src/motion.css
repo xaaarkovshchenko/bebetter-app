@@ -3,6 +3,7 @@
    Farben kommen aus den Design-Variablen (--color-accent, --tone), passen also zu allen vier Designs.
    Alles steht in prefers-reduced-motion: no-preference: wer „Bewegung reduzieren“ eingestellt hat,
    sieht sofort den Endzustand (zusätzlich schaltet style.css dann alle Animationen ab).
+   Schalter in den Einstellungen: <html data-motion="off"> schaltet ebenfalls alles ab (unten).
    Hinweis Glas-Designs: kein opacity auf Eltern von Glas-Karten animieren, sonst fällt backdrop-filter
    während der Animation aus. Darum blenden die Karten selbst ein, nicht die ganze Seite. */
 
@@ -30,16 +31,57 @@
 
   /* Karten mit Link heben sich beim Überfahren leicht an (nur Maus) */
   @media (hover: hover) {
+    html:not([data-motion="off"]) :is(.dash-card, .session-card, .record-card.is-clickable, .catalog-open):hover { transform: translateY(-2px); }
     .dash-card, .session-card, .record-card.is-clickable, .catalog-open {
       transition: transform 0.2s var(--motion-ease), border-color 0.15s ease, box-shadow 0.2s ease;
     }
-    .dash-card:hover, .session-card:hover, .record-card.is-clickable:hover, .catalog-open:hover { transform: translateY(-2px); }
   }
 
   /* 2. Diagramme: Ringe füllen sich, Balken wachsen, Linien zeichnen sich */
-  .ring-value { animation: bb-ring 0.9s var(--motion-ease) 0.15s backwards; }
-  .bar > span { transform-origin: left center; animation: bb-grow-x 0.7s var(--motion-ease) 0.2s backwards; }
+  .ring-value, .ring-part { animation: bb-ring 0.9s var(--motion-ease) 0.15s backwards; }
+  .ring-part:nth-of-type(2) { animation-delay: 0.3s; }
+  .ring-part:nth-of-type(3) { animation-delay: 0.45s; }
+  .bar > span, .progress > span, .balance-track > span, .balance-track::before {
+    transform-origin: left center; animation: bb-grow-x 0.7s var(--motion-ease) 0.2s backwards;
+  }
+  .balance-track::before { animation-delay: 0.05s; }
+  .balance-list li:nth-child(2) .balance-track > span { animation-delay: 0.27s; }
+  .balance-list li:nth-child(3) .balance-track > span { animation-delay: 0.34s; }
+  .balance-list li:nth-child(4) .balance-track > span { animation-delay: 0.41s; }
+  .balance-list li:nth-child(n+5) .balance-track > span { animation-delay: 0.48s; }
+  /* Wochen-Säulen (Regelmäßigkeit) wachsen nacheinander von unten */
+  .week-bar { transform-origin: center bottom; animation: bb-grow-y 0.6s var(--motion-ease) 0.15s backwards; }
+  .week-bars li:nth-child(2) .week-bar { animation-delay: 0.2s; }
+  .week-bars li:nth-child(3) .week-bar { animation-delay: 0.25s; }
+  .week-bars li:nth-child(4) .week-bar { animation-delay: 0.3s; }
+  .week-bars li:nth-child(5) .week-bar { animation-delay: 0.35s; }
+  .week-bars li:nth-child(6) .week-bar { animation-delay: 0.4s; }
+  .week-bars li:nth-child(7) .week-bar { animation-delay: 0.45s; }
+  .week-bars li:nth-child(n+8) .week-bar { animation-delay: 0.5s; }
+  /* Wochenziel-Punkte springen nacheinander auf */
+  .goal-dots li { animation: bb-pop-in 0.35s var(--motion-spring) 0.2s backwards; }
+  .goal-dots li:nth-child(2) { animation-delay: 0.24s; }
+  .goal-dots li:nth-child(3) { animation-delay: 0.28s; }
+  .goal-dots li:nth-child(4) { animation-delay: 0.32s; }
+  .goal-dots li:nth-child(5) { animation-delay: 0.36s; }
+  .goal-dots li:nth-child(6) { animation-delay: 0.4s; }
+  .goal-dots li:nth-child(7) { animation-delay: 0.44s; }
+  .goal-dots li:nth-child(n+8) { animation-delay: 0.48s; }
+  /* Gitter und Beschriftungen der Diagramme blenden ein, Werte erst wenn Balken/Linie stehen */
+  .chart-grid, .chart-target { animation: bb-fade 0.4s ease backwards; }
+  .chart-label { animation: bb-fade 0.4s ease 0.1s backwards; }
+  .chart-label--value, .chart-label--target { animation: bb-fade 0.35s ease 0.6s backwards; }
+  .chart-legend li, .food-macros li, .balance-tiles li { animation: bb-rise 0.4s var(--motion-ease) 0.2s backwards; }
+  .chart-legend li:nth-child(2), .food-macros li:nth-child(2), .balance-tiles li:nth-child(2) { animation-delay: 0.27s; }
+  .chart-legend li:nth-child(3), .food-macros li:nth-child(3), .balance-tiles li:nth-child(3) { animation-delay: 0.34s; }
+  .chart-legend li:nth-child(n+4) { animation-delay: 0.41s; }
   .chart-bar { transform-box: fill-box; transform-origin: center bottom; animation: bb-grow-y 0.6s var(--motion-ease) 0.1s backwards; }
+  .chart g:nth-of-type(2) .chart-bar { animation-delay: 0.15s; }
+  .chart g:nth-of-type(3) .chart-bar { animation-delay: 0.2s; }
+  .chart g:nth-of-type(4) .chart-bar { animation-delay: 0.25s; }
+  .chart g:nth-of-type(5) .chart-bar { animation-delay: 0.3s; }
+  .chart g:nth-of-type(6) .chart-bar { animation-delay: 0.35s; }
+  .chart g:nth-of-type(n+7) .chart-bar { animation-delay: 0.4s; }
   .chart-line, .spark polyline { stroke-dasharray: 1; animation: bb-draw 1s var(--motion-ease) 0.1s backwards; }
   .chart-dot, .spark circle { transform-box: fill-box; transform-origin: center; animation: bb-pop-in 0.35s var(--motion-spring) 0.7s backwards; }
   .calendar-cell.is-on { animation: bb-pop-in 0.35s var(--motion-spring) 0.2s backwards; }
@@ -66,10 +108,17 @@
 
   /* 6. Tippen: Knöpfe geben kurz nach */
   :is(button, .link-button, .muscle-chip, .tab-bar a, .side-nav a) { transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
-  :is(button, .link-button, .muscle-chip, .tab-bar a):not(:disabled):active { transform: scale(0.96); }
+  html:not([data-motion="off"]) :is(button, .link-button, .muscle-chip, .tab-bar a):not(:disabled):active { transform: scale(0.96); }
 
   /* Navigation: Symbol des aktiven Menüpunkts hüpft beim Wechsel einmal */
   :is(.tab-bar, .side-nav) a[aria-current='page'] svg { animation: bb-nav 0.4s var(--motion-spring); }
+}
+
+/* Schalter „Animationen aus“ in den Einstellungen: wie „Bewegung reduzieren“ am Gerät */
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after,
+html[data-motion="off"] dialog::backdrop {
+  transition: none !important;
+  animation: none !important;
 }
 
 @keyframes bb-fade { from { opacity: 0; } }

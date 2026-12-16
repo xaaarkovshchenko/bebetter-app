@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { loadExerciseHistory } from '../api/plan.js';
 import { resultText, setsText, shortDate } from '../utils/planSummary.js';
 import { historyStats } from '../utils/exerciseStats.js';
+import CountUp from './CountUp.jsx';
 
 const RANGES = [4, 8, 12];
 const fmt = n => formatNumber(Math.round(Number(n) || 0));
@@ -106,20 +107,20 @@ export default function ExerciseProgress({ exercise, today }) {
               <TrendingUp size={18} aria-hidden="true" />
               <span>{t('progress.change', { weeks: t('progress.weeksShort', { count: weeks }) })}</span>
               <strong className={stats.gain > 0 ? 'is-up' : undefined}>
-                {stats.gain == null ? '–' : `${stats.gain > 0 ? '+' : ''}${formatNumber(stats.gain)} ${unit}`}
+                {stats.gain == null ? '–' : <>{stats.gain > 0 ? '+' : ''}<CountUp value={stats.gain} format={n => formatNumber(n, { maximumFractionDigits: 1 })} /> {unit}</>}
               </strong>
               {stats.gainPercent != null && <small>{stats.gainPercent > 0 ? '+' : ''}{stats.gainPercent} %</small>}
             </li>
             <li>
               <Flame size={18} aria-hidden="true" />
               <span>{t('progress.burned', { weeks: t('progress.weeksShort', { count: weeks }) })}</span>
-              <strong>{stats.kcal == null ? '–' : `≈ ${fmt(stats.kcal)} ${t('common:kcal')}`}</strong>
+              <strong>{stats.kcal == null ? '–' : <>≈ <CountUp value={stats.kcal} format={fmt} /> {t('common:kcal')}</>}</strong>
               <small>{t('progress.estimate')}</small>
             </li>
             <li>
               <Trophy size={18} aria-hidden="true" />
               <span>{t('progress.trainings')}</span>
-              <strong>{data.trainings ?? '–'}</strong>
+              <strong>{data.trainings == null ? '–' : <CountUp value={data.trainings} format={Math.round} />}</strong>
               <small>{t('progress.inTotal')}</small>
             </li>
           </ul>

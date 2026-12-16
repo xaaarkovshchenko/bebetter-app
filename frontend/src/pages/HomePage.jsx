@@ -477,15 +477,15 @@ function CaloriesWeek({ state, today, training }) {
         <ul className="balance-tiles">
           <li>
             <span>{t('calories.eaten')}</span>
-            <strong>{state.data && logged ? fmt(eatenTotal) : '–'}</strong><small>{t('common:kcal')}</small>
+            <strong>{state.data && logged ? <CountUp value={eatenTotal} format={fmt} /> : '–'}</strong><small>{t('common:kcal')}</small>
           </li>
           <li className="is-burned">
             <span>{t('calories.burned')}</span>
-            <strong>{burnKnown ? `≈ ${fmt(burnedTotal)}` : '–'}</strong><small>{t('calories.estimate')}</small>
+            <strong>{burnKnown ? <>≈ <CountUp value={burnedTotal} format={fmt} /></> : '–'}</strong><small>{t('calories.estimate')}</small>
           </li>
           <li>
             <span>{t('calories.balance')}</span>
-            <strong>{state.data && logged && burnKnown ? `≈ ${fmt(eatenTotal - burnedTotal)}` : '–'}</strong><small>{t('common:kcal')}</small>
+            <strong>{state.data && logged && burnKnown ? <>≈ <CountUp value={eatenTotal - burnedTotal} format={fmt} /></> : '–'}</strong><small>{t('common:kcal')}</small>
           </li>
         </ul>
       )}
