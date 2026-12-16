@@ -5,7 +5,8 @@ import { Lock, Mail, User } from 'lucide-react'
 import AuthField from '../components/AuthField.jsx'
 import FormErrors from '../components/FormErrors.jsx'
 import { NAME_MAX_LENGTH, passwordChecks, registrationErrors } from '../utils/validation.js'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
+import ConsentChecks from '../components/ConsentChecks.jsx'
 import { tMessage } from '../i18n/index.js'
 // KI-Log Nr. 9, 11
 export default function RegisterPage() {
@@ -20,9 +21,6 @@ export default function RegisterPage() {
     return (event) => setForm({ ...form, [field]: event.target.value })
   }
 
-  function toggle(field) {
-    return (event) => setForm({ ...form, [field]: event.target.checked })
-  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -71,22 +69,8 @@ export default function RegisterPage() {
           <AuthField label={t('common:fields.confirm')} icon={Lock} type="password" reveal value={form.confirm}
             onChange={update('confirm')} autoComplete="new-password" placeholder={t('register.confirmPlaceholder')}
             aria-invalid={Boolean(fields.confirm)} />
-          {/* Pflicht-Zustimmungen (nicht vorausgewählt); Links öffnen in neuem Tab, damit das Formular bleibt */}
-          <div className="consent-checks">
-            <label className="consent-check" aria-invalid={Boolean(fields.terms)}>
-              <input type="checkbox" checked={form.acceptTerms} onChange={toggle('acceptTerms')} />
-              <span>
-                <Trans t={t} i18nKey="legal:register.terms" components={{
-                  terms: <Link to="/nutzungsbedingungen" target="_blank" rel="noreferrer" />,
-                  privacy: <Link to="/datenschutz" target="_blank" rel="noreferrer" />,
-                }} />
-              </span>
-            </label>
-            <label className="consent-check" aria-invalid={Boolean(fields.healthConsent)}>
-              <input type="checkbox" checked={form.healthConsent} onChange={toggle('healthConsent')} />
-              <span>{t('legal:register.health')}</span>
-            </label>
-          </div>
+          <ConsentChecks value={form} errors={fields}
+            onChange={value => setForm({ ...form, acceptTerms: value.acceptTerms, healthConsent: value.healthConsent })} />
           <button type="submit" className="btn-primary auth-submit">{busy ? t('register.busy') : t('register.submit')}</button>
         </fieldset>
       </form>

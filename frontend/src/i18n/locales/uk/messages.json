@@ -139,6 +139,7 @@
   "Too many attempts. Please try again in a few minutes.": "Забагато спроб. Спробуйте ще раз за кілька хвилин.",
   "The AI has reached its limit for today. Please try again tomorrow. You can still add food manually.": "ШІ вичерпав денний ліміт. Спробуйте завтра. Їжу все одно можна додати вручну.",
   "The request is too large.": "Запит завеликий.",
-  "Please accept the terms of use and confirm that you have read the privacy policy.": "Будь ласка, прийміть умови використання та підтвердьте, що прочитали політику конфіденційності.",
-  "Please agree to the processing of your health data. Without it, BeBetter cannot create your plan.": "Будь ласка, дайте згоду на обробку даних про здоров’я. Без неї BeBetter не зможе скласти план."
+  "Please agree to the processing of your health data. Without it, BeBetter cannot create your plan.": "Будь ласка, дайте згоду на обробку даних про здоров’я. Без неї BeBetter не зможе скласти план.",
+  "Please confirm that you are at least 16, accept the terms of use and confirm that you have read the privacy policy.": "Будь ласка, підтвердьте, що вам щонайменше 16 років, прийміть умови використання та підтвердьте, що прочитали політику конфіденційності.",
+  "Consent saved.": "Згоду збережено."
 }

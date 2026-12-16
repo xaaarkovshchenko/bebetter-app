@@ -5,7 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Speichert die Zustimmungen der Registrierung als Nachweis (Art. 7 Abs. 1 DSGVO), Tabelle nutzer_einwilligung.
+ * Speichert die Zustimmungen der Registrierung (und nachgeholte Zustimmungen nach dem Login) als Nachweis (Art. 7 Abs. 1 DSGVO), Tabelle nutzer_einwilligung.
  * VERSION erhöhen, wenn sich Nutzungsbedingungen, Datenschutzerklärung oder der Einwilligungstext wesentlich ändern
  * (Frontend: frontend/src/legal/operator.js, LEGAL_VERSION).
  */
@@ -20,6 +20,14 @@ public class LegalConsents {
 
     public LegalConsents(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
+    }
+
+    /** true, wenn beide Zustimmungen in der aktuellen Fassung vorliegen. */
+    public boolean isCurrent(long userId) {
+        Integer n = jdbc.queryForObject(
+                "select count(*) from nutzer_einwilligung where nutzer_id = ? and version >= ?",
+                Integer.class, userId, VERSION);
+        return n != null && n >= 2;
     }
 
     public void recordRegistration(long userId, OffsetDateTime at) {

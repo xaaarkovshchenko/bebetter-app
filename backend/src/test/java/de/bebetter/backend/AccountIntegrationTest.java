@@ -119,6 +119,27 @@ class AccountIntegrationTest {
         assertEquals(1, ((Number) rows.get(0).get("version")).intValue());
     }
 
+    @Test void missingConsentIsAskedAfterLoginAndCanBeGiven() throws Exception {
+        String email = email();
+        register(email);
+        assertFalse(login(email).get("consentRequired").asBoolean());
+
+        // Älteres Konto ohne gespeicherte Zustimmung
+        Long id = users.findByEmailIgnoreCase(email).orElseThrow().getId();
+        jdbc.update("delete from nutzer_einwilligung where nutzer_id = ?", id);
+        String token = login(email).get("token").asText();
+        assertTrue(login(email).get("consentRequired").asBoolean());
+
+        mvc.perform(post("/account/consents").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"acceptTerms\":true}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.healthConsent").isString());
+        mvc.perform(post("/account/consents").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"acceptTerms\":true,\"healthConsent\":true}"))
+                .andExpect(status().isOk());
+        assertFalse(login(email).get("consentRequired").asBoolean());
+    }
+
     @Test void registrationWithoutConsentsIsRejected() throws Exception {
         String email = email();
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)

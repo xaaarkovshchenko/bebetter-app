@@ -45,6 +45,16 @@ export function validatePasswordConfirm(password, confirm) {
 }
 
 // Alle Fehler der Registrierung als Objekt, z. B. { email: '...' }; leer = alles ok
+/** Pflicht-Zustimmungen (Registrierung und Abfrage nach dem Login), gleiche Sätze wie RegistrationRules.checkConsents. */
+export function consentErrors(form) {
+  const errors = {}
+  if (form.acceptTerms !== true)
+    errors.terms = 'Please confirm that you are at least 16, accept the terms of use and confirm that you have read the privacy policy.'
+  if (form.healthConsent !== true)
+    errors.healthConsent = 'Please agree to the processing of your health data. Without it, BeBetter cannot create your plan.'
+  return errors
+}
+
 export function registrationErrors(form) {
   const errors = {}
   const add = (field, message) => {
@@ -54,11 +64,7 @@ export function registrationErrors(form) {
   add('email', validateEmail(form.email))
   add('password', validatePassword(form.password))
   add('confirm', validatePasswordConfirm(form.password, form.confirm))
-  // Pflicht-Zustimmungen, gleiche Sätze wie im Backend (RegistrationRules.checkConsents)
-  if (form.acceptTerms !== true)
-    add('terms', 'Please accept the terms of use and confirm that you have read the privacy policy.')
-  if (form.healthConsent !== true)
-    add('healthConsent', 'Please agree to the processing of your health data. Without it, BeBetter cannot create your plan.')
+  Object.assign(errors, consentErrors(form))
   return errors
 }
 

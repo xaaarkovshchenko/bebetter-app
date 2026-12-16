@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { PlanProvider } from './context/PlanContext.jsx';
 import { RequireAuth, GuestOnly } from './components/RouteGuards.jsx';
@@ -19,6 +19,7 @@ import RecordsPage from './pages/RecordsPage.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
 import NutritionPage from './pages/NutritionPage.jsx';
 import LegalPage from './pages/LegalPage.jsx';
+import ConsentGate from './components/ConsentGate.jsx';
 import { CalendarDays, Target, TrendingUp } from 'lucide-react';
 import AppNav, { Brand } from './components/AppNav.jsx';
 import heroImage from './assets/auth-hero.webp';
@@ -48,9 +49,14 @@ function Attribution() {
 
 // Angemeldet: App-Layout mit Navigation.
 // Gäste (Login, Registrierung): Bildbereich und Formular, ohne App-Tabs.
+// Ohne aktuelle Zustimmung zeigt die App nur die Abfrage; Rechtsseiten und Einstellungen bleiben offen
+const CONSENT_FREE = ['/impressum', '/datenschutz', '/nutzungsbedingungen', '/profile/settings'];
+
 function Shell({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const gated = isAuthenticated && user?.consentRequired === true && !CONSENT_FREE.includes(pathname);
 
   if (!isAuthenticated) {
     return (
@@ -84,7 +90,7 @@ function Shell({ children }) {
       <div className="app-backdrop" aria-hidden="true"><img src={heroImage} alt="" /></div>
       <AppNav />
       <div className="app-content">
-        <main className="app-main">{children}</main>
+        <main className="app-main">{gated ? <ConsentGate /> : children}</main>
         <Attribution />
       </div>
     </div>

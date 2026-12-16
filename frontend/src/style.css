@@ -1945,7 +1945,7 @@ html:not([lang="en"]) :is(.ex-name, .exercise-name, .modal-head h2, .modal-facts
 .legal-page li { margin: var(--space-1) 0; }
 .legal-page a { color: var(--color-accent); overflow-wrap: anywhere; }
 .legal-header p { margin: var(--space-1) 0; }
-.legal-toggle { padding: 0; border: 0; background: none; color: var(--color-accent); font: inherit; text-decoration: underline; cursor: pointer; }
+button.legal-toggle, .app-shell button.legal-toggle { display: inline; min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; background: none; color: var(--color-accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .legal-placeholder { padding: 0 0.25em; border-radius: 4px; background: #ffe066; color: #1a1a1a; }
 .legal-placeholder-note { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm, 8px); background: rgba(255, 224, 102, 0.15); color: var(--color-text); }
 
@@ -1955,3 +1955,19 @@ html:not([lang="en"]) :is(.ex-name, .exercise-name, .modal-head h2, .modal-facts
 .consent-checks .consent-check input { align-self: start; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: var(--color-accent); }
 .consent-check a { color: var(--color-accent); }
 .consent-check[aria-invalid='true'] { color: var(--color-error); }
+
+/* Abfrage der Zustimmung nach dem Login (ältere Konten oder neue Fassung) */
+.consent-gate { max-width: 560px; margin: var(--space-6) auto; text-align: left; }
+.consent-gate-icon { color: var(--color-accent); }
+.consent-gate h1 { margin: var(--space-2) 0; font-size: 1.5rem; }
+.consent-gate > p { margin: 0 0 var(--space-4); }
+.consent-gate fieldset { margin: 0; padding: 0; border: 0; }
+.consent-gate-submit { width: 100%; }
+.consent-gate .consent-gate-alt { margin: var(--space-4) 0 0; font-size: 0.85rem; color: var(--color-muted); }
+.consent-gate-alt a { color: var(--color-accent); }
+
+/* Haftungshinweis und KI-Kennzeichnung */
+.health-note { margin: var(--space-4) 0 0; font-size: 0.85rem; color: var(--color-faint); }
+.health-note a { color: var(--color-muted); }
+.ai-note { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: 0.8rem; color: var(--color-muted); }
+.ai-badge { flex: none; padding: 1px 7px; border: 1px solid var(--color-accent); border-radius: 999px; color: var(--color-accent); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; }

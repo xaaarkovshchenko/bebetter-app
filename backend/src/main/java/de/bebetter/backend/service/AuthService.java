@@ -106,7 +106,8 @@ public class AuthService {
 
         boolean profileCompleted = profileRepository.existsById(user.getId());
         return new LoginResponse(tokenService.create(user), "Bearer", tokenService.validitySeconds(),
-                user.getId(), user.getName(), user.getRole().name(), profileCompleted);
+                user.getId(), user.getName(), user.getRole().name(), profileCompleted,
+                !consents.isCurrent(user.getId()));
     }
 
     public MessageResponse logout(Jwt jwt) {

@@ -7,6 +7,11 @@ import de.bebetter.backend.dto.PasswordChangedResponse;
 import de.bebetter.backend.security.TokenBlocklist;
 import de.bebetter.backend.security.TokenService;
 import de.bebetter.backend.service.AccountService;
+import de.bebetter.backend.service.LegalConsents;
+import de.bebetter.backend.validation.RegistrationRules;
+import de.bebetter.backend.web.InvalidInputException;
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.Map;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -25,10 +30,16 @@ public class AccountController {
     private final TokenBlocklist blocklist;
     private final TokenService tokens;
 
-    public AccountController(AccountService accounts, TokenBlocklist blocklist, TokenService tokens) {
+    private final LegalConsents consents;
+    private final Clock clock;
+
+    public AccountController(AccountService accounts, TokenBlocklist blocklist, TokenService tokens,
+                             LegalConsents consents, Clock clock) {
         this.accounts = accounts;
         this.blocklist = blocklist;
         this.tokens = tokens;
+        this.consents = consents;
+        this.clock = clock;
     }
 
     private static Long id(Jwt jwt) {
@@ -64,6 +75,17 @@ public class AccountController {
     public AccountResponse avatar(@AuthenticationPrincipal Jwt jwt,
                                   @RequestBody(required = false) AccountRequests.Avatar request) {
         return accounts.updateAvatar(id(jwt), request);
+    }
+
+    /** Zustimmungen nachholen (Abfrage nach dem Login, wenn loginResponse.consentRequired true war). */
+    @PostMapping("/account/consents")
+    public MessageResponse consents(@AuthenticationPrincipal Jwt jwt,
+                                    @RequestBody(required = false) AccountRequests.Consents request) {
+        var errors = RegistrationRules.checkConsents(request == null ? null : request.acceptTerms(),
+                request == null ? null : request.healthConsent());
+        if (!errors.isEmpty()) throw new InvalidInputException(errors);
+        consents.recordRegistration(id(jwt), OffsetDateTime.now(clock));
+        return new MessageResponse("Consent saved.");
     }
 
     @GetMapping("/account/export")

@@ -43,6 +43,8 @@ export default function NutritionAssistant({ needsConsent, initial, onConsent, o
 
   return (
     <section className="card assistant" aria-label={t('assistant.aria')}>
+      {/* KI-Kennzeichnung (EU AI Act Art. 50): klar sagen, dass hier eine KI antwortet */}
+      <p className="ai-note"><span className="ai-badge">{t('legal:ai.badge')}</span> {t('legal:ai.assistant')}</p>
       <ol className="chat" aria-live="polite">
         <Bubble>
           {t('assistant.intro')}

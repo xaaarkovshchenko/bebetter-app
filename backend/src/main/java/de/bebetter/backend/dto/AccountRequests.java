@@ -19,4 +19,7 @@ public final class AccountRequests {
 
     /** Entweder preset (gezeichneter Avatar) oder image (data-URL eines kleinen JPEG/PNG). */
     public record Avatar(String preset, String image) {}
+
+    /** Zustimmungen nachholen (ältere Konten oder neue Fassung der Texte), wie bei der Registrierung. */
+    public record Consents(Boolean acceptTerms, Boolean healthConsent) {}
 }
