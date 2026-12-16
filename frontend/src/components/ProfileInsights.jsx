@@ -5,6 +5,7 @@ import { formatDate, formatNumber } from '../utils/locale.js';
 import { MUSCLE_CATEGORIES } from '../utils/catalogFilter.js';
 import { MuscleIcon } from './MuscleChips.jsx';
 import Hint from './Hint.jsx';
+import CountUp from './CountUp.jsx';
 // Profil-Kacheln: langfristige Sicht. Alle Zahlen kommen aus denselben Endpunkten wie Startseite und
 // Rekorde (/records, /records/progress, /nutrition/history), nichts wird ein zweites Mal anders gerechnet.
 
@@ -45,7 +46,7 @@ function Spark({ points }) {
   const y = n => 4 + (H - 8) * (1 - (hi === lo ? 0.5 : (n - lo) / (hi - lo)));
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
-      <polyline points={v.map((n, i) => `${x(i)},${y(n)}`).join(' ')} />
+      <polyline pathLength="1" points={v.map((n, i) => `${x(i)},${y(n)}`).join(' ')} />
       <circle cx={x(v.length - 1)} cy={y(v[v.length - 1])} r="3" />
     </svg>
   );
@@ -122,7 +123,7 @@ export function ConsistencyCard({ progress, summary }) {
           </li>
           <li>
             <CalendarDays size={20} aria-hidden="true" />
-            <strong>{trained.size}</strong>
+            <strong><CountUp value={trained.size} format={fmt} /></strong>
             <span>{t('insights.consistency.days')}</span>
           </li>
         </ul>
@@ -161,7 +162,7 @@ export function WeekGoalCard({ progress }) {
       {closed.length === 0 ? <p className="dash-empty">{t('insights.goal.empty', { total: current?.planned ?? 0 })}</p> : (
       <div className="goal-body">
         <Ring value={reached} max={closed.length} label={t('insights.goal.ring', { done: reached, total: closed.length })}>
-          <strong>{reached}/{closed.length}</strong><span>{t('insights.goal.weeks')}</span>
+          <strong><CountUp value={reached} format={fmt} />/{closed.length}</strong><span>{t('insights.goal.weeks')}</span>
         </Ring>
         <div>
           <ol className="goal-dots" aria-hidden="true">
@@ -240,7 +241,7 @@ export function NutritionTrendCard({ history, today }) {
                 return el;
               })}
             </svg>
-            <div className="ring-center"><strong>{fmt(avg('kcal'))}</strong><span>{t('insights.food.avg')}</span></div>
+            <div className="ring-center"><strong><CountUp value={avg('kcal')} format={fmt} /></strong><span>{t('insights.food.avg')}</span></div>
           </div>
           <ul className="food-macros">
             {parts.map(([k, e]) => (

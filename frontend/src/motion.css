@@ -1,0 +1,91 @@
+/* Animationen
+   Dezent und kurz (0,2–0,9 s), nur transform und opacity für Bewegung, damit es auf dem Handy flüssig bleibt.
+   Farben kommen aus den Design-Variablen (--color-accent, --tone), passen also zu allen vier Designs.
+   Alles steht in prefers-reduced-motion: no-preference: wer „Bewegung reduzieren“ eingestellt hat,
+   sieht sofort den Endzustand (zusätzlich schaltet style.css dann alle Animationen ab).
+   Hinweis Glas-Designs: kein opacity auf Eltern von Glas-Karten animieren, sonst fällt backdrop-filter
+   während der Animation aus. Darum blenden die Karten selbst ein, nicht die ganze Seite. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* 1. Seitenaufbau: Kopf und Karten steigen nacheinander leicht auf */
+  .dash-header, .training-header, .back-link, .ex-nav {
+    animation: bb-fade 0.35s var(--motion-ease) backwards;
+  }
+  .app-main :is(.dash-card, .card, .session-card, .record-card, .notice),
+  .catalog-grid > li, .stat-tiles > li, .ex-tiles > li, .stats-tiles > li, .streak-pair > li {
+    animation: bb-rise 0.45s var(--motion-ease) backwards;
+  }
+  .app-main :is(.dash-card, .card, .session-card, .record-card, .notice, .catalog-grid > li, .stat-tiles > li, .ex-tiles > li, .stats-tiles > li, .streak-pair > li):nth-child(2) { animation-delay: 0.05s; }
+  .app-main :is(.dash-card, .card, .session-card, .record-card, .notice, .catalog-grid > li, .stat-tiles > li, .ex-tiles > li, .stats-tiles > li, .streak-pair > li):nth-child(3) { animation-delay: 0.1s; }
+  .app-main :is(.dash-card, .card, .session-card, .record-card, .notice, .catalog-grid > li, .stat-tiles > li, .ex-tiles > li, .stats-tiles > li, .streak-pair > li):nth-child(4) { animation-delay: 0.15s; }
+  .app-main :is(.dash-card, .card, .session-card, .record-card, .notice, .catalog-grid > li, .stat-tiles > li, .ex-tiles > li, .stats-tiles > li, .streak-pair > li):nth-child(5) { animation-delay: 0.2s; }
+  .app-main :is(.dash-card, .card, .session-card, .record-card, .notice, .catalog-grid > li, .stat-tiles > li, .ex-tiles > li, .stats-tiles > li, .streak-pair > li):nth-child(6) { animation-delay: 0.25s; }
+  .app-main :is(.dash-card, .card, .session-card, .record-card, .notice, .catalog-grid > li, .stat-tiles > li, .ex-tiles > li, .stats-tiles > li, .streak-pair > li):nth-child(n+7) { animation-delay: 0.3s; }
+  .auth-card { animation: bb-rise 0.5s var(--motion-ease) backwards; }
+
+  /* Karten mit Link heben sich beim Überfahren leicht an (nur Maus) */
+  @media (hover: hover) {
+    .dash-card, .session-card, .record-card.is-clickable, .catalog-open {
+      transition: transform 0.2s var(--motion-ease), border-color 0.15s ease, box-shadow 0.2s ease;
+    }
+    .dash-card:hover, .session-card:hover, .record-card.is-clickable:hover, .catalog-open:hover { transform: translateY(-2px); }
+  }
+
+  /* 2. Diagramme: Ringe füllen sich, Balken wachsen, Linien zeichnen sich */
+  .ring-value { animation: bb-ring 0.9s var(--motion-ease) 0.15s backwards; }
+  .bar > span { transform-origin: left center; animation: bb-grow-x 0.7s var(--motion-ease) 0.2s backwards; }
+  .chart-bar { transform-box: fill-box; transform-origin: center bottom; animation: bb-grow-y 0.6s var(--motion-ease) 0.1s backwards; }
+  .chart-line, .spark polyline { stroke-dasharray: 1; animation: bb-draw 1s var(--motion-ease) 0.1s backwards; }
+  .chart-dot, .spark circle { transform-box: fill-box; transform-origin: center; animation: bb-pop-in 0.35s var(--motion-spring) 0.7s backwards; }
+  .calendar-cell.is-on { animation: bb-pop-in 0.35s var(--motion-spring) 0.2s backwards; }
+
+  /* 3. Satz abhaken: Häkchen springt kurz auf, Lichtring läuft nach außen */
+  .set-tick[aria-pressed="true"] { animation: bb-tick 0.45s var(--motion-spring); }
+  .set-tick[aria-pressed="true"] svg { animation: bb-pop-in 0.3s var(--motion-spring) 0.05s backwards; }
+  .set-row .stepper--compact { transition: opacity 0.2s ease; }
+
+  /* 4. Speichern-Rückmeldung */
+  .mark-toggle.is-done .mark-check { animation: bb-tick 0.5s var(--motion-spring); }
+  .ex-dots a { transition: width 0.3s var(--motion-ease), background-color 0.3s ease; }
+  .mark-message, .success, .status--ok, .dash-status, .set-best {
+    animation: bb-slide-in 0.3s var(--motion-ease) backwards;
+  }
+  .favorite-star.is-favorite svg { animation: bb-star 0.45s var(--motion-spring); }
+
+  /* 5. Dialoge und aufklappbare Hinweise */
+  dialog[open] { animation: bb-dialog 0.26s var(--motion-ease); }
+  dialog[open]::backdrop { animation: bb-fade 0.26s ease; }
+  .hint-toggle[open] > .hint-body, .plan-info[open] > :not(summary), .ex-howto[open] > :not(summary) {
+    animation: bb-slide-in 0.25s var(--motion-ease);
+  }
+
+  /* 6. Tippen: Knöpfe geben kurz nach */
+  :is(button, .link-button, .muscle-chip, .tab-bar a, .side-nav a) { transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+  :is(button, .link-button, .muscle-chip, .tab-bar a):not(:disabled):active { transform: scale(0.96); }
+
+  /* Navigation: Symbol des aktiven Menüpunkts hüpft beim Wechsel einmal */
+  :is(.tab-bar, .side-nav) a[aria-current='page'] svg { animation: bb-nav 0.4s var(--motion-spring); }
+}
+
+@keyframes bb-fade { from { opacity: 0; } }
+@keyframes bb-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes bb-slide-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes bb-dialog { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+/* ohne „to“: endet beim Wert aus dem Attribut bzw. dem normalen Stil */
+@keyframes bb-ring { from { stroke-dasharray: 0 2000; } }
+@keyframes bb-grow-x { from { transform: scaleX(0); } }
+@keyframes bb-grow-y { from { transform: scaleY(0); } }
+@keyframes bb-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes bb-pop-in { from { opacity: 0; transform: scale(0.3); } }
+@keyframes bb-tick {
+  0% { transform: scale(0.8); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 60%, transparent); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); box-shadow: 0 0 0 12px transparent; }
+}
+@keyframes bb-star { 0% { transform: scale(0.6) rotate(-20deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
+@keyframes bb-nav { 0% { transform: none; } 40% { transform: translateY(-3px) scale(1.12); } 100% { transform: none; } }

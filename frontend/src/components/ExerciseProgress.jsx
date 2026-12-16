@@ -33,7 +33,7 @@ function HistoryChart({ points, unit }) {
       {[0.25, 0.5, 0.75].map(f => (
         <line key={f} className="chart-grid" x1="0" x2={W} y1={T + (H - T - B) * f} y2={T + (H - T - B) * f} />
       ))}
-      <path className="chart-line" style={{ '--tone': 'var(--color-accent)' }} d={path} />
+      <path className="chart-line" pathLength="1" style={{ '--tone': 'var(--color-accent)' }} d={path} />
       {points.map((p, i) => (
         <g key={`${p.date}-${i}`}>
           <circle className="chart-dot" style={{ '--tone': 'var(--color-accent)' }}

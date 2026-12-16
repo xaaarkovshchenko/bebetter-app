@@ -47,7 +47,7 @@ function WeightChart({ points, goalWeight }) {
           <text className="chart-label" x={W - R} y={y(goal) - 6} textAnchor="end">{t('weight.goalShort', { value: formatNumber(goal) })}</text>
         </g>
       )}
-      <path className="chart-line" style={{ '--tone': 'var(--color-accent)' }} d={path} />
+      <path className="chart-line" pathLength="1" style={{ '--tone': 'var(--color-accent)' }} d={path} />
       {points.map((p, i) => (
         <circle key={p.date} className="chart-dot" style={{ '--tone': 'var(--color-accent)' }}
           cx={x(times[i])} cy={y(values[i])} r={i === points.length - 1 ? 5 : 3.5} />
