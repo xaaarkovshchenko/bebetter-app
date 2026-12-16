@@ -21,9 +21,9 @@ import {
 import { isNewBest, nextOpenExercise } from '../utils/exerciseStats.js';
 
 // Kachel oben auf der Übungsseite; fehlender Wert = „–“ mit Hinweis darunter
-function Tile({ icon: Icon, label, value, note }) {
+function Tile({ icon: Icon, label, value, note, highlight }) {
   return (
-    <li className="ex-tile">
+    <li className={`ex-tile${highlight ? ' is-new-best' : ''}`}>
       <span><Icon size={14} aria-hidden="true" />{label}</span>
       <strong className={value ? undefined : 'is-missing'}>{value || '–'}</strong>
       {note && <small>{note}</small>}
@@ -180,7 +180,7 @@ export default function ExercisePage() {
 
       <div className="ex-layout">
         <div className="ex-main">
-          <header className="ex-title-row">
+          <header className="ex-title-row" key={`title-${exercise.planExerciseId}`}>
             <div>
               <h1 className="detail-title">{name}</h1>
               <p className="ex-subtitle">
@@ -193,10 +193,10 @@ export default function ExercisePage() {
             )}
           </header>
 
-          <ul className="ex-tiles">
+          <ul className="ex-tiles" key={`tiles-${exercise.planExerciseId}`}>
             <Tile icon={Target} label={t('exercise.target')} value={scheme.replace(` ${t('repsShort')}`, '')} note={load} />
             <Tile icon={Clock} label={t('row.lastTime')} value={last} note={last ? '' : t('exercise.firstTimeNote')} />
-            <Tile icon={Trophy} label={t('exercise.best')} value={best}
+            <Tile icon={Trophy} label={t('exercise.best')} value={best} highlight={Boolean(best) && isNewBest(exercise)}
               note={best ? (isNewBest(exercise) ? t('exercise.newToday') : '') : t('exercise.noResult')} />
             <Tile icon={User} label={t('exercise.muscleGroup')} value={muscleGroupName(exercise.bodyPart)} />
             <Tile icon={Dumbbell} label={t('exercise.equipment')} value={equipment} note={exercise.equipment ? '' : t('exercise.notAvailable')} />
