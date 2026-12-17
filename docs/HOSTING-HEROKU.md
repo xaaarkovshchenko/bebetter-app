@@ -33,29 +33,37 @@ Geheimnis erzeugen: `openssl rand -base64 48 | tr -d '/+='` (ein Wert, in beiden
 
 ## 1. Backend-App mit Datenbank
 
-    heroku create bebetter-api-XYZ --region eu --stack container
-    heroku ps:type web=basic -a bebetter-api-XYZ
-    heroku addons:create heroku-postgresql:essential-0 -a bebetter-api-XYZ
-    heroku config:set -a bebetter-api-XYZ \
-      SPRING_PROFILES_ACTIVE=prod \
-      JWT_SECRET='<Geheimnis>' \
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8
+Jede Zeile einzeln ausführen (lange, mehrzeilige Befehle werden beim Einfügen im Terminal gern getrennt).
+
+    export API=bebetter-api-XYZ
+    export FOOD=bebetter-food-XYZ
+    export JWT=$(openssl rand -base64 48 | tr -d '/+=')
+
+    heroku create $API --region eu --stack container
+    heroku addons:create heroku-postgresql:essential-0 -a $API
+    heroku config:set -a $API SPRING_PROFILES_ACTIVE=prod
+    heroku config:set -a $API SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8
+    heroku config:set -a $API JWT_SECRET="$JWT" > /dev/null
+
+**Geheimnisse immer mit `> /dev/null` setzen:** `heroku config:set` gibt den gesetzten Wert sonst im Klartext
+im Terminal aus (und `config:get` ebenso). Ausgaben davon nie teilen. Der Dyno-Typ wird erst nach dem ersten
+Deploy gesetzt (Schritt 4), vorher gibt es noch keinen Web-Prozess.
 
 ## 2. Ernährungsdienst-App, gleiche Datenbank
 
-    heroku create bebetter-food-XYZ --region eu --stack container
-    heroku ps:type web=basic -a bebetter-food-XYZ
-    heroku addons -a bebetter-api-XYZ          # Name der Datenbank notieren, z. B. postgresql-curved-12345
-    heroku addons:attach postgresql-curved-12345 -a bebetter-food-XYZ --as DATABASE
-    heroku config:set -a bebetter-food-XYZ \
-      SPRING_PROFILES_ACTIVE=prod \
-      NUTRITION_DB_SCHEMA=nutrition \
-      JWT_SECRET='<dasselbe Geheimnis>' \
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8 \
-      BACKEND_URL=https://bebetter-api-XYZ-<hash>.herokuapp.com \
-      GEMINI_API_KEY='<Key>'
+    heroku addons -a $API          # Name der Datenbank notieren, z. B. postgresql-curved-12345
+    heroku create $FOOD --region eu --stack container
+    heroku addons:attach postgresql-curved-12345 -a $FOOD --as DATABASE
+    heroku config:set -a $FOOD SPRING_PROFILES_ACTIVE=prod
+    heroku config:set -a $FOOD NUTRITION_DB_SCHEMA=nutrition
+    heroku config:set -a $FOOD SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8
+    heroku config:set -a $FOOD JWT_SECRET="$JWT" > /dev/null
+    heroku config:set -a $FOOD BACKEND_URL=https://<Backend-Adresse>
+    heroku config:set -a $FOOD GEMINI_API_KEY='<Key>' > /dev/null
+    heroku config:set -a $API NUTRITION_URL=https://<Ernährungsdienst-Adresse>
 
-Die genaue Adresse jeder App zeigt `heroku apps:info -a <name>` unter „Web URL“.
+Die genaue Adresse jeder App zeigt `heroku apps:info -a <name>` unter „Web URL“ (oder die Zeile nach
+`heroku create`).
 
 ## 3. Frontend bei Cloudflare Pages
 
@@ -89,6 +97,8 @@ Unterordner hochgeladen. Im Repository-Hauptordner, auf `main` (nach dem Merge):
     git push heroku-food "$(git subtree split --prefix nutrition-service main)":refs/heads/main --force
     heroku ps:scale web=1 -a bebetter-api-XYZ
     heroku ps:scale web=1 -a bebetter-food-XYZ
+    heroku ps:type web=basic -a bebetter-api-XYZ
+    heroku ps:type web=basic -a bebetter-food-XYZ
     heroku logs --tail -a bebetter-api-XYZ
 
 (`--force` betrifft nur das Heroku-Remote, nicht GitHub.) Prüfen:
@@ -100,9 +110,9 @@ Weitere Updates: dieselben zwei `git push`-Zeilen.
 
 ## 5. Admin, Telegram
 
-- Admin einmalig anlegen: `heroku config:set -a bebetter-api-XYZ ADMIN_BOOTSTRAP_ENABLED=true ADMIN_NAME=… ADMIN_EMAIL=… ADMIN_PASSWORD=…`,
+- Admin einmalig anlegen: `heroku config:set -a bebetter-api-XYZ ADMIN_BOOTSTRAP_ENABLED=true ADMIN_NAME=… ADMIN_EMAIL=… ADMIN_PASSWORD=… > /dev/null`,
   warten bis die App neu gestartet ist, dann `heroku config:unset -a bebetter-api-XYZ ADMIN_BOOTSTRAP_ENABLED ADMIN_NAME ADMIN_EMAIL ADMIN_PASSWORD`.
-- Telegram (docs/TELEGRAM.md): `heroku config:set -a bebetter-api-XYZ TELEGRAM_BOT_TOKEN=… TELEGRAM_BOT_USERNAME=… NUTRITION_URL=https://<Ernährungsdienst-Adresse>`.
+- Telegram (docs/TELEGRAM.md): `heroku config:set -a bebetter-api-XYZ TELEGRAM_BOT_TOKEN=… TELEGRAM_BOT_USERNAME=… > /dev/null`.
   Nur das Backend darf den Bot-Token haben, und es darf nur eine Instanz laufen (`web=1`).
   Heroku startet Dynos täglich neu; Telegram liefert dabei nicht abgeholte Nachrichten nach. Fällt ein
   Neustart genau auf eine volle Stunde, kann eine Erinnerung ausfallen.
