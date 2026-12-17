@@ -6,7 +6,7 @@ import { logWeight, saveGoalWeight, savePhoto } from '../api/body.js';
 import { progressPhoto } from '../utils/photo.js';
 import { formatWeight, parseKg, roundKg } from '../utils/units.js';
 import { RANGES, change, inRange, tone, toGoal } from '../utils/weightTrend.js';
-import Hint from './Hint.jsx';
+import InfoTip from './InfoTip.jsx';
 import { THEMES, applyDesign } from '../utils/themes.js';
 import { updateSettings } from '../api/account.js';
 import { useTranslation } from 'react-i18next';
@@ -125,15 +125,17 @@ export function BodyWeightCard({ state, setData, profileWeight }) {
   const { t } = useTranslation('profile');
   const [range, setRange] = useState('8w');
   const [dialog, setDialog] = useState(null);
-  const title = (
+  const renderTitle = tip => (
     <div className="card-title">
       <Scale size={20} aria-hidden="true" /><h2 id="weight-card-title">{t('weight.title')}</h2>
+      {tip}
       {state.data?.entries.length > 0 && (
         <button type="button" className="btn-primary card-button" onClick={() => setDialog('log')}>
           <Plus size={16} aria-hidden="true" />{t('weight.log')}</button>
       )}
     </div>
   );
+  const title = renderTitle(null);
   if (state.busy) return <section className="dash-card weight-card" aria-busy="true">{title}<p className="dash-empty">{t('common:loading')}</p></section>;
   if (!state.data) return <section className="dash-card weight-card">{title}<p role="alert" className="dash-empty">{tMessage(state.error)}</p></section>;
 
@@ -170,9 +172,11 @@ export function BodyWeightCard({ state, setData, profileWeight }) {
     );
   }
 
+  const tip = delta != null && data.goal !== 'health'
+    ? <InfoTip id="weight">{t(`weight.colorNote.${mood}`, { goal: t(`weight.goalName.${data.goal}`) })}</InfoTip> : null;
   return (
     <section className="dash-card weight-card" aria-labelledby="weight-card-title">
-      {title}
+      {renderTitle(tip)}
       <div className="weight-summary">
         <p><strong>{formatWeight(latest.weight)}</strong>
           <span>{latest.date === data.today ? t('weight.today') : shortDay(latest.date)}</span></p>
@@ -196,9 +200,6 @@ export function BodyWeightCard({ state, setData, profileWeight }) {
             aria-pressed={r.key === range} onClick={() => setRange(r.key)}>{t(`weight.rangeChip.${r.key}`)}</button>
         ))}
       </div>
-      {delta != null && data.goal !== 'health' && (
-        <Hint className="chart-note">{t(`weight.colorNote.${mood}`, { goal: t(`weight.goalName.${data.goal}`) })}</Hint>
-      )}
       {dialogs}
     </section>
   );
@@ -242,6 +243,7 @@ export function ProgressPhotosCard({ state, setData }) {
     <section className="dash-card photos-card" aria-labelledby="photos-title">
       <div className="card-title">
         <Camera size={20} aria-hidden="true" /><h2 id="photos-title">{t('photos.title')}</h2>
+        {data?.photos.length > 0 && <InfoTip id="photos">{t('photos.note')}</InfoTip>}
         {data?.photos.length > 0 && <span className="card-aside">{t('photos.count', { count: data.photos.length })}</span>}
       </div>
       {state.busy && <p className="dash-empty">{t('common:loading')}</p>}
@@ -265,7 +267,6 @@ export function ProgressPhotosCard({ state, setData }) {
             {button}
             <Link className="card-link" to="/profile/photos">{t('photos.openAlbum')}<ChevronRight size={16} aria-hidden="true" /></Link>
           </div>
-          <Hint className="chart-note">{t('photos.note')}</Hint>
         </>
       )}
       {upload.error && <p role="alert">{tMessage(upload.error)}</p>}
