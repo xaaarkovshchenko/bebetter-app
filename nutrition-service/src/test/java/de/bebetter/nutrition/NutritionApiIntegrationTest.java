@@ -138,6 +138,29 @@ class NutritionApiIntegrationTest {
                 .andExpect(jsonPath("$.plan.id").value(planId))
                 .andExpect(jsonPath("$.usage.plansLeft").value(1));
 
+        // Mahlzeit-Zuordnung, Wasser und Zuletzt gegessen
+        mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"Oat bowl\",\"kcal\":300,\"protein\":10,\"carbs\":50,\"fat\":5,\"slot\":\"breakfast\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.slot").value("breakfast"));
+        mvc.perform(as(1, post("/nutrition/log")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"Bad slot\",\"kcal\":1,\"slot\":\"midnight\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as(1, put("/nutrition/water")).contentType(MediaType.APPLICATION_JSON).content("{\"glasses\":5}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.glasses").value(5));
+        mvc.perform(as(1, put("/nutrition/water")).contentType(MediaType.APPLICATION_JSON).content("{\"glasses\":31}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as(1, get("/nutrition/today"))).andExpect(jsonPath("$.water").value(5))
+                .andExpect(jsonPath("$.entries[?(@.description=='Oat bowl')].slot").value("breakfast"));
+        mvc.perform(as(1, get("/nutrition/recent"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.description=='Oat bowl')]").isNotEmpty());
+        mvc.perform(as(2, get("/nutrition/recent"))).andExpect(jsonPath("$", hasSize(0)));
+        // Früherer Tag: nur ansehen, leer; Zukunft und zu alt gehen nicht
+        mvc.perform(as(1, get("/nutrition/today?date=" + java.time.LocalDate.now(clock).minusDays(1))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.entries", hasSize(0)));
+        mvc.perform(as(1, get("/nutrition/today?date=" + java.time.LocalDate.now(clock).plusDays(1))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as(1, get("/nutrition/today?date=2020-01-01"))).andExpect(status().isBadRequest());
+        mvc.perform(as(1, get("/nutrition/today?date=kaputt"))).andExpect(status().isBadRequest());
         mvc.perform(as(2, delete("/nutrition/log/" + entryId))).andExpect(status().isNotFound());
         mvc.perform(as(1, delete("/nutrition/log/" + entryId))).andExpect(status().isOk());
 

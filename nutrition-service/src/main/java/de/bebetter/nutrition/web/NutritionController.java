@@ -34,7 +34,7 @@ public class NutritionController {
 
     /** source: manual (Standard) oder photo (geprüfte Fotoschätzung, dann mit confidence) */
     public record ManualEntry(String description, Integer kcal, Integer protein, Integer carbs, Integer fat,
-                              String source, String confidence, String thumbnail) {
+                              String source, String confidence, String thumbnail, String slot) {
     }
 
     private final NutritionService service;
@@ -108,9 +108,34 @@ public class NutritionController {
         return service.targets(userId(jwt), jwt.getTokenValue());
     }
 
+    /** Heute oder (nur ansehen) ein früherer Tag: ?date=2026-12-16 */
     @GetMapping("/today")
-    public NutritionService.Today today(@AuthenticationPrincipal Jwt jwt) {
-        return service.overview(userId(jwt), jwt.getTokenValue());
+    public NutritionService.Today today(@AuthenticationPrincipal Jwt jwt,
+                                        @RequestParam(value = "date", required = false) String date) {
+        java.time.LocalDate day = null;
+        if (date != null && !date.isBlank()) {
+            try {
+                day = java.time.LocalDate.parse(date);
+            } catch (java.time.format.DateTimeParseException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose a valid day.");
+            }
+        }
+        return service.overview(userId(jwt), jwt.getTokenValue(), day);
+    }
+
+    public record WaterBody(Integer glasses) {
+    }
+
+    /** Wasser heute: Anzahl Gläser setzen. */
+    @PutMapping("/water")
+    public Map<String, Integer> water(@AuthenticationPrincipal Jwt jwt, @RequestBody WaterBody body) {
+        return Map.of("glasses", service.setWater(userId(jwt), body == null ? null : body.glasses()));
+    }
+
+    /** Zuletzt gegessen, zum schnellen Wiedereintragen. */
+    @GetMapping("/recent")
+    public List<LogEntry> recent(@AuthenticationPrincipal Jwt jwt) {
+        return service.recent(userId(jwt));
     }
 
     /** Kalorien und Makros je Tag (Startseite), nur lesen. */
@@ -151,7 +176,8 @@ public class NutritionController {
                 orZero(body.protein()), orZero(body.carbs()), orZero(body.fat()));
         EntrySource source = body != null && "photo".equals(body.source()) ? EntrySource.PHOTO : EntrySource.MANUAL;
         return service.addEntry(userId(jwt), body == null ? null : body.description(), macros, source,
-                body == null ? null : body.confidence(), body == null ? null : body.thumbnail());
+                body == null ? null : body.confidence(), body == null ? null : body.thumbnail(),
+                body == null ? null : body.slot());
     }
 
     @DeleteMapping("/log/{entryId}")

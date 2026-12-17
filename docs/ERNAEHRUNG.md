@@ -87,8 +87,11 @@ Anfrage, zählt sie nicht.
 
 ## Endpunkte (alle mit Bearer-Token, Rolle USER)
 `GET /nutrition/status` · `POST /nutrition/consent` · `PUT /nutrition/preferences` · `GET /nutrition/targets` ·
-`GET /nutrition/today` · `POST /nutrition/photo` (multipart `image`, optional `grams` 10–3000 als Gesamtmenge für die KI, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
-`POST /nutrition/log` (`source` manual oder photo) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen) · `GET /nutrition/images/{id}` (offen, Beispielfotos)
+`GET /nutrition/today` (optional `?date=YYYY-MM-DD`, bis 60 Tage zurück, nur ansehen) · `PUT /nutrition/water` (`{glasses}` 0–30) · `GET /nutrition/recent` (zuletzt gegessen) · `POST /nutrition/photo` (multipart `image`, optional `grams` 10–3000 als Gesamtmenge für die KI, nur Schätzung) · `POST /nutrition/plans` · `POST /nutrition/plans/{planId}/meals/{mealId}/eaten` ·
+`POST /nutrition/log` (`source` manual oder photo, optional `slot` breakfast/lunch/snack/dinner, sonst nach Uhrzeit) · `DELETE /nutrition/log/{id}` · `GET /nutrition/health` (offen) · `GET /nutrition/images/{id}` (offen, Beispielfotos)
+
+## Seite (kompakt)
+Tabs Heute | Ideen | Woche. Heute: Tagesring (kcal) mit Makro-Ringen, Wasser, Foto-Knopf mit „+“ (Kamera, Galerie, Text, Zuletzt gegessen, Wasser), Ein-Zeilen-Hinweis (regelbasiert, kein KI-Aufruf) und die Liste. Die Wochenwerte werden im Browser aus `/nutrition/history?days=7` berechnet. Migration V6: Spalte `mahlzeit` und Tabelle `wasser`.
 
 ## Abgemeldete Tokens
 Der Dienst fragt beim Haupt-Backend (`GET /auth/check`), ob ein Token noch gilt (nicht abgemeldet, Konto nicht

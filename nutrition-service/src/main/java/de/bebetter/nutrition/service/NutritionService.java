@@ -47,8 +47,12 @@ public class NutritionService {
     }
 
     public record Today(LocalDate date, Targets targets, Macros eaten, List<LogEntry> entries, Plan plan,
-                        Usage usage) {
+                        Usage usage, int water) {
     }
+
+    /** So weit zurück darf man ein Tagebuch ansehen (Tage). */
+    static final int MAX_DAYS_BACK = 60;
+    static final int MAX_WATER_GLASSES = 30;
 
     private final NutritionStore store;
     private final ProfileClient profiles;
@@ -139,11 +143,42 @@ public class NutritionService {
     }
 
     public Today overview(long userId, String token) {
-        LocalDate day = today();
+        return overview(userId, token, null);
+    }
+
+    /** Übersicht für heute oder (nur ansehen) für einen früheren Tag, bis {@value #MAX_DAYS_BACK} Tage zurück. */
+    public Today overview(long userId, String token, LocalDate requested) {
+        LocalDate now = today();
+        LocalDate day = requested == null ? now : requested;
+        if (day.isAfter(now) || day.isBefore(now.minusDays(MAX_DAYS_BACK)))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose a day from the last " + MAX_DAYS_BACK + " days.");
         Targets targets = targets(userId, token);
         List<LogEntry> entries = store.entries(userId, day);
         Macros eaten = entries.stream().map(LogEntry::macros).reduce(Macros.ZERO, Macros::plus);
-        return new Today(day, targets, eaten, entries, store.latestPlan(userId, day).orElse(null), usage(userId));
+        return new Today(day, targets, eaten, entries, store.latestPlan(userId, day).orElse(null), usage(userId),
+                store.water(userId, day));
+    }
+
+    /** Wasser heute: Anzahl Gläser setzen (0 bis {@value #MAX_WATER_GLASSES}). */
+    public int setWater(long userId, Integer glasses) {
+        if (glasses == null || glasses < 0 || glasses > MAX_WATER_GLASSES)
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Please check your input.");
+        store.setWater(userId, today(), glasses);
+        return glasses;
+    }
+
+    /** Zuletzt gegessen (je Gericht der neueste Eintrag), zum schnellen Wiedereintragen. */
+    public List<LogEntry> recent(long userId) {
+        return store.recent(userId, 8);
+    }
+
+    /** Mahlzeit nach Uhrzeit, wenn der Nutzer keine wählt. */
+    MealSlot slotFor(OffsetDateTime at) {
+        int hour = at.atZoneSameInstant(clock.getZone()).getHour();
+        if (hour >= 5 && hour < 11) return MealSlot.BREAKFAST;
+        if (hour >= 11 && hour < 15) return MealSlot.LUNCH;
+        if (hour >= 15 && hour < 18) return MealSlot.SNACK;
+        return hour >= 18 ? MealSlot.DINNER : MealSlot.SNACK;
     }
 
     /** Erstellt einen neuen Tagesplan. Scheitert die KI, zählt die Anfrage nicht (Rollback). */
@@ -234,13 +269,14 @@ public class NutritionService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Meal not found."));
         LocalDate day = today();
         String imageUrl = meal.image() == null ? null : meal.image().url();
-        long id = store.addEntry(userId, day, EntrySource.PLAN, meal.name(), meal.macros(), null,
-                OffsetDateTime.now(clock), null, imageUrl);
-        return new LogEntry(id, day, EntrySource.PLAN, meal.name(), meal.macros(), null, imageUrl);
+        OffsetDateTime at = OffsetDateTime.now(clock);
+        long id = store.addEntry(userId, day, EntrySource.PLAN, meal.name(), meal.macros(), null, at, null, imageUrl,
+                meal.slot());
+        return new LogEntry(id, day, EntrySource.PLAN, meal.name(), meal.macros(), null, imageUrl, meal.slot(), at);
     }
 
     public LogEntry addManual(long userId, String description, Macros macros) {
-        return addEntry(userId, description, macros, EntrySource.MANUAL, null, null);
+        return addEntry(userId, description, macros, EntrySource.MANUAL, null, null, null);
     }
 
     static final int MAX_THUMBNAIL_BYTES = 40_000;
@@ -262,7 +298,7 @@ public class NutritionService {
 
     /** Eintrag von Hand oder aus einer geprüften Fotoschätzung (source photo + confidence). */
     public LogEntry addEntry(long userId, String description, Macros macros, EntrySource source, String confidence,
-                             String thumbnailBase64) {
+                             String thumbnailBase64, String slotCode) {
         if (source == EntrySource.PLAN)
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid input.");
         String conf = source == EntrySource.PHOTO && confidence != null && List.of("low", "medium", "high").contains(confidence)
@@ -279,8 +315,18 @@ public class NutritionService {
         // Vorschaubild nur für Foto-Einträge
         byte[] thumb = source == EntrySource.PHOTO ? thumbnail(thumbnailBase64) : null;
         LocalDate day = today();
-        long id = store.addEntry(userId, day, source, text, macros, conf, OffsetDateTime.now(clock), thumb, null);
-        return new LogEntry(id, day, source, text, macros, conf, NutritionStore.image(thumb, null));
+        OffsetDateTime at = OffsetDateTime.now(clock);
+        MealSlot slot = slotCode == null || slotCode.isBlank() ? slotFor(at) : parseSlot(slotCode);
+        long id = store.addEntry(userId, day, source, text, macros, conf, at, thumb, null, slot);
+        return new LogEntry(id, day, source, text, macros, conf, NutritionStore.image(thumb, null), slot, at);
+    }
+
+    private static MealSlot parseSlot(String code) {
+        try {
+            return MealSlot.fromCode(code);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid input.");
+        }
     }
 
     public void deleteEntry(long userId, long entryId) {

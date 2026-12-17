@@ -78,7 +78,7 @@ public class NutritionStore {
                 WHERE p.nutzer_id = ? ORDER BY p.datum, p.id, m.position""").param(userId).query().listOfRows());
         out.put("diary", db.sql("""
                 SELECT datum, quelle, beschreibung, kcal, protein_g, kohlenhydrate_g, fett_g, ki_sicherheit,
-                       erstellt_am, vorschau FROM mahlzeit_eintrag WHERE nutzer_id = ? ORDER BY datum, id""")
+                       erstellt_am, mahlzeit, vorschau FROM mahlzeit_eintrag WHERE nutzer_id = ? ORDER BY datum, id""")
                 .param(userId).query().listOfRows().stream().map(row -> {
                     var r = new java.util.LinkedHashMap<String, Object>(row);
                     Object img = r.remove("vorschau");
@@ -86,13 +86,15 @@ public class NutritionStore {
                             ? "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(b) : null);
                     return r;
                 }).toList());
+        out.put("water", db.sql("SELECT datum, glaeser FROM wasser WHERE nutzer_id = ? ORDER BY datum")
+                .param(userId).query().listOfRows());
         return out;
     }
 
     /** Entfernt alle Daten des Nutzers (Konto löschen). Mahlzeiten der Pläne gehen per Kaskade mit. */
     public void deleteUser(long userId) {
         for (String table : List.of("ki_einwilligung", "ernaehrungsprofil", "ernaehrungsplan",
-                "mahlzeit_eintrag", "ki_nutzung"))
+                "mahlzeit_eintrag", "ki_nutzung", "wasser"))
             db.sql("DELETE FROM " + table + " WHERE nutzer_id = ?").param(userId).update();
     }
 
@@ -226,13 +228,48 @@ public class NutritionStore {
     // --- Tagebuch ---
 
     public long addEntry(long userId, LocalDate day, EntrySource source, String description, Macros m,
-                         String confidence, OffsetDateTime at, byte[] thumbnail, String imageUrl) {
+                         String confidence, OffsetDateTime at, byte[] thumbnail, String imageUrl, MealSlot slot) {
         return db.sql("""
                 INSERT INTO mahlzeit_eintrag (nutzer_id, datum, quelle, beschreibung, kcal, protein_g,
-                                              kohlenhydrate_g, fett_g, ki_sicherheit, erstellt_am, vorschau, bild_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                                              kohlenhydrate_g, fett_g, ki_sicherheit, erstellt_am, vorschau, bild_url,
+                                              mahlzeit)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
                 """).params(userId, day, source.code(), description, m.kcal(), m.proteinG(), m.carbsG(),
-                m.fatG(), confidence, at, thumbnail, imageUrl).query(Long.class).single();
+                m.fatG(), confidence, at, thumbnail, imageUrl, slot == null ? null : slot.code())
+                .query(Long.class).single();
+    }
+
+    /** Gläser Wasser an einem Tag (0, wenn nichts eingetragen). */
+    public int water(long userId, LocalDate day) {
+        return db.sql("SELECT glaeser FROM wasser WHERE nutzer_id = ? AND datum = ?").params(userId, day)
+                .query(Integer.class).optional().orElse(0);
+    }
+
+    public void setWater(long userId, LocalDate day, int glasses) {
+        db.sql("""
+                INSERT INTO wasser (nutzer_id, datum, glaeser) VALUES (?, ?, ?)
+                ON CONFLICT (nutzer_id, datum) DO UPDATE SET glaeser = EXCLUDED.glaeser""")
+                .params(userId, day, glasses).update();
+    }
+
+    /** Zuletzt gegessen: je Beschreibung der neueste Eintrag, neueste zuerst. */
+    public List<LogEntry> recent(long userId, int limit) {
+        return db.sql("""
+                SELECT * FROM (
+                    SELECT DISTINCT ON (beschreibung) * FROM mahlzeit_eintrag WHERE nutzer_id = ?
+                    ORDER BY beschreibung, erstellt_am DESC, id DESC) latest
+                ORDER BY erstellt_am DESC, id DESC LIMIT ?""")
+                .params(userId, limit).query(NutritionStore::entry).list();
+    }
+
+    private static LogEntry entry(java.sql.ResultSet rs, int n) throws java.sql.SQLException {
+        String slot = rs.getString("mahlzeit");
+        return new LogEntry(rs.getLong("id"), rs.getObject("datum", LocalDate.class),
+                EntrySource.fromCode(rs.getString("quelle")), rs.getString("beschreibung"),
+                new Macros(rs.getInt("kcal"), rs.getInt("protein_g"), rs.getInt("kohlenhydrate_g"),
+                        rs.getInt("fett_g")),
+                rs.getString("ki_sicherheit"), image(rs.getBytes("vorschau"), rs.getString("bild_url")),
+                slot == null ? null : MealSlot.fromCode(slot), rs.getObject("erstellt_am", OffsetDateTime.class));
     }
 
     static String image(byte[] thumbnail, String imageUrl) {
@@ -257,12 +294,7 @@ public class NutritionStore {
     public List<LogEntry> entries(long userId, LocalDate day) {
         return db.sql("SELECT * FROM mahlzeit_eintrag WHERE nutzer_id = ? AND datum = ? ORDER BY erstellt_am, id")
                 .params(userId, day)
-                .query((rs, n) -> new LogEntry(rs.getLong("id"), rs.getObject("datum", LocalDate.class),
-                        EntrySource.fromCode(rs.getString("quelle")), rs.getString("beschreibung"),
-                        new Macros(rs.getInt("kcal"), rs.getInt("protein_g"), rs.getInt("kohlenhydrate_g"),
-                                rs.getInt("fett_g")),
-                        rs.getString("ki_sicherheit"), image(rs.getBytes("vorschau"), rs.getString("bild_url"))))
-                .list();
+                .query(NutritionStore::entry).list();
     }
 
     public boolean deleteEntry(long userId, long entryId) {

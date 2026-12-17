@@ -118,11 +118,11 @@ export function parseManualEntry(form) {
   return Object.keys(errors).length ? { errors } : { value: { description, ...numbers } };
 }
 
-export const PORTIONS = [0.5, 0.75, 1, 1.25, 1.5];
+export const PORTIONS = [0.5, 1, 1.25, 1.5, 2];
 export const CONFIDENCE_TEXT = labels(['high', 'medium', 'low'], 'nutrition:confidence');
 
 export function portionLabel(factor) {
-  return { 0.5: '½', 0.75: '¾', 1: '1×', 1.25: '1¼', 1.5: '1½' }[factor] ?? `${factor}×`;
+  return { 0.5: '½×', 0.75: '¾×', 1: '1×', 1.25: '1¼×', 1.5: '1½×', 1.75: '1¾×', 2: '2×' }[factor] ?? `${factor}×`;
 }
 
 // Schätzung auf die gewählte Portion umrechnen (ganze Zahlen)
@@ -150,4 +150,37 @@ export function mealTimes(meals) {
     snackIndex += 1;
     return snacks > 1 && snackIndex === 1 ? '10:00' : '15:30';
   });
+}
+
+// ---------- Tagesansicht (Ringe, Zeitleiste, Woche) ----------
+
+// Mahlzeiten in der Reihenfolge des Tages; gleiche Zuordnung nach Uhrzeit wie im Dienst
+export const SLOT_ORDER = ['breakfast', 'lunch', 'snack', 'dinner'];
+export const WATER_GOAL = 8;
+
+export function slotForHour(hour) {
+  if (hour >= 5 && hour < 11) return 'breakfast';
+  if (hour >= 11 && hour < 15) return 'lunch';
+  if (hour >= 15 && hour < 18) return 'snack';
+  return hour >= 18 ? 'dinner' : 'snack';
+}
+// Zusammenfassung der Woche aus dem Verlauf (älteste zuerst, letzter Tag = heute). Der heutige Tag ist noch nicht
+// fertig und zählt deshalb nicht mit; nur Tage mit Einträgen zählen.
+export function weekSummary(days, goal) {
+  const done = days.slice(0, -1).filter(d => d.logged);
+  const avg = pick => (done.length ? Math.round(done.reduce((a, d) => a + d.eaten[pick], 0) / done.length) : 0);
+  const inGoal = done.filter(d => goal.kcal > 0 && Math.abs(d.eaten.kcal / goal.kcal - 1) <= 0.1).length;
+  const lowProtein = done.filter(d => goal.proteinG > 0 && d.eaten.proteinG < goal.proteinG * 0.85);
+  return { avgKcal: avg('kcal'), avgProtein: avg('proteinG'), inGoal, counted: done.length, lowProtein };
+}
+
+// Kurzer Hinweis für den Rest des Tages, aus den Zahlen berechnet (keine KI-Anfrage)
+export function dayTip(eaten, goal, hasEntries) {
+  if (!hasEntries) return { kind: 'start' };
+  const left = goal.kcal - eaten.kcal;
+  const proteinLeft = Math.round(goal.proteinG - eaten.proteinG);
+  if (left < -goal.kcal * 0.1) return { kind: 'over', kcal: Math.round(-left) };
+  if (proteinLeft > 15 && left > 150) return { kind: 'protein', protein: proteinLeft, kcal: Math.round(left) };
+  if (left > 150) return { kind: 'kcal', kcal: Math.round(left) };
+  return { kind: 'done' };
 }
