@@ -9,6 +9,7 @@ import HomePage from './pages/HomePage.jsx';
 import TrainingPage from './pages/TrainingPage.jsx';
 import SessionPage from './pages/SessionPage.jsx';
 import ExercisePage from './pages/ExercisePage.jsx';
+import '@fontsource-variable/archivo/wdth.css';
 import './style.css';
 import './liquid-glass.css';
 import './light-designs.css';
