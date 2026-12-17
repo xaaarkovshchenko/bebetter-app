@@ -27,14 +27,12 @@ function isActive(item, path) {
 
 // Logo
 export function Brand({ to, compact = false }) {
-  const { t } = useTranslation();
   return (
     <Link to={to} className="brand">
       <Dumbbell className="brand-mark icon-dumbbell" size={compact ? 26 : 32}
         strokeWidth={2.5} aria-hidden="true" />
       <span className="brand-text">
         <span className="brand-name">BeBetter</span>
-        {!compact && <span className="brand-tagline">{t('brand.tagline')}</span>}
       </span>
     </Link>
   );
