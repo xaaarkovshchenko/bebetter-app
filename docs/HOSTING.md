@@ -1,5 +1,7 @@
 # Hosting auf einem eigenen Server (Hetzner)
 
+> Alternative mit Heroku-Guthaben und Cloudflare Pages (ca. 19 $/Monat): [HOSTING-HEROKU.md](HOSTING-HEROKU.md).
+
 Alle Teile laufen auf **einem** kleinen Server mit Docker Compose:
 
 | Dienst | Aufgabe | von außen erreichbar |

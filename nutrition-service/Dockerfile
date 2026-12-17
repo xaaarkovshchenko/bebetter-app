@@ -12,6 +12,8 @@ WORKDIR /app
 # Nicht als root laufen
 RUN useradd --system --uid 10001 bebetter
 COPY --from=build /app/target/nutrition-service-0.0.1-SNAPSHOT.jar app.jar
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod 755 /app/entrypoint.sh
 USER bebetter
 EXPOSE 8081
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+ENTRYPOINT ["/app/entrypoint.sh"]

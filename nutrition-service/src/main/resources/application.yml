@@ -11,7 +11,7 @@ spring:
       max-request-size: 6MB
 
 server:
-  port: ${NUTRITION_PORT:8081}
+  port: ${PORT:${NUTRITION_PORT:8081}}
 
 nutrition:
   # Haupt-Backend, von dem das Profil (Alter, Größe, Gewicht, Ziel, Trainingstage) gelesen wird

@@ -56,7 +56,7 @@ Admin einmalig lokal anlegen: `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_NAME`, `ADM
 danach `ADMIN_BOOTSTRAP_ENABLED` und `ADMIN_PASSWORD` wieder entfernen.
 
 ## Hosting
-Eigener Server mit Docker Compose und automatischem HTTPS: [docs/HOSTING.md](docs/HOSTING.md).
+Eigener Server mit Docker Compose und automatischem HTTPS: [docs/HOSTING.md](docs/HOSTING.md). Mit Heroku-Guthaben und Cloudflare Pages: [docs/HOSTING-HEROKU.md](docs/HOSTING-HEROKU.md).
 Telegram-Bot (Erinnerungen, heutiges Training, Kalorien aus Fotos): [docs/TELEGRAM.md](docs/TELEGRAM.md).
 
 ## Tests

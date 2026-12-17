@@ -7,6 +7,11 @@ spring:
     username: ${NUTRITION_DB_USERNAME}
     password: ${NUTRITION_DB_PASSWORD}
 
+  flyway:
+    # Eigenes Schema, wenn Backend und Ernährungsdienst eine Datenbank teilen (NUTRITION_DB_SCHEMA=nutrition,
+    # siehe docs/HOSTING-HEROKU.md); sonst die Standardwerte (public)
+    schemas: ${NUTRITION_DB_SCHEMA:public}
+
 server:
   # Der Hoster terminiert HTTPS am Proxy -> X-Forwarded-*-Header auswerten
   forward-headers-strategy: framework
