@@ -55,6 +55,9 @@ Admin einmalig lokal anlegen: `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_NAME`, `ADM
 `ADMIN_PASSWORD` nur privat im Terminal bzw. in der Run-Konfiguration setzen, einmal starten,
 danach `ADMIN_BOOTSTRAP_ENABLED` und `ADMIN_PASSWORD` wieder entfernen.
 
+## Hosting
+Eigener Server mit Docker Compose und automatischem HTTPS: [docs/HOSTING.md](docs/HOSTING.md).
+
 ## Tests
 Testdatenbank `bebetter_test` (einmalig angelegt, siehe docs/SETUP.md).
 

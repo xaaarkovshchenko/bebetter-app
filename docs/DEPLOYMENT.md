@@ -1,5 +1,7 @@
 # Deployment (Heroku)
 
+> Alter Stand aus dem Uni-Projekt. Aktuelles Hosting: [HOSTING.md](HOSTING.md).
+
 ## Apps
 | Purpose  | App                  | URL                                                  |
 |----------|----------------------|------------------------------------------------------|
