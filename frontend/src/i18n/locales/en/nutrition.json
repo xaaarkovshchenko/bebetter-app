@@ -5,11 +5,16 @@
     "edit": "Edit answers",
     "loadingDay": "Loading your day...",
     "openProfile": "Open profile",
-    "disclaimer": "Estimates only, not medical advice. With health issues, ask a doctor or dietitian."
+    "disclaimer": "Estimates only, not medical advice. With health issues, ask a doctor or dietitian.",
+    "quota": "AI today: {{photos}} photos · {{ideas}} ideas left",
+    "quotaHint": "Remaining AI requests today (photo estimates and meal ideas)",
+    "readOnly": "Past days are view-only. New entries are added to today.",
+    "quotaAria": "AI requests left today: {{photos}} photos, {{ideas}} idea sets"
   },
   "mealIdeas": {
     "title": "Meal ideas",
-    "hint": "Suggestions that fit your targets. Optional."
+    "hint": "Suggestions that fit your targets. Optional.",
+    "titleDays": "Ideas for today and tomorrow"
   },
   "targets": {
     "aria": "Today's targets",
@@ -22,12 +27,19 @@
       "activity": "× activity factor {{factor}} (daily life + training days) = {{value}} kcal to maintain",
       "adjust": "{{percent}} % for your goal = {{kcal}} kcal",
       "protein": "Protein {{perKg}} g per kg body weight, fat 25 % of calories, carbs the rest"
-    }
+    },
+    "ringLabel": "{{eaten}} of {{goal}} kcal eaten",
+    "ofKcal": "of {{goal}} kcal",
+    "left": "Left",
+    "over": "Over goal",
+    "meals": "Entries",
+    "ofGrams": "of {{goal}} g"
   },
   "macro": {
     "protein": "Protein",
     "carbs": "Carbs",
-    "fat": "Fat"
+    "fat": "Fat",
+    "carbsShort": "Carbs"
   },
   "plan": {
     "aria": "Meal plan",
@@ -55,7 +67,18 @@
     "protein": "Protein g",
     "carbs": "Carbs g",
     "fat": "Fat g",
-    "add": "Add to diary"
+    "add": "Add to diary",
+    "titleDay": "Diary",
+    "emptyDay": "Nothing was logged on this day.",
+    "open": "still open",
+    "addSlot": "Photograph {{slot}}",
+    "suggest": "{{kcal}} kcal left today",
+    "chipProtein": "{{value}} g P",
+    "chipCarbs": "{{value}} g C",
+    "chipFat": "{{value}} g F",
+    "count": "{{count}} entries",
+    "saveImage": "Save photo",
+    "remove": "Remove"
   },
   "source": {
     "photo": "From photo",
@@ -149,12 +172,13 @@
     "dislikesPlaceholder": "e.g. mushrooms, olives",
     "skip": "Skip",
     "thanks": "Thanks, that's all I need. I'll now calculate your daily calories and macros.",
-    "save": "Save and show my targets"
+    "save": "Save and show my targets",
+    "fab": "Assistant"
   },
   "photo": {
     "aria": "Log a meal with a photo",
-    "take": "Take photo",
-    "takeHint": "Use the camera. The AI estimates calories and macros.",
+    "take": "Meal by photo",
+    "takeHint": "Opens the camera. The AI estimates kcal and macros.",
     "library": "Choose from library",
     "choose": "Choose a photo",
     "libraryHint": "Pick a photo you already took.",
@@ -178,7 +202,10 @@
     "name": "Name",
     "editNumbers": "Edit numbers",
     "discard": "Discard",
-    "defaultName": "Meal from photo"
+    "defaultName": "Meal from photo",
+    "gallery": "Gallery",
+    "asText": "As text",
+    "recent": "Recently eaten"
   },
   "credit": {
     "unknown": "Unknown",
@@ -186,5 +213,81 @@
     "on": "on",
     "photo": "Photo:",
     "via": "via"
+  },
+  "tabs": {
+    "aria": "Day or week",
+    "today": "Today",
+    "week": "Week",
+    "ideas": "Ideas"
+  },
+  "dates": {
+    "aria": "Last 7 days",
+    "logged": "Entries logged",
+    "empty": "No entries"
+  },
+  "water": {
+    "label": "Water {{count}} / {{goal}}",
+    "more": "One more glass",
+    "less": "One glass less"
+  },
+  "sheet": {
+    "close": "Close"
+  },
+  "review": {
+    "title": "Check estimate",
+    "meal": "Meal",
+    "detected": "AI detected about {{grams}} g",
+    "orGrams": "or exactly in grams:",
+    "parts": "Detected parts",
+    "after": "After this: {{eaten}} / {{goal}} kcal today · {{left}} kcal left",
+    "afterOver": "After this: {{eaten}} / {{goal}} kcal today · {{over}} kcal over goal",
+    "save": "Save",
+    "note": "AI estimate · {{left}} photo estimates left today"
+  },
+  "recent": {
+    "title": "Recently eaten",
+    "empty": "Nothing here yet. Meals you log show up here.",
+    "add": "Add {{name}} again"
+  },
+  "tip": {
+    "title": "Tip for the rest of the day",
+    "start": "Log your first meal. Then you see here what is missing.",
+    "protein": "{{protein}} g protein still missing. See a matching idea.",
+    "kcal": "{{kcal}} kcal left today. See an idea.",
+    "done": "Goal reached for today. Well done.",
+    "over": "{{kcal}} kcal over your goal. One day does not matter."
+  },
+  "week": {
+    "aria": "Week overview",
+    "range": "{{from}} – {{to}}",
+    "chartLabel": "Calories per day compared with the goal of {{goal}} kcal",
+    "goal": "Goal {{goal}}",
+    "avgKcal": "Avg kcal",
+    "avgProtein": "Avg protein",
+    "daysInGoal": "Days on target",
+    "target": "Goal {{goal}}",
+    "tolerance": "within ±10 % of goal",
+    "hint": "Today is not counted because the day is not over yet.",
+    "proteinTitle": "Protein per day",
+    "reviewLow": "{{inGoal}} of {{counted}} days were on target. Protein was low on: {{days}}.",
+    "reviewGood": "{{inGoal}} of {{counted}} days were on target. Protein was fine every day."
+  },
+  "dayNav": {
+    "today": "Today, {{date}}",
+    "aria": "Choose day",
+    "prev": "Previous day",
+    "next": "Next day"
+  },
+  "add": {
+    "aria": "More ways to log food",
+    "title": "Log food",
+    "camera": "Camera",
+    "cameraHint": "Take a photo, the AI estimates",
+    "gallery": "From gallery",
+    "galleryHint": "Choose an existing photo",
+    "text": "As text",
+    "textHint": "e.g. \"protein bar\"",
+    "recent": "Recently eaten",
+    "recentHint": "Add a meal you ate before"
   }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mealTimes, photoEntry, scaleMacros, answerText, dislikesError, parseManualEntry, percent, toAnswers, usageText, EMPTY_ANSWERS } from './nutrition.js';
+import { slotForHour, weekSummary, dayTip, mealTimes, photoEntry, scaleMacros, answerText, dislikesError, parseManualEntry, percent, toAnswers, usageText, EMPTY_ANSWERS } from './nutrition.js';
 
 test('answerText zeigt die Antworten lesbar', () => {
   const a = { ...EMPTY_ANSWERS, diet: 'vegan', allergies: ['gluten', 'tree_nuts'], mealsPerDay: 4 };
@@ -65,4 +65,33 @@ test('mealTimes gibt jeder Mahlzeit eine Uhrzeit', () => {
     ['7:30', '12:30', '18:30', '15:30']);
   assert.deepEqual(mealTimes([{ slot: 'breakfast' }, { slot: 'snack' }, { slot: 'lunch' }, { slot: 'snack' },
     { slot: 'dinner' }]), ['7:30', '10:00', '12:30', '15:30', '18:30']);
+});
+
+test('slotForHour ordnet die Uhrzeit einer Mahlzeit zu', () => {
+  assert.equal(slotForHour(7), 'breakfast');
+  assert.equal(slotForHour(12), 'lunch');
+  assert.equal(slotForHour(16), 'snack');
+  assert.equal(slotForHour(19), 'dinner');
+  assert.equal(slotForHour(2), 'snack');
+});
+
+test('weekSummary zählt nur fertige Tage mit Einträgen', () => {
+  const day = (kcal, proteinG, logged = true) => ({ eaten: { kcal, proteinG }, logged });
+  const days = [day(3000, 150), day(3300, 160), day(2000, 100), day(0, 0, false), day(3250, 161), day(3100, 150), day(900, 40)];
+  const s = weekSummary(days, { kcal: 3250, proteinG: 161 });
+  assert.equal(s.counted, 5);
+  assert.equal(s.inGoal, 4);
+  assert.equal(s.avgKcal, 2930);
+  assert.equal(s.lowProtein.length, 1);
+  assert.deepEqual(weekSummary([day(0, 0, false)], { kcal: 2000, proteinG: 100 }),
+    { avgKcal: 0, avgProtein: 0, inGoal: 0, counted: 0, lowProtein: [] });
+});
+
+test('dayTip wählt den passenden Hinweis', () => {
+  const goal = { kcal: 3000, proteinG: 150 };
+  assert.equal(dayTip({ kcal: 0, proteinG: 0 }, goal, false).kind, 'start');
+  assert.deepEqual(dayTip({ kcal: 1500, proteinG: 90 }, goal, true), { kind: 'protein', protein: 60, kcal: 1500 });
+  assert.equal(dayTip({ kcal: 1500, proteinG: 145 }, goal, true).kind, 'kcal');
+  assert.equal(dayTip({ kcal: 2990, proteinG: 150 }, goal, true).kind, 'done');
+  assert.deepEqual(dayTip({ kcal: 3500, proteinG: 150 }, goal, true), { kind: 'over', kcal: 500 });
 });

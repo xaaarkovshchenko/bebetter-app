@@ -2,7 +2,11 @@
 export const loadNutritionStatus = authorized => authorized('/nutrition/status');
 export const giveAiConsent = authorized => authorized('/nutrition/consent', { method: 'POST' });
 export const savePreferences = (authorized, body) => authorized('/nutrition/preferences', { method: 'PUT', body });
-export const loadToday = authorized => authorized('/nutrition/today');
+// date (yyyy-mm-dd) = früherer Tag, nur zum Ansehen
+export const loadToday = (authorized, date) => authorized(date ? `/nutrition/today?date=${date}` : '/nutrition/today');
+export const setWater = (authorized, glasses) => authorized('/nutrition/water', { method: 'PUT', body: { glasses } });
+// Zuletzt gegessen: je Gericht der neueste Eintrag
+export const loadRecent = authorized => authorized('/nutrition/recent', { list: true });
 // Kalorien und Makros je Tag (Startseite)
 export const loadNutritionHistory = (authorized, days = 7) =>
   authorized(`/nutrition/history?days=${days}`, { list: true });

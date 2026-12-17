@@ -5,11 +5,16 @@
     "edit": "Antworten ändern",
     "loadingDay": "Dein Tag wird geladen ...",
     "openProfile": "Profil öffnen",
-    "disclaimer": "Nur Schätzwerte, keine medizinische Beratung. Bei gesundheitlichen Problemen frage eine Ärztin, einen Arzt oder eine Ernährungsberatung."
+    "disclaimer": "Nur Schätzwerte, keine medizinische Beratung. Bei gesundheitlichen Problemen frage eine Ärztin, einen Arzt oder eine Ernährungsberatung.",
+    "quota": "KI heute: noch {{photos}} Fotos · {{ideas}} Ideen",
+    "quotaHint": "Verbleibende KI-Anfragen heute (Foto-Schätzungen und Mahlzeitenideen)",
+    "readOnly": "Frühere Tage sind nur zum Ansehen. Neue Einträge kommen immer zu heute.",
+    "quotaAria": "KI-Anfragen heute übrig: {{photos}} Fotos, {{ideas}} Ideen-Sets"
   },
   "mealIdeas": {
     "title": "Mahlzeitenideen",
-    "hint": "Vorschläge, die zu deinen Zielen passen. Optional."
+    "hint": "Vorschläge, die zu deinen Zielen passen. Optional.",
+    "titleDays": "Ideen für heute und morgen"
   },
   "targets": {
     "aria": "Ziele für heute",
@@ -22,12 +27,19 @@
       "activity": "× Aktivitätsfaktor {{factor}} (Alltag + Trainingstage) = {{value}} kcal zum Halten",
       "adjust": "{{percent}} % für dein Ziel = {{kcal}} kcal",
       "protein": "Eiweiß {{perKg}} g pro kg Körpergewicht, Fett 25 % der Kalorien, Kohlenhydrate der Rest"
-    }
+    },
+    "ringLabel": "{{eaten}} von {{goal}} kcal gegessen",
+    "ofKcal": "von {{goal}} kcal",
+    "left": "Noch übrig",
+    "over": "Über dem Ziel",
+    "meals": "Einträge",
+    "ofGrams": "von {{goal}} g"
   },
   "macro": {
     "protein": "Eiweiß",
     "carbs": "Kohlenhydrate",
-    "fat": "Fett"
+    "fat": "Fett",
+    "carbsShort": "KH"
   },
   "plan": {
     "aria": "Ernährungsplan",
@@ -55,7 +67,18 @@
     "protein": "Eiweiß g",
     "carbs": "Kohlenhydrate g",
     "fat": "Fett g",
-    "add": "Ins Tagebuch"
+    "add": "Ins Tagebuch",
+    "titleDay": "Tagebuch",
+    "emptyDay": "An diesem Tag wurde nichts eingetragen.",
+    "open": "noch offen",
+    "addSlot": "{{slot}} fotografieren",
+    "suggest": "noch {{kcal}} kcal übrig",
+    "chipProtein": "{{value}} g E",
+    "chipCarbs": "{{value}} g K",
+    "chipFat": "{{value}} g F",
+    "count": "{{count}} Einträge",
+    "saveImage": "Foto speichern",
+    "remove": "Löschen"
   },
   "source": {
     "photo": "Aus Foto",
@@ -149,12 +172,13 @@
     "dislikesPlaceholder": "z. B. Pilze, Oliven",
     "skip": "Überspringen",
     "thanks": "Danke, mehr brauche ich nicht. Jetzt berechne ich deine täglichen Kalorien und Makros.",
-    "save": "Speichern und meine Ziele zeigen"
+    "save": "Speichern und meine Ziele zeigen",
+    "fab": "Assistent"
   },
   "photo": {
     "aria": "Mahlzeit per Foto eintragen",
-    "take": "Foto aufnehmen",
-    "takeHint": "Mit der Kamera. Die KI schätzt Kalorien und Makros.",
+    "take": "Mahlzeit per Foto",
+    "takeHint": "Öffnet die Kamera. Die KI schätzt kcal und Makros.",
     "library": "Aus der Mediathek wählen",
     "choose": "Foto auswählen",
     "libraryHint": "Wähle ein Foto, das du schon gemacht hast.",
@@ -178,7 +202,10 @@
     "name": "Name",
     "editNumbers": "Zahlen ändern",
     "discard": "Verwerfen",
-    "defaultName": "Mahlzeit vom Foto"
+    "defaultName": "Mahlzeit vom Foto",
+    "gallery": "Galerie",
+    "asText": "Als Text",
+    "recent": "Zuletzt gegessen"
   },
   "credit": {
     "unknown": "Unbekannt",
@@ -186,5 +213,81 @@
     "on": "auf",
     "photo": "Foto:",
     "via": "über"
+  },
+  "tabs": {
+    "aria": "Tag oder Woche",
+    "today": "Heute",
+    "week": "Woche",
+    "ideas": "Ideen"
+  },
+  "dates": {
+    "aria": "Letzte 7 Tage",
+    "logged": "Einträge vorhanden",
+    "empty": "Keine Einträge"
+  },
+  "water": {
+    "label": "Wasser {{count}} / {{goal}}",
+    "more": "Ein Glas mehr",
+    "less": "Ein Glas weniger"
+  },
+  "sheet": {
+    "close": "Schließen"
+  },
+  "review": {
+    "title": "Schätzung prüfen",
+    "meal": "Mahlzeit",
+    "detected": "KI erkannt: ca. {{grams}} g",
+    "orGrams": "oder genau in Gramm:",
+    "parts": "Erkannte Bestandteile",
+    "after": "Danach heute: {{eaten}} / {{goal}} kcal · noch {{left}} kcal übrig",
+    "afterOver": "Danach heute: {{eaten}} / {{goal}} kcal · {{over}} kcal über dem Ziel",
+    "save": "Speichern",
+    "note": "Schätzung der KI · noch {{left}} Foto-Schätzungen heute"
+  },
+  "recent": {
+    "title": "Zuletzt gegessen",
+    "empty": "Noch nichts da. Eingetragene Mahlzeiten erscheinen hier.",
+    "add": "{{name}} nochmal eintragen"
+  },
+  "tip": {
+    "title": "Tipp für den Rest des Tages",
+    "start": "Trage deine erste Mahlzeit ein. Dann siehst du hier, was fehlt.",
+    "protein": "Noch {{protein}} g Eiweiß offen. Passende Idee ansehen.",
+    "kcal": "Noch {{kcal}} kcal übrig. Idee ansehen.",
+    "done": "Ziel für heute erreicht. Gut gemacht.",
+    "over": "{{kcal}} kcal über dem Ziel. Ein Tag ist nicht schlimm."
+  },
+  "week": {
+    "aria": "Wochenübersicht",
+    "range": "{{from}} – {{to}}",
+    "chartLabel": "Kalorien pro Tag im Vergleich zum Ziel von {{goal}} kcal",
+    "goal": "Ziel {{goal}}",
+    "avgKcal": "Ø kcal",
+    "avgProtein": "Ø Eiweiß",
+    "daysInGoal": "Tage im Ziel",
+    "target": "Ziel {{goal}}",
+    "tolerance": "innerhalb ±10 % vom Ziel",
+    "hint": "Heute zählt nicht mit, weil der Tag noch nicht vorbei ist.",
+    "proteinTitle": "Eiweiß pro Tag",
+    "reviewLow": "{{inGoal}} von {{counted}} Tagen lagst du im Ziel. Zu wenig Eiweiß gab es: {{days}}.",
+    "reviewGood": "{{inGoal}} von {{counted}} Tagen lagst du im Ziel. Eiweiß war an jedem Tag gut."
+  },
+  "dayNav": {
+    "today": "Heute, {{date}}",
+    "aria": "Tag wählen",
+    "prev": "Vorheriger Tag",
+    "next": "Nächster Tag"
+  },
+  "add": {
+    "aria": "Weitere Wege, Essen einzutragen",
+    "title": "Essen eintragen",
+    "camera": "Kamera",
+    "cameraHint": "Foto aufnehmen, die KI schätzt",
+    "gallery": "Aus Galerie",
+    "galleryHint": "Vorhandenes Foto wählen",
+    "text": "Als Text",
+    "textHint": "z. B. „Proteinriegel“",
+    "recent": "Zuletzt gegessen",
+    "recentHint": "Eine frühere Mahlzeit nochmal eintragen"
   }
 }
