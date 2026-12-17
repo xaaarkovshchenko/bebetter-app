@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { formatDate, formatNumber } from '../utils/locale.js';
 import { MUSCLE_CATEGORIES } from '../utils/catalogFilter.js';
 import { MuscleIcon } from './MuscleChips.jsx';
-import Hint from './Hint.jsx';
+import InfoTip from './InfoTip.jsx';
+import CountUp from './CountUp.jsx';
 // Profil-Kacheln: langfristige Sicht. Alle Zahlen kommen aus denselben Endpunkten wie Startseite und
 // Rekorde (/records, /records/progress, /nutrition/history), nichts wird ein zweites Mal anders gerechnet.
 
@@ -12,21 +13,22 @@ const fmt = n => formatNumber(Math.round(Number(n) || 0));
 const kg = n => formatNumber(Number(n), { maximumFractionDigits: 1 });
 const dayMonth = iso => formatDate(iso, { day: 'numeric', month: 'short' });
 
-function Title({ icon: Icon, children, aside }) {
+function Title({ icon: Icon, children, aside, tip }) {
   return (
     <div className="card-title">
       <Icon size={20} aria-hidden="true" />
       <h2>{children}</h2>
+      {tip}
       {aside}
     </div>
   );
 }
 
-function Card({ className, icon, title, aside, state, children }) {
+function Card({ className, icon, title, aside, tip, state, children }) {
   const { t } = useTranslation('profile');
   return (
     <section className={`dash-card insight-card ${className}`}>
-      <Title icon={icon} aside={aside}>{title}</Title>
+      <Title icon={icon} aside={aside} tip={tip}>{title}</Title>
       {state?.busy ? <p className="dash-empty">{t('common:loading')}</p> : children}
     </section>
   );
@@ -45,7 +47,7 @@ function Spark({ points }) {
   const y = n => 4 + (H - 8) * (1 - (hi === lo ? 0.5 : (n - lo) / (hi - lo)));
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
-      <polyline points={v.map((n, i) => `${x(i)},${y(n)}`).join(' ')} />
+      <polyline pathLength="1" points={v.map((n, i) => `${x(i)},${y(n)}`).join(' ')} />
       <circle cx={x(v.length - 1)} cy={y(v[v.length - 1])} r="3" />
     </svg>
   );
@@ -56,7 +58,7 @@ export function TopRecordsCard({ progress, records }) {
   const byId = new Map((records.data ?? []).map(r => [r.exerciseId, r]));
   const rows = (progress.data?.strength ?? []).map(s => ({ ...s, record: byId.get(s.exerciseId) })).filter(r => r.record?.best);
   return (
-    <Card className="top-records-card" icon={Trophy} title={t('insights.records.title')}
+    <Card className="top-records-card" tip={<InfoTip id="insight-records">{t('insights.records.note')}</InfoTip>} icon={Trophy} title={t('insights.records.title')}
       aside={<Link className="card-link" to="/records">{t('insights.records.all')}<ArrowRight size={14} aria-hidden="true" /></Link>}
       state={{ busy: progress.busy || records.busy }}>
       {rows.length === 0 ? (
@@ -74,7 +76,6 @@ export function TopRecordsCard({ progress, records }) {
           ))}
         </ol>
       )}
-      <Hint className="chart-note">{t('insights.records.note')}</Hint>
     </Card>
   );
 }
@@ -90,7 +91,7 @@ export function ConsistencyCard({ progress, summary }) {
   const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
   const addDays = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   return (
-    <Card className="calendar-card" icon={CalendarDays} title={t('insights.consistency.title')}
+    <Card className="calendar-card" tip={<InfoTip id="insight-consistency">{t('insights.consistency.note')}</InfoTip>} icon={CalendarDays} title={t('insights.consistency.title')}
       aside={<span className="card-aside">{t('insights.consistency.range')}</span>}
       state={{ busy: progress.busy || summary.busy }}>
       <div className="calendar-body">
@@ -122,12 +123,11 @@ export function ConsistencyCard({ progress, summary }) {
           </li>
           <li>
             <CalendarDays size={20} aria-hidden="true" />
-            <strong>{trained.size}</strong>
+            <strong><CountUp value={trained.size} format={fmt} /></strong>
             <span>{t('insights.consistency.days')}</span>
           </li>
         </ul>
       </div>
-      <Hint className="chart-note">{t('insights.consistency.note')}</Hint>
     </Card>
   );
 }
@@ -157,11 +157,11 @@ export function WeekGoalCard({ progress }) {
   const closed = weeks.filter((w, i) => w.planned > 0 && (i < weeks.length - 1 || isFull(w)));
   const reached = closed.filter(isFull).length;
   return (
-    <Card className="goal-card" icon={Target} title={t('insights.goal.title')} state={progress}>
+    <Card className="goal-card" tip={<InfoTip id="insight-goal">{t('insights.goal.note')}</InfoTip>} icon={Target} title={t('insights.goal.title')} state={progress}>
       {closed.length === 0 ? <p className="dash-empty">{t('insights.goal.empty', { total: current?.planned ?? 0 })}</p> : (
       <div className="goal-body">
         <Ring value={reached} max={closed.length} label={t('insights.goal.ring', { done: reached, total: closed.length })}>
-          <strong>{reached}/{closed.length}</strong><span>{t('insights.goal.weeks')}</span>
+          <strong><CountUp value={reached} format={fmt} />/{closed.length}</strong><span>{t('insights.goal.weeks')}</span>
         </Ring>
         <div>
           <ol className="goal-dots" aria-hidden="true">
@@ -175,7 +175,6 @@ export function WeekGoalCard({ progress }) {
           )}
         </div>
       </div>)}
-      <Hint className="chart-note">{t('insights.goal.note')}</Hint>
     </Card>
   );
 }
@@ -189,7 +188,7 @@ export function MuscleBalanceCard({ progress }) {
   }));
   const max = Math.max(1, ...rows.map(r => r.planned));
   return (
-    <Card className="balance-card" icon={BicepsFlexed} title={t('insights.balance.title')}
+    <Card className="balance-card" tip={<InfoTip id="insight-balance" firstOpen>{t('insights.balance.note')}</InfoTip>} icon={BicepsFlexed} title={t('insights.balance.title')}
       aside={<span className="card-aside">{t('insights.balance.range')}</span>} state={progress}>
       {rows.every(r => r.done === 0) ? <p className="dash-empty">{t('insights.balance.empty')}</p> : (
       <ul className="balance-list">
@@ -203,7 +202,6 @@ export function MuscleBalanceCard({ progress }) {
           </li>
         ))}
       </ul>)}
-      <Hint className="chart-note">{t('insights.balance.note')}</Hint>
     </Card>
   );
 }
@@ -221,7 +219,7 @@ export function NutritionTrendCard({ history, today }) {
   const size = 118, stroke = 11, r = (size - stroke) / 2, circ = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <Card className="food-card" icon={Apple} title={t('insights.food.title')}
+    <Card className="food-card" tip={<InfoTip id="insight-food">{t('insights.food.note')}</InfoTip>} icon={Apple} title={t('insights.food.title')}
       aside={<span className="card-aside">{t('insights.food.range')}</span>} state={{ busy: history.busy }}>
       {days.length === 0 ? (
         <p className="dash-empty">{t('insights.food.empty')}</p>
@@ -240,14 +238,14 @@ export function NutritionTrendCard({ history, today }) {
                 return el;
               })}
             </svg>
-            <div className="ring-center"><strong>{fmt(avg('kcal'))}</strong><span>{t('insights.food.avg')}</span></div>
+            <div className="ring-center"><strong><CountUp value={avg('kcal')} format={fmt} /></strong><span>{t('insights.food.avg')}</span></div>
           </div>
           <ul className="food-macros">
             {parts.map(([k, e]) => (
               <li key={k} className={`food-macro--${k}`}>
                 <span>{t(`insights.food.${k}`)}</span>
-                <strong>{fmt(k === 'protein' ? p : k === 'carbs' ? c : f)} g</strong>
-                <small>{Math.round((e / energy) * 100)} %</small>
+                <strong><CountUp value={k === 'protein' ? p : k === 'carbs' ? c : f} format={fmt} /> g</strong>
+                <small><CountUp value={(e / energy) * 100} format={Math.round} /> %</small>
               </li>
             ))}
           </ul>
@@ -260,7 +258,6 @@ export function NutritionTrendCard({ history, today }) {
           {' · '}<Link className="card-link" to="/home">{t('insights.food.today')}<ArrowRight size={14} aria-hidden="true" /></Link>
         </p>
       )}
-      <Hint className="chart-note">{t('insights.food.note')}</Hint>
     </Card>
   );
 }

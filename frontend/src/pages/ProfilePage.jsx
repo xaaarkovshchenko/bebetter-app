@@ -12,7 +12,8 @@ import { formatVolume } from '../utils/units.js';
 import Avatar, { AvatarDialog } from '../components/Avatar.jsx';
 import EditDataDialog from '../components/EditDataDialog.jsx';
 import StillImage from '../components/StillImage.jsx';
-import Hint from '../components/Hint.jsx';
+import InfoTip from '../components/InfoTip.jsx';
+import CountUp from '../components/CountUp.jsx';
 import { BodyWeightCard, DesignCard, ProgressPhotosCard } from '../components/BodyCards.jsx';
 import { loadPhotos, loadWeights } from '../api/body.js';
 import { loadProgress, loadRecords } from '../api/plan.js';
@@ -22,11 +23,12 @@ import { ConsistencyCard, MuscleBalanceCard, NutritionTrendCard, TopRecordsCard,
 
 const longDate = iso => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
-function Title({ icon: Icon, id, children, aside }) {
+function Title({ icon: Icon, id, children, aside, tip }) {
   return (
     <div className="card-title">
       <Icon size={20} aria-hidden="true" />
       <h2 id={id}>{children}</h2>
+      {tip}
       {aside}
     </div>
   );
@@ -49,7 +51,9 @@ function useLoad(load, deps) {
 function TrainingNumbers({ state }) {
   const { t } = useTranslation('profile');
   const s = state.data;
-  const title = <Title icon={BarChart3} id="numbers-title" aside={<span className="card-aside">{t('numbers.since')}</span>}>
+  const title = <Title icon={BarChart3} id="numbers-title"
+    tip={s?.trainings > 0 ? <InfoTip id="numbers">{t('numbers.volumeNote', { count: s.weeksWithBeBetter })}</InfoTip> : null}
+    aside={<span className="card-aside">{t('numbers.since')}</span>}>
     {t('numbers.title')}</Title>;
   if (state.busy) return <section className="dash-card numbers-card" aria-busy="true">{title}<p className="dash-empty">{t('common:loading')}</p></section>;
   if (!s) return <section className="dash-card numbers-card">{title}<p role="alert" className="dash-empty">{tMessage(state.error)}</p></section>;
@@ -69,9 +73,9 @@ function TrainingNumbers({ state }) {
         </>
       ) : (
         <ul className="stat-tiles">
-          <li><strong>{s.trainings}</strong><span>{t('numbers.trainings', { count: s.trainings })}</span></li>
-          <li><strong>{s.weeksWithBeBetter}</strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
-          <li><strong>{formatVolume(s.volumeKg)}</strong><span>{t('numbers.volume')}</span></li>
+          <li><strong><CountUp value={s.trainings} format={Math.round} /></strong><span>{t('numbers.trainings', { count: s.trainings })}</span></li>
+          <li><strong><CountUp value={s.weeksWithBeBetter} format={Math.round} /></strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
+          <li><strong><CountUp value={s.volumeKg} format={formatVolume} /></strong><span>{t('numbers.volume')}</span></li>
         </ul>
       )}
       <div className="favorites-block">
@@ -92,9 +96,6 @@ function TrainingNumbers({ state }) {
           </ul>
         )}
       </div>
-      {s.trainings > 0 && (
-        <Hint className="chart-note">{t('numbers.volumeNote', { count: s.weeksWithBeBetter })}</Hint>
-      )}
     </section>
   );
 }
@@ -102,6 +103,7 @@ function TrainingNumbers({ state }) {
 function MyData({ state, edit }) {
   const { t } = useTranslation('profile');
   const title = <Title icon={ClipboardList} id="data-title"
+    tip={state.data ? <InfoTip id="data">{t('data.note')}</InfoTip> : null}
     aside={state.data && <button type="button" className="btn-secondary card-button" onClick={edit}>{t('data.edit')}</button>}>
     {t('data.title')}</Title>;
   if (state.busy) return <section className="dash-card data-card" aria-busy="true">{title}<p className="dash-empty">{t('common:loading')}</p></section>;
@@ -132,7 +134,6 @@ function MyData({ state, edit }) {
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
       {state.data.nextPlanFrom && <p className="dash-muted">{t('data.newPlanFrom', { date: longDate(state.data.nextPlanFrom) })}</p>}
-      <Hint className="chart-note">{t('data.note')}</Hint>
     </section>
   );
 }

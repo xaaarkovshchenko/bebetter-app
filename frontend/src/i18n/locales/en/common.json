@@ -9,9 +9,6 @@
     "profile": "Profile",
     "logout": "Log out"
   },
-  "brand": {
-    "tagline": "Your goal. Our plan."
-  },
   "hero": {
     "title": "More than just a plan.",
     "highlight": "Your personal progress.",
@@ -24,6 +21,7 @@
   },
   "notFound": "Page not found.",
   "hint": "Hint",
+  "gotIt": "Got it",
   "loading": "Loading...",
   "saving": "Saving...",
   "saved": "Saved.",

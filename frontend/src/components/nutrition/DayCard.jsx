@@ -1,3 +1,4 @@
+import CountUp from '../CountUp.jsx';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronLeft, ChevronRight, Droplet } from 'lucide-react';
@@ -46,7 +47,7 @@ export default function DayCard({ today, onWater }) {
       <div className="day-top">
         <Ring value={eaten.kcal} goal={goal.kcal} size={132} stroke={13} kind="kcal"
           label={t('targets.ringLabel', { eaten: formatNumber(eaten.kcal), goal: formatNumber(goal.kcal) })}>
-          <strong>{formatNumber(eaten.kcal)}</strong>
+          <strong><CountUp value={eaten.kcal} format={n => formatNumber(Math.round(n))} /></strong>
           <span>{t('targets.ofKcal', { goal: formatNumber(goal.kcal) })}</span>
         </Ring>
         <div className="day-side">
