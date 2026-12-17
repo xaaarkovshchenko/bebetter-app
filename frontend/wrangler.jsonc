@@ -1,0 +1,12 @@
+// Cloudflare (Workers Static Assets): liefert das gebaute Frontend (dist/) aus.
+// Die Datei dist/_headers (Sicherheits-Header) wird dabei automatisch verwendet,
+// unbekannte Pfade bekommen index.html (React Router).
+// Der Name muss mit dem Namen des Projekts im Cloudflare-Dashboard übereinstimmen.
+{
+  "name": "bebetter-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

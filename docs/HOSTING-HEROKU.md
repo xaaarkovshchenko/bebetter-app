@@ -4,7 +4,7 @@ Aufteilung mit den geringsten Kosten:
 
 | Teil | Wo | Kosten/Monat |
 |---|---|---|
-| Frontend (React, statische Dateien) | Cloudflare Pages Free | 0 $ |
+| Frontend (React, statische Dateien) | Cloudflare (Workers Static Assets) Free | 0 $ |
 | Backend + Telegram-Bot | Heroku, 1 × Basic-Dyno (immer an) | 7 $ |
 | Ernährungsdienst | Heroku, 1 × Basic-Dyno | 7 $ |
 | Datenbank | 1 × Heroku Postgres Essential-0, von beiden Apps geteilt | 5 $ |
@@ -65,25 +65,30 @@ Deploy gesetzt (Schritt 4), vorher gibt es noch keinen Web-Prozess.
 Die genaue Adresse jeder App zeigt `heroku apps:info -a <name>` unter „Web URL“ (oder die Zeile nach
 `heroku create`).
 
-## 3. Frontend bei Cloudflare Pages
+## 3. Frontend bei Cloudflare
 
-1. https://dash.cloudflare.com → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* →
-   Repository `bebetter-app`.
+Cloudflare baut das Frontend aus dem GitHub-Repository und liefert `frontend/dist` aus
+(`frontend/wrangler.jsonc`: Workers Static Assets, kostenlos).
+
+1. https://dash.cloudflare.com → *Workers & Pages* → *Create* → *Import a repository* (bzw. *Connect to Git*)
+   → Repository `bebetter-app`. Der Projektname muss `bebetter-app` sein (steht in `wrangler.jsonc`).
 2. Einstellungen:
    - Production branch: `main`
-   - Root directory: `frontend`
+   - **Root directory: `frontend`** (nicht `/`)
    - Build command: `npm ci && npm run build`
-   - Build output directory: `dist`
-   - Environment variables: `NODE_VERSION=22`,
-     `VITE_API_URL=https://<Backend-Adresse>`, `VITE_NUTRITION_URL=https://<Ernährungsdienst-Adresse>`
-     (beide ohne `/` am Ende).
-3. Deploy. Die Adresse ist `https://<projekt>.pages.dev`. Der Build schreibt automatisch eine
+   - Deploy command: `npx wrangler deploy`
+3. **Build variables** (nicht Runtime-Variablen), ohne `/` am Ende:
+   - `NODE_VERSION` = `22`
+   - `VITE_API_URL` = `https://<Backend-Adresse>`
+   - `VITE_NUTRITION_URL` = `https://<Ernährungsdienst-Adresse>`
+4. Deploy. Die Adresse ist `https://bebetter-app.<konto>.workers.dev`. Der Build schreibt automatisch eine
    `_headers`-Datei mit der Content-Security-Policy; unbekannte Pfade liefern `index.html` (SPA).
+   Variablen später ändern: *Settings → Build → Variables*, danach neu bauen lassen (sie werden fest eingebaut).
 
 Danach in beiden Heroku-Apps die Adresse der App eintragen (CORS) und neu starten:
 
-    heroku config:set -a bebetter-api-XYZ  FRONTEND_URL=https://<projekt>.pages.dev
-    heroku config:set -a bebetter-food-XYZ FRONTEND_URL=https://<projekt>.pages.dev
+    heroku config:set -a bebetter-api-XYZ  FRONTEND_URL=https://<Frontend-Adresse>
+    heroku config:set -a bebetter-food-XYZ FRONTEND_URL=https://<Frontend-Adresse>
 
 ## 4. Deployen (Backend und Ernährungsdienst)
 
