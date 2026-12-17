@@ -13,6 +13,7 @@ import Avatar, { AvatarDialog } from '../components/Avatar.jsx';
 import EditDataDialog from '../components/EditDataDialog.jsx';
 import StillImage from '../components/StillImage.jsx';
 import Hint from '../components/Hint.jsx';
+import CountUp from '../components/CountUp.jsx';
 import { BodyWeightCard, DesignCard, ProgressPhotosCard } from '../components/BodyCards.jsx';
 import { loadPhotos, loadWeights } from '../api/body.js';
 import { loadProgress, loadRecords } from '../api/plan.js';
@@ -69,9 +70,9 @@ function TrainingNumbers({ state }) {
         </>
       ) : (
         <ul className="stat-tiles">
-          <li><strong>{s.trainings}</strong><span>{t('numbers.trainings', { count: s.trainings })}</span></li>
-          <li><strong>{s.weeksWithBeBetter}</strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
-          <li><strong>{formatVolume(s.volumeKg)}</strong><span>{t('numbers.volume')}</span></li>
+          <li><strong><CountUp value={s.trainings} format={Math.round} /></strong><span>{t('numbers.trainings', { count: s.trainings })}</span></li>
+          <li><strong><CountUp value={s.weeksWithBeBetter} format={Math.round} /></strong><span>{t('numbers.weeksWith', { count: s.weeksWithBeBetter })}</span></li>
+          <li><strong><CountUp value={s.volumeKg} format={formatVolume} /></strong><span>{t('numbers.volume')}</span></li>
         </ul>
       )}
       <div className="favorites-block">

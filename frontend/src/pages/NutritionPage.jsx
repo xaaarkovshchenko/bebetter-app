@@ -14,6 +14,7 @@ import {
   savePreferences,
 } from '../api/nutrition.js';
 import { GOAL_LABELS, SLOT_LABELS, mealTimes, macroLine, parseManualEntry, percent, toAnswers, usageText } from '../utils/nutrition.js';
+import CountUp from '../components/CountUp.jsx';
 
 // Ernährung: zuerst fragt der Assistent, danach Tagesziel, Plan und Tagebuch
 export default function NutritionPage() {
@@ -150,7 +151,7 @@ function Targets({ today }) {
   return (
     <section className="card nutrition-targets" aria-label={tr('targets.aria')}>
       <div className="targets-head">
-        <p className="targets-kcal"><strong>{formatNumber(eaten.kcal)}</strong> {tr('targets.of', { goal: formatNumber(goal.kcal) })}</p>
+        <p className="targets-kcal"><strong><CountUp value={eaten.kcal} format={n => formatNumber(Math.round(n))} /></strong> {tr('targets.of', { goal: formatNumber(goal.kcal) })}</p>
         <p className="training-sub">{tr('targets.goal', { goal: GOAL_LABELS[t.goal] ?? t.goal, percent: `${sign}${t.goalAdjustmentPercent}` })}</p>
       </div>
       <Bar value={eaten.kcal} target={goal.kcal} label={tr('targets.calories')} big />

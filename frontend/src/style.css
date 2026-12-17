@@ -205,7 +205,6 @@ dialog img { display: block; margin: var(--space-3) 0; border-radius: var(--radi
 .brand-mark { flex: none; color: var(--color-accent); }
 .brand-text { display: flex; flex-direction: column; }
 .brand-name { font-size: 1.35rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
-.brand-tagline { margin-top: 5px; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); }
 
 /* Lucide zeichnet die Hantel diagonal; im Logo und in der Navigation liegt sie waagerecht */
 .icon-dumbbell { transform: rotate(45deg); }
@@ -1971,3 +1970,13 @@ button.legal-toggle, .app-shell button.legal-toggle { display: inline; min-heigh
 .health-note a { color: var(--color-muted); }
 .ai-note { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: 0.8rem; color: var(--color-muted); }
 .ai-badge { flex: none; padding: 1px 7px; border: 1px solid var(--color-accent); border-radius: 999px; color: var(--color-accent); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; }
+
+/* Zahlenschrift: nur große Zahlen in schmaler Archivo (selbst gehostet über @fontsource, kein Google-Abruf) */
+:root { --font-num: 'Archivo Variable', var(--font); }
+.ring-center strong, .targets-kcal strong, .stat-tiles strong, .weight-summary strong, .photo-total strong,
+.streak-pair strong, .summary-tiles strong, .balance-tiles strong, .day-num {
+  font-family: var(--font-num);
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}

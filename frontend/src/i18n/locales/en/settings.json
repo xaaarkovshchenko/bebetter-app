@@ -5,6 +5,13 @@
     "text": "Language of the app. Saved in your account, so it applies on all your devices.",
     "fromBrowser": "Not chosen yet: the app follows your browser language."
   },
+  "motion": {
+    "title": "Animations",
+    "text": "Movement in the app, e.g. cards, charts and counting numbers. Saved on this device.",
+    "on": "On",
+    "off": "Off",
+    "system": "Your device is set to reduce motion, so animations stay off there."
+  },
   "ai": {
     "title": "AI notice & consent",
     "text": "Photo estimates and meal ideas in Nutrition are made with Google Gemini (free tier), with Groq as a backup. Both providers may use what is sent to improve their products. Only your answers, body data, goal and food photos are sent, never your name or email.",

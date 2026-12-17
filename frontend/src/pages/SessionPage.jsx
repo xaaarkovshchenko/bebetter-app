@@ -14,6 +14,7 @@ import {
   availability, fullDate, sessionProgress, sessionState, weekdayName,
 } from '../utils/planSummary.js';
 import { currentExerciseId, sessionSummary } from '../utils/exerciseStats.js';
+import CountUp from '../components/CountUp.jsx';
 
 const fmt = n => formatNumber(Math.round(Number(n) || 0));
 
@@ -91,7 +92,7 @@ export default function SessionPage() {
                   aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}>
                   <span style={{ '--value': `${progress.percent}%` }} />
                 </div>
-                <span className="progress-value">{progress.percent} %</span>
+                <span className="progress-value"><CountUp value={progress.percent} format={Math.round} /> %</span>
               </div>
               <p className={`session-availability${access.open ? '' : ' is-locked'}`}>
                 {access.open ? <Pencil size={14} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />}

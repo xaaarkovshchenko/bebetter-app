@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, Download, KeyRound, Languages, Send, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, Bot, Download, KeyRound, Languages, Send, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage, tMessage } from '../i18n/index.js';
 import { LANGUAGES, formatDate } from '../utils/locale.js';
@@ -14,6 +14,7 @@ import {
 } from '../api/nutrition.js';
 import FormErrors from '../components/FormErrors.jsx';
 import Hint from '../components/Hint.jsx';
+import { applyMotion, motionSetting } from '../utils/motion.js';
 
 const longDate = iso => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -48,6 +49,29 @@ function Language({ account, setAccount }) {
       </div>
       {!account.language && <Hint className="chart-note">{t('language.fromBrowser')}</Hint>}
       {error && <p role="alert">{tMessage(error)}</p>}
+    </Section>
+  );
+}
+
+// Animationen an/aus: gilt sofort und auf diesem Gerät (wie „Bewegung reduzieren“ am Gerät)
+function Motion() {
+  const { t } = useTranslation('settings');
+  const [on, setOn] = useState(motionSetting);
+  const systemReduced = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const choose = next => { applyMotion(next); setOn(next); };
+  return (
+    <Section icon={Sparkles} title={t('motion.title')} className="settings-full">
+      <p className="dash-muted">{t('motion.text')}</p>
+      <div className="option-chips" role="group" aria-label={t('motion.title')}>
+        {[true, false].map(value => (
+          <button key={String(value)} type="button" className={`option-chip${on === value ? ' is-active' : ''}`}
+            aria-pressed={on === value} onClick={() => choose(value)}>
+            {value ? t('motion.on') : t('motion.off')}
+          </button>
+        ))}
+      </div>
+      {systemReduced && on && <Hint className="chart-note">{t('motion.system')}</Hint>}
     </Section>
   );
 }
@@ -351,6 +375,7 @@ export default function SettingsPage() {
       {account && (
         <>
           <Language account={account} setAccount={setAccount} />
+          <Motion />
           <AiConsent />
           <Telegram />
           <AccountDetails account={account} setAccount={setAccount} />
