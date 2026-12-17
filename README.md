@@ -57,6 +57,7 @@ danach `ADMIN_BOOTSTRAP_ENABLED` und `ADMIN_PASSWORD` wieder entfernen.
 
 ## Hosting
 Eigener Server mit Docker Compose und automatischem HTTPS: [docs/HOSTING.md](docs/HOSTING.md).
+Telegram-Bot (Erinnerungen, heutiges Training, Kalorien aus Fotos): [docs/TELEGRAM.md](docs/TELEGRAM.md).
 
 ## Tests
 Testdatenbank `bebetter_test` (einmalig angelegt, siehe docs/SETUP.md).

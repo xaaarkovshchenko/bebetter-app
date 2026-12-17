@@ -1,1 +1,6 @@
-{}
+{
+  "Please choose an hour from 0 to 23.": "Please choose an hour from 0 to 23.",
+  "Telegram disconnected.": "Telegram disconnected.",
+  "Telegram is not connected.": "Telegram is not connected.",
+  "Telegram is not set up on this server.": "Telegram is not set up on this server."
+}

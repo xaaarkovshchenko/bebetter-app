@@ -44,6 +44,11 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET fehlt}
       FRONTEND_URL: https://${APP_DOMAIN}
+      # Telegram-Bot (docs/TELEGRAM.md); leer = Bot aus
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_POLLING: ${TELEGRAM_POLLING:-true}
+      NUTRITION_URL: http://nutrition:8081
       # Admin nur einmal anlegen: in .env setzen, starten, danach wieder entfernen (docs/HOSTING.md)
       ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
       ADMIN_NAME: ${ADMIN_NAME:-}

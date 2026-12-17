@@ -8,6 +8,7 @@
 | Training | POST /plans, GET /plans/current, POST /marks | USER |
 | Admin-JSON | GET /admin/users, GET /admin/stats, DELETE /admin/users/{id} | ADMIN-Bearer |
 | GraphQL | POST /graphql | ADMIN-Bearer |
+| Telegram | GET /account/telegram, POST /account/telegram/link, PUT /account/telegram/reminder, DELETE /account/telegram (siehe docs/TELEGRAM.md) | USER |
 | Adminseiten (MPA) | POST /admin/sso, /admin/overview, /admin/accounts, /admin/accounts/{id}/delete, POST /admin/logout | Admin-Session + CSRF |
 
 Fehler: HTTP 400 mit `message` (und bei Eingabefehlern `errors`).

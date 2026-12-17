@@ -68,14 +68,19 @@ In `.env` die vier `ADMIN_*`-Zeilen einkommentieren und ausfüllen, dann
 `docker compose -f docker-compose.prod.yml up -d backend`. Nach dem Login als Admin die vier Zeilen
 wieder löschen und noch einmal `up -d backend` ausführen.
 
-## 6. Aktualisieren
+## 6. Telegram-Bot (optional)
+
+Token von @BotFather und Bot-Namen in `.env` eintragen (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`),
+dann `docker compose -f docker-compose.prod.yml up -d backend`. Details: [TELEGRAM.md](TELEGRAM.md).
+
+## 7. Aktualisieren
 
     cd /opt/bebetter && git pull
     cd deploy && docker compose -f docker-compose.prod.yml up -d --build
 
 Flyway führt neue Migrationen beim Start des Backends bzw. Ernährungsdienstes aus.
 
-## 7. Sicherungen
+## 8. Sicherungen
 
 `deploy/backup.sh` schreibt beide Datenbanken nach `~/bebetter-backups` (14 Tage). Täglich um 3 Uhr:
 
@@ -89,7 +94,7 @@ Wiederherstellen (Beispiel Hauptdatenbank):
 Die Dumps liegen auf demselben Server. Für den Ausfall des ganzen Servers zusätzlich Hetzner-Backups
 einschalten oder die Dateien regelmäßig auf den Mac kopieren (`scp`).
 
-## 8. Logs
+## 9. Logs
 
     docker compose -f docker-compose.prod.yml logs -f backend
     docker compose -f docker-compose.prod.yml logs -f nutrition
