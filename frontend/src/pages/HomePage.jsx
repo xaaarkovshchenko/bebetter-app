@@ -20,6 +20,7 @@ import {
 import { MUSCLE_CATEGORIES } from '../utils/catalogFilter.js';
 import { MuscleIcon } from '../components/MuscleChips.jsx';
 import nextImage from '../assets/dashboard-next.webp';
+import CountUp from '../components/CountUp.jsx';
 // KI-Log Nr. 13
 
 const GOALS = ['muscle_gain', 'fat_loss', 'health'];
@@ -128,7 +129,7 @@ function LineChart({ weeks, series }) {
           .filter(p => p.i >= 0);
         return (
           <g key={s.exerciseId} style={{ '--tone': LINE_TONES[k] }}>
-            <polyline className="chart-line" points={pts.map(p => `${x(p.i)},${y(p.v)}`).join(' ')} />
+            <polyline className="chart-line" pathLength="1" points={pts.map(p => `${x(p.i)},${y(p.v)}`).join(' ')} />
             {pts.map(p => <circle key={p.i} className="chart-dot" cx={x(p.i)} cy={y(p.v)} r="4" />)}
           </g>
         );
@@ -300,7 +301,7 @@ function NutritionToday({ state }) {
         <div className="nutrition-ring">
           <Ring value={eaten.kcal} max={goal.kcal} size={132} stroke={11}
             label={t('nutrition.ringLabel', { eaten: fmt(eaten.kcal), goal: fmt(goal.kcal) })}>
-            <strong>{fmt(Math.abs(left))}</strong>
+            <strong><CountUp value={Math.abs(left)} format={fmt} /></strong>
             <span>{left >= 0 ? t('nutrition.left') : t('nutrition.over')}</span>
           </Ring>
           <p className="dash-muted">{fmt(eaten.kcal)} / {fmt(goal.kcal)} {t('common:kcal')}</p>
@@ -476,15 +477,15 @@ function CaloriesWeek({ state, today, training }) {
         <ul className="balance-tiles">
           <li>
             <span>{t('calories.eaten')}</span>
-            <strong>{state.data && logged ? fmt(eatenTotal) : '–'}</strong><small>{t('common:kcal')}</small>
+            <strong>{state.data && logged ? <CountUp value={eatenTotal} format={fmt} /> : '–'}</strong><small>{t('common:kcal')}</small>
           </li>
           <li className="is-burned">
             <span>{t('calories.burned')}</span>
-            <strong>{burnKnown ? `≈ ${fmt(burnedTotal)}` : '–'}</strong><small>{t('calories.estimate')}</small>
+            <strong>{burnKnown ? <>≈ <CountUp value={burnedTotal} format={fmt} /></> : '–'}</strong><small>{t('calories.estimate')}</small>
           </li>
           <li>
             <span>{t('calories.balance')}</span>
-            <strong>{state.data && logged && burnKnown ? `≈ ${fmt(eatenTotal - burnedTotal)}` : '–'}</strong><small>{t('common:kcal')}</small>
+            <strong>{state.data && logged && burnKnown ? <>≈ <CountUp value={eatenTotal - burnedTotal} format={fmt} /></> : '–'}</strong><small>{t('common:kcal')}</small>
           </li>
         </ul>
       )}

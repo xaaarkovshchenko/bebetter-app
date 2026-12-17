@@ -5,6 +5,13 @@
     "text": "Sprache der App. Sie wird in deinem Konto gespeichert und gilt auf allen deinen Geräten.",
     "fromBrowser": "Noch nicht gewählt: Die App folgt der Sprache deines Browsers."
   },
+  "motion": {
+    "title": "Animationen",
+    "text": "Bewegung in der App, z. B. Karten, Diagramme und hochzählende Zahlen. Gilt auf diesem Gerät.",
+    "on": "An",
+    "off": "Aus",
+    "system": "Dein Gerät ist auf „Bewegung reduzieren“ gestellt, daher bleiben Animationen dort aus."
+  },
   "ai": {
     "title": "KI-Hinweis & Einwilligung",
     "text": "Foto-Schätzungen und Mahlzeitenideen unter Ernährung entstehen mit Google Gemini (kostenlose Stufe), mit Groq als Ersatz. Beide Anbieter dürfen die gesendeten Daten zur Verbesserung ihrer Produkte nutzen. Gesendet werden nur deine Antworten, Körperdaten, dein Ziel und Fotos deiner Mahlzeiten, nie dein Name oder deine E-Mail-Adresse.",
