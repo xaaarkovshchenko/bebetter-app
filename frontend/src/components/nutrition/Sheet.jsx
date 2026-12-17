@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 
 // Fenster von unten (Handy) bzw. in der Mitte (Desktop): Foto prüfen, Text eintragen, Zuletzt gegessen.
 // Escape und Klick daneben schließen; der Fokus startet im Fenster, die Seite dahinter scrollt nicht.
-export default function Sheet({ title, onClose, children }) {
+export default function Sheet({ title, onClose, bare = false, closeButton = true, children }) {
   const { t } = useTranslation('nutrition');
   const ref = useRef(null);
   const close = useRef(onClose);
@@ -29,11 +29,15 @@ export default function Sheet({ title, onClose, children }) {
     <div className="sheet-scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <div className="sheet-grab" aria-hidden="true" />
-        <header className="sheet-head">
-          <h2>{title}</h2>
-          <button type="button" className="icon-button" aria-label={t('sheet.close')} onClick={onClose}>
-            <X size={18} aria-hidden="true" /></button>
-        </header>
+        {!bare && (
+          <header className="sheet-head">
+            <h2>{title}</h2>
+            {closeButton && (
+              <button type="button" className="icon-button sheet-close" aria-label={t('sheet.close')} onClick={onClose}>
+                <X size={18} aria-hidden="true" /></button>
+            )}
+          </header>
+        )}
         {children}
       </section>
     </div>,

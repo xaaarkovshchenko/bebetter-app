@@ -1,7 +1,7 @@
 import CountUp from '../CountUp.jsx';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronLeft, ChevronRight, Droplet } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, Droplet } from 'lucide-react';
 import { formatDate, formatNumber } from '../../utils/locale.js';
 import { GOAL_LABELS, WATER_GOAL } from '../../utils/nutrition.js';
 import Ring from './Rings.jsx';
@@ -52,7 +52,9 @@ export default function DayCard({ today, onWater }) {
         </Ring>
         <div className="day-side">
           <p className="day-stat">
-            <small>{left >= 0 ? t('targets.left') : t('targets.over')}</small>
+            <small>{left >= 0 ? t('targets.left') : t('targets.over')}
+              <button type="button" className="info-dot" aria-label={t('targets.howCalc')} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+                <Info size={14} aria-hidden="true" /></button></small>
             <strong className={left >= 0 ? 'is-left' : 'is-over'}>{formatNumber(Math.abs(left))} {t('common:kcal')}</strong>
           </p>
           {onWater
@@ -76,9 +78,6 @@ export default function DayCard({ today, onWater }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="link-like" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        {t('targets.howCalc')} <ChevronDown size={14} aria-hidden="true" />
-      </button>
       {open && (
         <ul className="targets-explain">
           <li>{t('targets.goal', { goal: GOAL_LABELS[tg.goal] ?? tg.goal, percent: `${sign}${tg.goalAdjustmentPercent}` })}</li>

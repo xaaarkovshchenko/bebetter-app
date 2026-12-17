@@ -118,7 +118,7 @@ export function parseManualEntry(form) {
   return Object.keys(errors).length ? { errors } : { value: { description, ...numbers } };
 }
 
-export const PORTIONS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+export const PORTIONS = [0.5, 1, 1.25, 1.5, 2];
 export const CONFIDENCE_TEXT = labels(['high', 'medium', 'low'], 'nutrition:confidence');
 
 export function portionLabel(factor) {

@@ -12,6 +12,7 @@ import EntryList from '../components/nutrition/EntryList.jsx';
 import TipCard from '../components/nutrition/TipCard.jsx';
 import MealIdeas from '../components/nutrition/MealIdeas.jsx';
 import WeekView from '../components/nutrition/WeekView.jsx';
+import Sheet from '../components/nutrition/Sheet.jsx';
 import ManualSheet from '../components/nutrition/ManualSheet.jsx';
 import RecentSheet from '../components/nutrition/RecentSheet.jsx';
 import {
@@ -219,8 +220,14 @@ function Day({ today, refresh, authorized }) {
       {sheet === 'text' && <ManualSheet authorized={authorized} onClose={() => setSheet(null)} onSaved={() => afterSaved(true)} />}
       {sheet === 'recent' && <RecentSheet authorized={authorized} onClose={() => setSheet(null)} onSaved={() => afterSaved(true)} />}
 
-      <p className="nutrition-note">{t('page.disclaimer')}</p>
-      <p className="nutrition-note">{t('photo.privacy')}</p>
+      <p className="nutrition-note">{t('page.disclaimerShort')}{' '}
+        <button type="button" className="link-like" onClick={() => setSheet('note')}>{t('page.aiNoteLink')}</button></p>
+      {sheet === 'note' && (
+        <Sheet title={t('page.aiNoteTitle')} onClose={() => setSheet(null)}>
+          <p>{t('page.disclaimer')}</p>
+          <p>{t('photo.privacy')}</p>
+        </Sheet>
+      )}
     </>
   );
 }

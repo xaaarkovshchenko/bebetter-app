@@ -9,12 +9,16 @@
     "quota": "AI today: {{photos}} photos · {{ideas}} ideas left",
     "quotaHint": "Remaining AI requests today (photo estimates and meal ideas)",
     "readOnly": "Past days are view-only. New entries are added to today.",
-    "quotaAria": "AI requests left today: {{photos}} photos, {{ideas}} idea sets"
+    "quotaAria": "AI requests left today: {{photos}} photos, {{ideas}} idea sets",
+    "disclaimerShort": "Estimates only, not medical advice.",
+    "aiNoteLink": "AI note",
+    "aiNoteTitle": "AI note"
   },
   "mealIdeas": {
     "title": "Meal ideas",
     "hint": "Suggestions that fit your targets. Optional.",
-    "titleDays": "Ideas for today and tomorrow"
+    "titleDays": "Suggestions for today and tomorrow",
+    "credit": "Photos: Openverse (CC), details in the recipe view."
   },
   "targets": {
     "aria": "Today's targets",
@@ -47,18 +51,19 @@
     "new": "New ideas",
     "get": "Get meal ideas",
     "empty": "Ideas for a whole day that match your calorie and protein targets.",
-    "total": "Plan total: {{macros}}"
+    "total": "Plan total: {{macros}}",
+    "newLeft": "New · {{count}} left"
   },
   "meal": {
     "example": "Example: {{name}}",
     "download": "Download photo of {{name}}",
     "recipe": "Recipe",
     "added": "Added to diary",
-    "eat": "I ate this"
+    "eat": "Eaten"
   },
   "diary": {
     "aria": "Food diary",
-    "title": "Today's diary",
+    "title": "Eaten today",
     "empty": "Nothing logged today yet. Snap your first meal above.",
     "delete": "Delete {{name}}",
     "manual": "Add food manually",
@@ -242,7 +247,16 @@
     "after": "After this: {{eaten}} / {{goal}} kcal today · {{left}} kcal left",
     "afterOver": "After this: {{eaten}} / {{goal}} kcal today · {{over}} kcal over goal",
     "save": "Save",
-    "note": "AI estimate · {{left}} photo estimates left today"
+    "note": "AI estimate · {{left}} photo estimates left today",
+    "confidence": "Confidence",
+    "level": {
+      "high": "high",
+      "medium": "medium",
+      "low": "low"
+    },
+    "checkHint": "Check portion and ingredients, then save",
+    "tapToEdit": "tap to edit",
+    "portion": "Portion"
   },
   "recent": {
     "title": "Recently eaten",
@@ -252,8 +266,8 @@
   "tip": {
     "title": "Tip for the rest of the day",
     "start": "Log your first meal. Then you see here what is missing.",
-    "protein": "{{protein}} g protein still missing. See a matching idea.",
-    "kcal": "{{kcal}} kcal left today. See an idea.",
+    "protein": "{{protein}} g protein still missing. See a matching idea",
+    "kcal": "{{kcal}} kcal left today. See an idea",
     "done": "Goal reached for today. Well done.",
     "over": "{{kcal}} kcal over your goal. One day does not matter."
   },
@@ -266,7 +280,7 @@
     "avgProtein": "Avg protein",
     "daysInGoal": "Days on target",
     "target": "Goal {{goal}}",
-    "tolerance": "within ±10 % of goal",
+    "tolerance": "±10 %",
     "hint": "Today is not counted because the day is not over yet.",
     "proteinTitle": "Protein per day",
     "reviewLow": "{{inGoal}} of {{counted}} days were on target. Protein was low on: {{days}}.",

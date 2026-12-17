@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Lightbulb } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { formatDate, formatNumber } from '../../utils/locale.js';
 import { weekSummary } from '../../utils/nutrition.js';
 
@@ -15,9 +15,9 @@ export default function WeekView({ history, goal }) {
   const day = d => formatDate(d.date, { weekday: 'short' });
   return (
     <div className="week-view">
+      <p className="week-range"><strong>{t('week.range', {
+        from: formatDate(first, { day: 'numeric', month: 'long' }), to: formatDate(last, { day: 'numeric', month: 'long' }) })}</strong></p>
       <section className="card week-card" aria-label={t('week.aria')}>
-        <h2 className="section-title">{t('week.range', {
-          from: formatDate(first, { day: 'numeric', month: 'short' }), to: formatDate(last, { day: 'numeric', month: 'short' }) })}</h2>
         <div className="week-chart" role="img" aria-label={t('week.chartLabel', { goal: formatNumber(goal.kcal) })}>
           <div className="week-plot">
             <span className="week-goal" style={{ bottom: `${(goal.kcal / max) * 100}%` }}>
@@ -28,7 +28,6 @@ export default function WeekView({ history, goal }) {
                 <div key={d.date} className={`week-col${i === lastIndex ? ' is-today' : ''}`}>
                   <span className={`wk-bar${over ? ' is-over' : ''}${d.logged ? '' : ' is-empty'}`}
                     style={{ height: `${d.logged ? Math.max(3, (d.eaten.kcal / max) * 100) : 3}%` }}>
-                    {d.logged && <em>{formatNumber(d.eaten.kcal)}</em>}
                   </span>
                 </div>
               );
@@ -46,11 +45,10 @@ export default function WeekView({ history, goal }) {
           <li><small>{t('week.avgKcal')}</small><strong>{s.counted ? formatNumber(s.avgKcal) : '–'}</strong>
             <small>{t('week.target', { goal: formatNumber(goal.kcal) })}</small></li>
         </ul>
-        <p className="training-sub">{t('week.hint')}</p>
       </section>
 
       {s.counted > 0 && (
-        <p className="card tip-line week-review"><Lightbulb size={18} aria-hidden="true" />
+        <p className="card tip-line week-review"><Sparkles size={18} aria-hidden="true" />
           <span>{s.lowProtein.length
             ? t('week.reviewLow', { inGoal: s.inGoal, counted: s.counted, days: s.lowProtein.map(d => formatDate(d.date, { weekday: 'long' })).join(', ') })
             : t('week.reviewGood', { inGoal: s.inGoal, counted: s.counted })}</span></p>

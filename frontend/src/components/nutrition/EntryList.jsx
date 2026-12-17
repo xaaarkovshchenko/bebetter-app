@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, ChevronDown, Download, Pencil, Sparkles, Trash2 } from 'lucide-react';
+import { Camera, Download, Pencil, Sparkles, Trash2 } from 'lucide-react';
 import i18n, { tMessage } from '../../i18n/index.js';
 import { deleteLogEntry } from '../../api/nutrition.js';
 import { formatNumber, locale } from '../../utils/locale.js';
@@ -46,7 +46,6 @@ export default function EntryList({ today, authorized, refresh, readOnly }) {
                 </span>
                 <strong className="diary-name">{entry.description}</strong>
                 <span className="diary-kcal"><strong>{formatNumber(m.kcal)} {t('common:kcal')}</strong><small>{timeOf(entry.createdAt)}</small></span>
-                <ChevronDown size={16} aria-hidden="true" className="summary-chevron" />
               </button>
               {expanded && (
                 <div className="diary-details">

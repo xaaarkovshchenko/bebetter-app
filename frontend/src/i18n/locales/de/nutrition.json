@@ -9,12 +9,16 @@
     "quota": "KI heute: noch {{photos}} Fotos · {{ideas}} Ideen",
     "quotaHint": "Verbleibende KI-Anfragen heute (Foto-Schätzungen und Mahlzeitenideen)",
     "readOnly": "Frühere Tage sind nur zum Ansehen. Neue Einträge kommen immer zu heute.",
-    "quotaAria": "KI-Anfragen heute übrig: {{photos}} Fotos, {{ideas}} Ideen-Sets"
+    "quotaAria": "KI-Anfragen heute übrig: {{photos}} Fotos, {{ideas}} Ideen-Sets",
+    "disclaimerShort": "Schätzwerte, keine medizinische Beratung.",
+    "aiNoteLink": "KI-Hinweis",
+    "aiNoteTitle": "KI-Hinweis"
   },
   "mealIdeas": {
     "title": "Mahlzeitenideen",
     "hint": "Vorschläge, die zu deinen Zielen passen. Optional.",
-    "titleDays": "Ideen für heute und morgen"
+    "titleDays": "Vorschläge für heute und morgen",
+    "credit": "Fotos: Openverse (CC), Details in der Rezeptansicht."
   },
   "targets": {
     "aria": "Ziele für heute",
@@ -39,7 +43,7 @@
     "protein": "Eiweiß",
     "carbs": "Kohlenhydrate",
     "fat": "Fett",
-    "carbsShort": "KH"
+    "carbsShort": "Kohlenh."
   },
   "plan": {
     "aria": "Ernährungsplan",
@@ -47,18 +51,19 @@
     "new": "Neue Ideen",
     "get": "Mahlzeitenideen holen",
     "empty": "Ideen für einen ganzen Tag, die zu deinen Kalorien- und Eiweißzielen passen.",
-    "total": "Plan gesamt: {{macros}}"
+    "total": "Plan gesamt: {{macros}}",
+    "newLeft": "Neu · {{count}} übrig"
   },
   "meal": {
     "example": "Beispiel: {{name}}",
     "download": "Foto von {{name}} herunterladen",
     "recipe": "Rezept",
     "added": "Im Tagebuch",
-    "eat": "Das habe ich gegessen"
+    "eat": "Gegessen"
   },
   "diary": {
     "aria": "Ernährungstagebuch",
-    "title": "Tagebuch von heute",
+    "title": "Heute gegessen",
     "empty": "Heute ist noch nichts eingetragen. Fotografiere oben deine erste Mahlzeit.",
     "delete": "{{name}} löschen",
     "manual": "Essen von Hand eintragen",
@@ -242,7 +247,16 @@
     "after": "Danach heute: {{eaten}} / {{goal}} kcal · noch {{left}} kcal übrig",
     "afterOver": "Danach heute: {{eaten}} / {{goal}} kcal · {{over}} kcal über dem Ziel",
     "save": "Speichern",
-    "note": "Schätzung der KI · noch {{left}} Foto-Schätzungen heute"
+    "note": "Schätzung der KI · noch {{left}} Foto-Schätzungen heute",
+    "confidence": "Sicherheit",
+    "level": {
+      "high": "hoch",
+      "medium": "mittel",
+      "low": "niedrig"
+    },
+    "checkHint": "Prüfe Portion und Zutaten, dann speichern",
+    "tapToEdit": "antippen zum Ändern",
+    "portion": "Portion"
   },
   "recent": {
     "title": "Zuletzt gegessen",
@@ -252,8 +266,8 @@
   "tip": {
     "title": "Tipp für den Rest des Tages",
     "start": "Trage deine erste Mahlzeit ein. Dann siehst du hier, was fehlt.",
-    "protein": "Noch {{protein}} g Eiweiß offen. Passende Idee ansehen.",
-    "kcal": "Noch {{kcal}} kcal übrig. Idee ansehen.",
+    "protein": "Noch {{protein}} g Eiweiß offen. Passende Idee ansehen",
+    "kcal": "Noch {{kcal}} kcal übrig. Idee ansehen",
     "done": "Ziel für heute erreicht. Gut gemacht.",
     "over": "{{kcal}} kcal über dem Ziel. Ein Tag ist nicht schlimm."
   },
@@ -266,7 +280,7 @@
     "avgProtein": "Ø Eiweiß",
     "daysInGoal": "Tage im Ziel",
     "target": "Ziel {{goal}}",
-    "tolerance": "innerhalb ±10 % vom Ziel",
+    "tolerance": "±10 %",
     "hint": "Heute zählt nicht mit, weil der Tag noch nicht vorbei ist.",
     "proteinTitle": "Eiweiß pro Tag",
     "reviewLow": "{{inGoal}} von {{counted}} Tagen lagst du im Ziel. Zu wenig Eiweiß gab es: {{days}}.",
@@ -282,7 +296,7 @@
     "aria": "Weitere Wege, Essen einzutragen",
     "title": "Essen eintragen",
     "camera": "Kamera",
-    "cameraHint": "Foto aufnehmen, die KI schätzt",
+    "cameraHint": "Foto aufnehmen, KI schätzt",
     "gallery": "Aus Galerie",
     "galleryHint": "Vorhandenes Foto wählen",
     "text": "Als Text",
