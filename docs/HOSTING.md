@@ -30,6 +30,38 @@ Gemessener Speicherbedarf (Leerlauf): Backend ~300 MB, Ernährungsdienst ~200 MB
 4. Firewall in Hetzner anlegen und dem Server zuweisen: eingehend nur TCP 22, 80, 443 und UDP 443.
 5. AVV (Auftragsverarbeitungsvertrag) in der Hetzner Console abschließen (Datenschutz).
 
+## 1b. Alternative: Oracle Cloud Always Free (0 €)
+
+Gleicher Aufbau wie bei Hetzner, nur Schritt 1 sieht anders aus. Stand Dezember 2026 gibt Oracle
+dauerhaft kostenlos bis zu 2 ARM-CPUs und 12 GB RAM (Oracle kann das ändern, siehe unten).
+
+1. Konto auf https://cloud.oracle.com anlegen. Als Heimatregion **Frankfurt** wählen (EU, lässt sich
+   später nicht ändern). Eine Kreditkarte ist nur zur Prüfung nötig; im Always-Free-Rahmen entstehen
+   keine Kosten.
+2. *Compute → Instances → Create instance*: Image **Ubuntu 24.04**, Shape **VM.Standard.A1.Flex**
+   (Ampere/ARM) mit 2 OCPU und 12 GB RAM, SSH-Schlüssel hochladen, öffentliche IPv4 zuweisen.
+   Meldet Oracle „Out of capacity“, später oder in einer anderen Verfügbarkeitsdomäne erneut versuchen.
+3. Ports freigeben, in **zwei** Schichten:
+   - Oracle-Netz: *Networking → Virtual Cloud Networks → dein VCN → Security Lists → Add Ingress Rules*:
+     Quelle `0.0.0.0/0`, TCP 80 und 443 sowie UDP 443.
+   - Auf dem Server (Oracles Ubuntu-Image blockiert sonst alles außer SSH):
+
+         sudo iptables -I INPUT 5 -p tcp --dport 80 -j ACCEPT
+         sudo iptables -I INPUT 5 -p tcp --dport 443 -j ACCEPT
+         sudo iptables -I INPUT 5 -p udp --dport 443 -j ACCEPT
+         sudo netfilter-persistent save
+
+4. Weiter mit Schritt 2 unten (Adresse wählen). Der Login-Benutzer heißt dort `ubuntu`, nicht `root`:
+   `ssh ubuntu@<IP>`, danach vor den Docker-Befehlen jeweils `sudo` verwenden.
+
+Die Images laufen unverändert auf ARM (Postgres, Temurin, Node und Caddy haben ARM-Varianten); der
+erste Bau auf dem Server testet das. Hinweise:
+
+- Oracle hat die Grenzen am 15.06.2026 ohne Ankündigung halbiert und kann das wiederholen. Deshalb
+  die Sicherungen aus Schritt 8 auch auf den eigenen Rechner kopieren.
+- Bei Ausfall oder Sperrung: dieselbe Anleitung auf einem Hetzner-Server (ca. 7 €/Monat), Dump
+  einspielen, fertig.
+
 ## 2. Adresse wählen
 
 - **Ohne Domain:** `sslip.io` löst jede IP auf. Bei der IP `203.0.113.10`:
