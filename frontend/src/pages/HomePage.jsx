@@ -12,7 +12,7 @@ import { loadProfile } from '../api/profile.js';
 import { loadProgress, loadRecords, loadTrainingCalories } from '../api/plan.js';
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
-import Hint from '../components/Hint.jsx';
+import InfoTip from '../components/InfoTip.jsx';
 import LevelSuggestion from '../components/LevelSuggestion.jsx';
 import {
   nextSession, resultText, shortDate, statusLabel, timing, weekDays, weekStats, weekdayName, weekdayShort,
@@ -191,11 +191,12 @@ function CalorieBars({ days, target, burned = {} }) {
 
 /* ---------- Karten ---------- */
 
-function CardTitle({ icon: Icon, children, action }) {
+function CardTitle({ icon: Icon, children, action, tip }) {
   return (
     <div className="card-title">
       <Icon size={20} aria-hidden="true" className={Icon === Dumbbell ? 'icon-dumbbell' : undefined} />
       <h2>{children}</h2>
+      {tip}
       {action}
     </div>
   );
@@ -434,7 +435,8 @@ function StrengthTrend({ state }) {
   );
   return (
     <section className="dash-card strength-card" aria-labelledby="strength-title">
-      <CardTitle icon={TrendingUp} action={series.length > 0 ? picker : null}><span id="strength-title">{t('strength.title')}</span></CardTitle>
+      <CardTitle icon={TrendingUp} action={series.length > 0 ? picker : null}
+        tip={series.length > 0 ? <InfoTip id="strength" firstOpen>{t('strength.note')}</InfoTip> : null}><span id="strength-title">{t('strength.title')}</span></CardTitle>
       {state.loading && <Empty>{t('common:loading')}</Empty>}
       {!state.loading && state.error && <Empty>{t('strength.error')}</Empty>}
       {state.data && series.length === 0 && (
@@ -450,7 +452,6 @@ function StrengthTrend({ state }) {
           </ul>
         </div>
       )}
-      {series.length > 0 && <Hint className="chart-note">{t('strength.note')}</Hint>}
     </section>
   );
 }
@@ -466,9 +467,12 @@ function CaloriesWeek({ state, today, training }) {
   const burned = Object.fromEntries(burnedList.map(d => [d.date, d.kcal ?? 0]));
   const burnedTotal = burnedList.reduce((sum, d) => sum + (d.kcal ?? 0), 0);
   const eatenTotal = days.filter(d => d.logged).reduce((sum, d) => sum + d.eaten.kcal, 0);
+  const calNote = state.data && logged
+    ? `${target > 0 ? `${t('calories.noteTarget')} ` : ''}${burnKnown ? `${t('calories.noteBurned')} ` : ''}${t('calories.noteEstimate')}`
+    : burnKnown ? t('calories.noteShort') : null;
   return (
     <section className="dash-card calories-card" aria-labelledby="calories-title">
-      <CardTitle icon={Flame}><span id="calories-title">{t('calories.title')}</span></CardTitle>
+      <CardTitle icon={Flame} tip={calNote ? <InfoTip id="calories">{calNote}</InfoTip> : null}><span id="calories-title">{t('calories.title')}</span></CardTitle>
       {state.loading && <Empty>{t('common:loading')}</Empty>}
       {!state.loading && state.error && (
         <Empty>{state.status === 0 ? t('nutrition.unreachable') : t('calories.error')}</Empty>
@@ -491,16 +495,6 @@ function CaloriesWeek({ state, today, training }) {
       )}
       {state.data && !logged && <Empty>{t('calories.logMeals')}</Empty>}
       {state.data && logged && <CalorieBars days={days} target={target} burned={burnKnown ? burned : {}} />}
-      {state.data && logged && (
-        <Hint className="chart-note">
-          {target > 0 && `${t('calories.noteTarget')} `}
-          {burnKnown && `${t('calories.noteBurned')} `}
-          {t('calories.noteEstimate')}
-        </Hint>
-      )}
-      {!(state.data && logged) && burnKnown && (
-        <Hint className="chart-note">{t('calories.noteShort')}</Hint>
-      )}
     </section>
   );
 }
@@ -523,7 +517,7 @@ function MuscleGroups({ plan }) {
   const rows = muscleSets(plan);
   return (
     <section className="dash-card muscles-card" aria-labelledby="muscles-title">
-      <CardTitle icon={BicepsFlexed}><span id="muscles-title">{t('muscles.title')}</span></CardTitle>
+      <CardTitle icon={BicepsFlexed} tip={<InfoTip id="muscles">{t('muscles.note')}</InfoTip>}><span id="muscles-title">{t('muscles.title')}</span></CardTitle>
       <ul className="muscle-list">
         {rows.map(r => (
           <li key={r.key}>
@@ -533,7 +527,6 @@ function MuscleGroups({ plan }) {
           </li>
         ))}
       </ul>
-      <Hint className="chart-note">{t('muscles.note')}</Hint>
     </section>
   );
 }
@@ -545,7 +538,7 @@ function Consistency({ state }) {
   const streak = state.data?.streak ?? 0;
   return (
     <section className="dash-card consistency-card" aria-labelledby="consistency-title">
-      <CardTitle icon={Target}><span id="consistency-title">{t('consistency.title')}</span></CardTitle>
+      <CardTitle icon={Target} tip={state.data ? <InfoTip id="consistency">{t('consistency.chartNote')}</InfoTip> : null}><span id="consistency-title">{t('consistency.title')}</span></CardTitle>
       {state.loading && <Empty>{t('common:loading')}</Empty>}
       {!state.loading && state.error && <Empty>{t('consistency.error')}</Empty>}
       {state.data && (
@@ -567,7 +560,6 @@ function Consistency({ state }) {
           </div>
         </div>
       )}
-      {state.data && <Hint className="chart-note">{t('consistency.chartNote')}</Hint>}
     </section>
   );
 }
