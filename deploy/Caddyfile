@@ -1,0 +1,18 @@
+# Caddy holt und erneuert die HTTPS-Zertifikate selbst (Let's Encrypt, ohne E-Mail).
+
+# App (React-Frontend)
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
+
+# API: /nutrition/* geht an den Ernährungsdienst, alles andere ans Backend
+{$API_DOMAIN} {
+	encode zstd gzip
+	handle /nutrition/* {
+		reverse_proxy nutrition:8081
+	}
+	handle {
+		reverse_proxy backend:8080
+	}
+}

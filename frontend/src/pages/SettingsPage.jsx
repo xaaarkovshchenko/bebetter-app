@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, Download, KeyRound, Languages, Sparkles, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, Bot, Download, KeyRound, Languages, Send, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage, tMessage } from '../i18n/index.js';
 import { LANGUAGES, formatDate } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
-  changePassword, checkPassword, deleteAccount, exportAccount, loadAccount, updateAccount, updateSettings,
+  changePassword, checkPassword, createTelegramLink, deleteAccount, disconnectTelegram, exportAccount, loadAccount,
+  loadTelegram, setTelegramReminder, updateAccount, updateSettings,
 } from '../api/account.js';
 import {
   deleteNutritionData, exportNutrition, giveAiConsent, loadNutritionStatus, withdrawAiConsent,
@@ -106,6 +107,78 @@ function AiConsent() {
         </div>
       ))}
       {status?.consentGiven && <Hint className="chart-note">{t('ai.afterWithdraw')}</Hint>}
+      {error && <p role="alert">{tMessage(error)}</p>}
+    </Section>
+  );
+}
+
+const REMINDER_HOURS = [7, 12, 18, 20];
+const hourLabel = h => `${String(h).padStart(2, '0')}:00`;
+
+// Telegram-Bot verbinden: Einmal-Link öffnen, danach prüft die Seite alle 3 s, ob die Verbindung steht.
+// Ohne eingerichteten Bot auf dem Server (enabled false) bleibt der Bereich unsichtbar.
+function Telegram() {
+  const { authorized } = useAuth();
+  const { t } = useTranslation('settings');
+  const [status, setStatus] = useState(null);
+  const [link, setLink] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    loadTelegram(authorized).then(setStatus).catch(() => setStatus(null));
+  }, []);
+  useEffect(() => {
+    if (!link || status?.connected) return undefined;
+    const timer = setInterval(() => {
+      loadTelegram(authorized).then(s => { setStatus(s); if (s.connected) setLink(null); }).catch(() => {});
+    }, 3000);
+    const stop = setTimeout(() => setLink(null), link.expiresInMinutes * 60000);
+    return () => { clearInterval(timer); clearTimeout(stop); };
+  }, [link, status?.connected]);
+  async function run(call) {
+    setBusy(true); setError('');
+    try { await call(); } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+  if (!status?.enabled) return null;
+  const hours = status.reminderHour == null || REMINDER_HOURS.includes(status.reminderHour)
+    ? REMINDER_HOURS : [...REMINDER_HOURS, status.reminderHour].sort((a, b) => a - b);
+  return (
+    <Section icon={Send} title={t('telegram.title')} className="settings-full">
+      <p className="settings-note">{t('telegram.text')}</p>
+      {status.connected ? (
+        <>
+          <div className="settings-row">
+            <span className="settings-ok">{t('telegram.connectedSince', { date: longDate(status.connectedAt) })}</span>
+            <button type="button" className="btn-secondary" disabled={busy}
+              onClick={() => run(async () => { await disconnectTelegram(authorized); setStatus(await loadTelegram(authorized)); })}>
+              {t('telegram.disconnect')}</button>
+          </div>
+          <p className="dash-muted">{t('telegram.reminder')}</p>
+          <div className="option-chips" role="group" aria-label={t('telegram.reminder')}>
+            {[null, ...hours].map(h => (
+              <button key={h ?? 'off'} type="button" disabled={busy}
+                className={`option-chip${status.reminderHour === h ? ' is-active' : ''}`}
+                aria-pressed={status.reminderHour === h}
+                onClick={() => run(async () => setStatus(await setTelegramReminder(authorized, h)))}>
+                {h == null ? t('telegram.off') : hourLabel(h)}</button>
+            ))}
+          </div>
+        </>
+      ) : link ? (
+        <div className="settings-row">
+          <span className="dash-muted" role="status">{t('telegram.waiting', { minutes: link.expiresInMinutes })}</span>
+          <button type="button" className="btn-primary"
+            onClick={() => window.open(link.url, '_blank', 'noopener,noreferrer')}>{t('telegram.open')}</button>
+        </div>
+      ) : (
+        <div className="settings-row">
+          <span className="dash-muted">@{status.botUsername}</span>
+          <button type="button" className="btn-primary" disabled={busy}
+            onClick={() => run(async () => setLink(await createTelegramLink(authorized)))}>
+            {t('telegram.connect')}</button>
+        </div>
+      )}
+      <Hint className="chart-note">{t('telegram.privacy')}</Hint>
       {error && <p role="alert">{tMessage(error)}</p>}
     </Section>
   );
@@ -304,6 +377,7 @@ export default function SettingsPage() {
           <Language account={account} setAccount={setAccount} />
           <Motion />
           <AiConsent />
+          <Telegram />
           <AccountDetails account={account} setAccount={setAccount} />
           <Password />
           <Export />

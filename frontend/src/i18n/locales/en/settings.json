@@ -21,6 +21,18 @@
     "agree": "I understand and agree",
     "afterWithdraw": "After withdrawing, AI features in Nutrition stop until you agree again. Your diary stays."
   },
+  "telegram": {
+    "title": "Telegram",
+    "text": "Connect the BeBetter bot: it reminds you of your training, shows today's workout and estimates calories from meal photos you send it.",
+    "connect": "Connect Telegram",
+    "open": "Open Telegram",
+    "waiting": "Tap Start in Telegram. This page updates as soon as you are connected. The link is valid for {{minutes}} minutes.",
+    "connectedSince": "Connected since {{date}}",
+    "reminder": "Training reminder on training days",
+    "off": "Off",
+    "disconnect": "Disconnect",
+    "privacy": "Telegram receives the bot's messages (e.g. your exercises) and the photos you send. Meal photos are analysed like in the app, only with your AI consent."
+  },
   "account": {
     "title": "Account",
     "passwordForEmail": "Current password (needed for a new email)"

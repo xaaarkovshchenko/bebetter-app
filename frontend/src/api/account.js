@@ -13,3 +13,10 @@ export const deleteAccount = (authorized, password) =>
 // „Training in numbers“: Kennzahlen seit der Registrierung
 export const loadTrainingSummary = authorized => authorized('/records/summary');
 export const saveConsents = (authorized, body) => authorized('/account/consents', { method: 'POST', body });
+
+// Telegram-Bot: Status, Einmal-Link zum Verbinden, Erinnerungszeit, Trennen
+export const loadTelegram = authorized => authorized('/account/telegram');
+export const createTelegramLink = authorized => authorized('/account/telegram/link', { method: 'POST' });
+export const setTelegramReminder = (authorized, hour) =>
+  authorized('/account/telegram/reminder', { method: 'PUT', body: { hour } });
+export const disconnectTelegram = authorized => authorized('/account/telegram', { method: 'DELETE' });

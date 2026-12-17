@@ -1,0 +1,114 @@
+# Produktionsbetrieb auf einem Server (z. B. Hetzner CX23), Anleitung: docs/HOSTING.md
+# Start (im Ordner deploy/):  docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+#
+# Nur Caddy ist von außen erreichbar (Ports 80/443, HTTPS automatisch über Let's Encrypt).
+# Datenbanken, Backend und Ernährungsdienst hängen nur im internen Docker-Netz.
+name: bebetter
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN fehlt}
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN fehlt}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+      - backend
+      - nutrition
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        VITE_API_URL: https://${API_DOMAIN}
+    restart: unless-stopped
+    mem_limit: 256m
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    mem_limit: 1g
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/bebetter
+      DB_USERNAME: bebetter
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET fehlt}
+      FRONTEND_URL: https://${APP_DOMAIN}
+      # Telegram-Bot (docs/TELEGRAM.md); leer = Bot aus
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_POLLING: ${TELEGRAM_POLLING:-true}
+      NUTRITION_URL: http://nutrition:8081
+      # Admin nur einmal anlegen: in .env setzen, starten, danach wieder entfernen (docs/HOSTING.md)
+      ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nutrition:
+    build: ../nutrition-service
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      NUTRITION_DB_URL: jdbc:postgresql://nutrition-db:5432/bebetter_nutrition
+      NUTRITION_DB_USERNAME: bebetter
+      NUTRITION_DB_PASSWORD: ${NUTRITION_DB_PASSWORD:?NUTRITION_DB_PASSWORD fehlt}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET fehlt}
+      # Interner Weg zum Backend (Profil lesen, Token prüfen), nicht über das Internet
+      BACKEND_URL: http://backend:8080
+      FRONTEND_URL: https://${APP_DOMAIN}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    depends_on:
+      nutrition-db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bebetter
+      POSTGRES_USER: bebetter
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bebetter -d bebetter"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  nutrition-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bebetter_nutrition
+      POSTGRES_USER: bebetter
+      POSTGRES_PASSWORD: ${NUTRITION_DB_PASSWORD:?NUTRITION_DB_PASSWORD fehlt}
+    volumes:
+      - nutrition-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bebetter -d bebetter_nutrition"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  caddy-data:
+  caddy-config:
+  db-data:
+  nutrition-db-data:

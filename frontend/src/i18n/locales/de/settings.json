@@ -21,6 +21,18 @@
     "agree": "Verstanden, ich stimme zu",
     "afterWithdraw": "Nach dem Widerruf sind die KI-Funktionen unter Ernährung aus, bis du wieder zustimmst. Dein Tagebuch bleibt erhalten."
   },
+  "telegram": {
+    "title": "Telegram",
+    "text": "Verbinde den BeBetter-Bot: Er erinnert dich ans Training, zeigt das heutige Training und schätzt Kalorien aus Fotos deiner Mahlzeiten.",
+    "connect": "Mit Telegram verbinden",
+    "open": "Telegram öffnen",
+    "waiting": "Tippe in Telegram auf Starten. Diese Seite aktualisiert sich, sobald du verbunden bist. Der Link gilt {{minutes}} Minuten.",
+    "connectedSince": "Verbunden seit {{date}}",
+    "reminder": "Trainings-Erinnerung an Trainingstagen",
+    "off": "Aus",
+    "disconnect": "Trennen",
+    "privacy": "Telegram erhält die Nachrichten des Bots (z. B. deine Übungen) und die Fotos, die du schickst. Mahlzeitenfotos werden wie in der App ausgewertet, nur mit deiner KI-Einwilligung."
+  },
   "account": {
     "title": "Konto",
     "passwordForEmail": "Aktuelles Passwort (nötig für eine neue E-Mail-Adresse)"

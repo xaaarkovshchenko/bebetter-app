@@ -141,5 +141,9 @@
   "The request is too large.": "Запрос слишком большой.",
   "Please agree to the processing of your health data. Without it, BeBetter cannot create your plan.": "Пожалуйста, дайте согласие на обработку данных о здоровье. Без него BeBetter не сможет составить план.",
   "Please confirm that you are at least 16, accept the terms of use and confirm that you have read the privacy policy.": "Пожалуйста, подтвердите, что вам не меньше 16 лет, примите условия использования и подтвердите, что прочитали политику конфиденциальности.",
-  "Consent saved.": "Согласие сохранено."
+  "Consent saved.": "Согласие сохранено.",
+  "Telegram is not set up on this server.": "Telegram не настроен на этом сервере.",
+  "Please choose an hour from 0 to 23.": "Выбери час от 0 до 23.",
+  "Telegram is not connected.": "Telegram не подключён.",
+  "Telegram disconnected.": "Telegram отключён."
 }

@@ -4,6 +4,10 @@ import { translateExerciseNames } from '../i18n/index.js';
 // KI-Log Nr. 9, 11, 13, 19
 export { ApiError };
 export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+// Ernährungsdienst: lokal und mit Caddy unter derselben Adresse wie die API (/nutrition/*);
+// ohne gemeinsamen Proxy (z. B. Heroku) hat er eine eigene Adresse (VITE_NUTRITION_URL).
+export const NUTRITION_URL = (import.meta.env.VITE_NUTRITION_URL || '').replace(/\/$/, '');
+export const baseUrl = path => (NUTRITION_URL && path.startsWith('/nutrition') ? NUTRITION_URL : API_URL);
 const DEFAULT_TIMEOUT = 8000; // Kontoanfragen: 8 s; Plananfragen übergeben 60 s
 
 export async function request(path, { method = 'GET', body, token, timeout = DEFAULT_TIMEOUT, list = false } = {}) {
@@ -11,7 +15,7 @@ export async function request(path, { method = 'GET', body, token, timeout = DEF
   // FormData (z. B. Foto-Upload) schickt der Browser selbst als multipart, ohne JSON
   const form = typeof FormData !== 'undefined' && body instanceof FormData;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${baseUrl(path)}${path}`, {
       method,
       headers: {
         Accept: 'application/json',

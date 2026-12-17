@@ -1,0 +1,4 @@
+# Heroku-Build im Container-Stack (docs/HOSTING-HEROKU.md): Heroku baut das Dockerfile selbst.
+build:
+  docker:
+    web: Dockerfile

@@ -79,3 +79,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run test:static
+
+  docker:
+    # Prüft, dass die Images für das Hosting bauen (docs/HOSTING.md); nichts wird veröffentlicht
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bebetter-backend backend
+      - run: docker build -t bebetter-nutrition nutrition-service
+      - run: docker build --build-arg VITE_API_URL=https://api.example.org -t bebetter-frontend frontend

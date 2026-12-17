@@ -14,9 +14,14 @@ export function originOf(url) {
   }
 }
 
-/** Content-Security-Policy; apiUrl = VITE_API_URL (leer: Backend lokal auf Port 8080). */
-export function contentSecurityPolicy(apiUrl) {
+/**
+ * Content-Security-Policy; apiUrl = VITE_API_URL (leer: Backend lokal auf Port 8080),
+ * nutritionUrl = VITE_NUTRITION_URL (nur wenn der Ernährungsdienst eine eigene Adresse hat).
+ */
+export function contentSecurityPolicy(apiUrl, nutritionUrl) {
   const api = originOf(apiUrl) || 'http://localhost:8080';
+  const nutrition = originOf(nutritionUrl);
+  const connect = nutrition && nutrition !== api ? `${api} ${nutrition}` : api;
   return [
     "default-src 'self'",
     "script-src 'self'",
@@ -25,7 +30,7 @@ export function contentSecurityPolicy(apiUrl) {
     // Übungs-GIFs, Mahlzeitenfotos und Avatare kommen von verschiedenen HTTPS-Quellen oder als data:/blob:
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' ${api}`,
+    `connect-src 'self' ${connect}`,
     // Admin-Login schickt ein Formular ans Backend (/admin/sso)
     `form-action 'self' ${api}`,
     "frame-ancestors 'none'",
@@ -34,9 +39,9 @@ export function contentSecurityPolicy(apiUrl) {
   ].join('; ');
 }
 
-export function securityHeaders(apiUrl) {
+export function securityHeaders(apiUrl, nutritionUrl) {
   return [
-    { key: 'Content-Security-Policy', value: contentSecurityPolicy(apiUrl) },
+    { key: 'Content-Security-Policy', value: contentSecurityPolicy(apiUrl, nutritionUrl) },
     // Browser nutzen ein Jahr lang nur HTTPS (wirkt erst, wenn die Seite über HTTPS geladen wurde)
     { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
     { key: 'X-Frame-Options', value: 'DENY' },
@@ -47,8 +52,15 @@ export function securityHeaders(apiUrl) {
 }
 
 /** Inhalt von dist/serve.json (Format des Pakets "serve"). */
-export function serveConfig(apiUrl) {
+export function serveConfig(apiUrl, nutritionUrl) {
   return {
-    headers: [{ source: '**', headers: securityHeaders(apiUrl) }],
+    headers: [{ source: '**', headers: securityHeaders(apiUrl, nutritionUrl) }],
   };
+}
+
+
+/** Inhalt von dist/_headers (Format von Cloudflare Pages und Netlify): dieselben Header wie serve.json. */
+export function headersFile(apiUrl, nutritionUrl) {
+  const lines = securityHeaders(apiUrl, nutritionUrl).map(h => `  ${h.key}: ${h.value}`);
+  return `/*\n${lines.join('\n')}\n`;
 }
