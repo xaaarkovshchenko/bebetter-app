@@ -208,6 +208,49 @@ class TelegramIntegrationTest extends Sprint5Support {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void languageFromTelegramThenChosenInBotAppliesToAppAndReminders() throws Exception {
+        connect();
+        // Beim Verbinden: Sprache von Telegram (de) und die Sprachwahl als Tasten
+        var buttons = ArgumentCaptor.forClass(List.class);
+        verify(api).send(eq(CHAT), contains("Sprache: <b>Deutsch</b>"), buttons.capture());
+        var choice = (List<TelegramApi.Button>) buttons.getValue();
+        assertEquals(List.of("lang:en", "lang:de", "lang:ru", "lang:uk"), choice.stream().map(TelegramApi.Button::data).toList());
+        assertEquals(List.of(0, 0, 1, 1), choice.stream().map(TelegramApi.Button::row).toList());
+        assertEquals("✓ Deutsch", choice.get(1).text());
+        call(get("/account"), token, null).andExpect(jsonPath("$.language").doesNotExist());
+
+        // Wahl im Bot gilt im Konto, auch wenn Telegram weiter "de" meldet
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-1", "lang:uk"));
+        assertTrue(lastMessage().contains("українською"), lastMessage());
+        verify(api, atLeastOnce()).sendMenu(eq(CHAT), contains("Меню"), anyList());
+        call(get("/account"), token, null).andExpect(jsonPath("$.language").value("uk"));
+        bot.handle(text("/week"));
+        assertTrue(lastMessage().contains("із 3"), lastMessage());
+        clearInvocations(api);
+        reminders.weeklyReport();
+        verify(api).send(eq(CHAT), argThat(m -> !m.contains("Deine Woche")), anyList());
+
+        // Wahl in den Settings der App gilt sofort auch im Bot
+        call(put("/account/settings"), token, java.util.Map.of("language", "en")).andExpect(status().isOk());
+        bot.handle(text("/week"));
+        assertTrue(lastMessage().contains("of 3"), lastMessage());
+        assertEquals("en", links.byChat(CHAT).orElseThrow().language());
+        bot.handle(text("/language"));
+        assertTrue(lastMessage().contains("Language: <b>English</b>"), lastMessage());
+
+        // unbekannte Wahl wird ignoriert
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-2", "lang:fr"));
+        call(get("/account"), token, null).andExpect(jsonPath("$.language").value("en"));
+    }
+
+    @Test
+    void unknownTelegramLanguageFallsBackToEnglish() {
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "pt-br", "/today", null, null, null));
+        assertTrue(lastMessage().startsWith("Hi!"), lastMessage());
+    }
+
+    @Test
     void groupChatsAreIgnored() {
         bot.handle(new TelegramUpdate(updateId++, -100L, "group", "de", "/today", null, null, null));
         verify(api).send(eq(-100L), contains("privaten Chat"), anyList());

@@ -75,7 +75,10 @@ public class TelegramBot {
     }
 
     public void handle(TelegramUpdate u) {
-        String lang = TelegramTexts.language(u.languageCode());
+        // Sprache: im Konto gewählt (App-Settings oder /language), sonst die Sprache von Telegram, sonst Englisch
+        String telegramLang = TelegramTexts.language(u.languageCode());
+        Optional<TelegramLinks.Link> known = u.privateChat() ? links.byChat(u.chatId()) : Optional.empty();
+        String lang = known.flatMap(l -> links.accountLanguage(l.userId())).orElse(telegramLang);
         if (!u.privateChat()) {
             if (u.text() != null && u.text().startsWith("/")) api.send(u.chatId(), t(lang, "private_only"), List.of());
             return;
@@ -91,18 +94,24 @@ public class TelegramBot {
         String argument = text.contains(" ") ? text.substring(text.indexOf(' ') + 1).trim() : "";
 
         if (command.equals("/start") && !argument.isEmpty()) {
-            Optional<Long> user = links.redeem(argument, u.chatId(), lang);
-            api.send(u.chatId(), user.isPresent()
-                    ? t(lang, "linked", TelegramLinks.DEFAULT_REMINDER_HOUR) : t(lang, "code_invalid"), List.of());
-            if (user.isPresent()) menu(u.chatId(), lang);
+            Optional<Long> user = links.redeem(argument, u.chatId(), telegramLang);
+            if (user.isEmpty()) {
+                api.send(u.chatId(), t(lang, "code_invalid"), List.of());
+                return;
+            }
+            // Beim Verbinden: Sprache des Kontos, sonst die von Telegram; gleich darunter die Sprachwahl
+            String linkedLang = links.accountLanguage(user.get()).orElse(telegramLang);
+            api.send(u.chatId(), t(linkedLang, "linked", TelegramLinks.DEFAULT_REMINDER_HOUR)
+                    + "\n\n" + t(linkedLang, "language_ask", TelegramTexts.NAMES.get(linkedLang)), languageButtons(linkedLang));
+            menu(u.chatId(), linkedLang);
             return;
         }
-        Optional<TelegramLinks.Link> link = links.byChat(u.chatId());
+        Optional<TelegramLinks.Link> link = known;
         if (link.isEmpty()) {
             api.send(u.chatId(), t(lang, "not_linked", appUrl("/profile/settings")), List.of());
             return;
         }
-        links.setLanguage(u.chatId(), lang);
+        links.setLanguage(u.chatId(), telegramLang);
         long userId = link.get().userId();
         if (u.photoFileId() != null) {
             photo(u, userId, lang);
@@ -124,6 +133,7 @@ public class TelegramBot {
                 if (command.equals("/start")) menu(u.chatId(), lang);
             }
             case "/menu" -> menu(u.chatId(), lang);
+            case "/language" -> api.send(u.chatId(), t(lang, "language_ask", TelegramTexts.NAMES.get(lang)), languageButtons(lang));
             case "/photohint" -> api.send(u.chatId(), t(lang, "photo_hint"), List.of());
             default -> api.send(u.chatId(), t(lang, "unknown"), List.of());
         }
@@ -165,6 +175,17 @@ public class TelegramBot {
             MENU_LABELS.put(TelegramTexts.get(l, "kb_photo"), "/photohint");
             MENU_LABELS.put(TelegramTexts.get(l, "kb_help"), "/help");
         }
+    }
+
+    /** Sprachwahl als Tasten, je zwei in einer Zeile, jede Sprache in ihrem eigenen Namen; die aktuelle mit ✓. */
+    private static List<TelegramApi.Button> languageButtons(String current) {
+        List<TelegramApi.Button> buttons = new ArrayList<>();
+        for (int i = 0; i < TelegramTexts.LANGUAGES.size(); i++) {
+            String code = TelegramTexts.LANGUAGES.get(i);
+            String label = (code.equals(current) ? "✓ " : "") + TelegramTexts.NAMES.get(code);
+            buttons.add(new TelegramApi.Button(label, "lang:" + code).inRow(i / 2));
+        }
+        return buttons;
     }
 
     private void menu(long chatId, String lang) {
@@ -294,6 +315,14 @@ public class TelegramBot {
             return;
         }
         switch (parts[0]) {
+            case "lang" -> {
+                String chosen = TelegramTexts.supported(parts[1]);
+                if (chosen == null) return;
+                links.setAccountLanguage(userId, chosen);
+                api.send(u.chatId(), t(chosen, "language_set"), List.of());
+                menu(u.chatId(), chosen);   // Menü-Tasten in der neuen Sprache
+                return;
+            }
             case "cmd" -> {
                 if (parts[1].equals("week")) api.send(u.chatId(), week(userId, lang), openButtons(lang));
                 return;

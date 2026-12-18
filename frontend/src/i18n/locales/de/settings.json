@@ -3,7 +3,7 @@
   "language": {
     "title": "Sprache",
     "text": "Sprache der App. Sie wird in deinem Konto gespeichert und gilt auf allen deinen Geräten.",
-    "fromBrowser": "Noch nicht gewählt: Die App folgt der Sprache deines Browsers."
+    "fromBrowser": "Noch nicht gewählt: Die App folgt der Sprache deines Geräts (oder von Telegram, wenn du sie dort öffnest)."
   },
   "motion": {
     "title": "Animationen",
