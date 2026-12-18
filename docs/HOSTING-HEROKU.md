@@ -44,6 +44,7 @@ Jede Zeile einzeln ausführen (lange, mehrzeilige Befehle werden beim Einfügen 
     heroku config:set -a $API SPRING_PROFILES_ACTIVE=prod
     heroku config:set -a $API SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8
     heroku config:set -a $API JWT_SECRET="$JWT" > /dev/null
+    heroku config:set -a $API GEMINI_API_KEY='<Key>' > /dev/null   # Übungsanleitungen auf DE/RU/UK
 
 **Geheimnisse immer mit `> /dev/null` setzen:** `heroku config:set` gibt den gesetzten Wert sonst im Klartext
 im Terminal aus (und `config:get` ebenso). Ausgaben davon nie teilen. Der Dyno-Typ wird erst nach dem ersten
