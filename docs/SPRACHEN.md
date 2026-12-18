@@ -8,7 +8,11 @@ Die App gibt es auf Englisch (Basis), Deutsch, Russisch und Ukrainisch.
 - Texte: eine JSON-Datei je Sprache und Bereich in `frontend/src/i18n/locales/<sprache>/<bereich>.json`
   (z. B. `de/profile.json`). Fehlt ein Text, erscheint der englische.
 - Sprache wählen: in **Settings → Sprache**. Sie wird im Konto gespeichert (`nutzer_einstellung.sprache`, V18)
-  und gilt auf jedem Gerät. Vor dem Login: Umschalter über dem Formular, sonst die Browsersprache.
+  und gilt auf jedem Gerät und im Telegram-Bot. Vor dem Login: Umschalter über dem Formular; diese Wahl wird nach
+  dem Login ins Konto übernommen.
+- Ohne eigene Wahl (Reihenfolge in `initialLanguage`, `utils/locale.js`): 1. zuletzt gewählte Sprache (localStorage
+  `bebetter.language`), 2. Telegram-Sprache, wenn die Seite über einen Knopf im Bot geöffnet wurde
+  (`#tgWebAppData` in der Adresse, `telegramLanguage`), 3. Sprache des Geräts/Browsers, 4. Englisch.
 - Pluralformen: Englisch/Deutsch `_one`, `_other`; Russisch/Ukrainisch zusätzlich `_few`, `_many`
   (1 тренировка, 2 тренировки, 5 тренировок).
 - Zahlen, Daten und Einheiten: `frontend/src/utils/locale.js` (`formatNumber`, `formatDate`, `unitLabel`),

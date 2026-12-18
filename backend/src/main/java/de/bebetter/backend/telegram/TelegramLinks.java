@@ -27,9 +27,18 @@ public class TelegramLinks {
     public record Link(long userId, long chatId, String language, Integer reminderHour,
                        LocalDate lastReminder, OffsetDateTime connectedAt) {}
 
+    /**
+     * language: die im Konto gewählte Sprache (nutzer_einstellung.sprache, gleich in App und Bot);
+     * ohne Wahl die zuletzt von Telegram gemeldete Sprache des Chats.
+     */
     private static final RowMapper<Link> ROW = (rs, i) -> new Link(rs.getLong("nutzer_id"), rs.getLong("chat_id"),
-            rs.getString("sprache"), (Integer) rs.getObject("erinnerung_stunde", Integer.class),
+            rs.getString("sprache_wirksam"), (Integer) rs.getObject("erinnerung_stunde", Integer.class),
             rs.getObject("letzte_erinnerung", LocalDate.class), rs.getObject("verbunden_am", OffsetDateTime.class));
+
+    private static final String SELECT = """
+            select tv.*, coalesce(ne.sprache, tv.sprache) as sprache_wirksam from telegram_verknuepfung tv
+            left join nutzer_einstellung ne on ne.nutzer_id = tv.nutzer_id
+            """;
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -72,11 +81,11 @@ public class TelegramLinks {
     }
 
     public Optional<Link> byChat(long chatId) {
-        return jdbc.query("select * from telegram_verknuepfung where chat_id = ?", ROW, chatId).stream().findFirst();
+        return jdbc.query(SELECT + "where tv.chat_id = ?", ROW, chatId).stream().findFirst();
     }
 
     public Optional<Link> byUser(long userId) {
-        return jdbc.query("select * from telegram_verknuepfung where nutzer_id = ?", ROW, userId).stream().findFirst();
+        return jdbc.query(SELECT + "where tv.nutzer_id = ?", ROW, userId).stream().findFirst();
     }
 
     /** Trennt die Verknüpfung; liefert den bisherigen Chat (für eine Abschiedsnachricht). */
@@ -97,6 +106,22 @@ public class TelegramLinks {
                 hour, userId) > 0;
     }
 
+    /** Im Konto gewählte Sprache (Settings der App oder /language im Bot); leer, wenn noch keine gewählt. */
+    public Optional<String> accountLanguage(long userId) {
+        return jdbc.queryForList("select sprache from nutzer_einstellung where nutzer_id = ?", String.class, userId)
+                .stream().filter(java.util.Objects::nonNull).findFirst();
+    }
+
+    /** Sprache im Konto speichern: gilt dann für den Bot und für die App auf jedem Gerät. */
+    @Transactional
+    public void setAccountLanguage(long userId, String language) {
+        jdbc.update("insert into nutzer_einstellung (nutzer_id, aktualisiert_am) values (?, ?) on conflict do nothing",
+                userId, now());
+        jdbc.update("update nutzer_einstellung set sprache = ?, aktualisiert_am = ? where nutzer_id = ?",
+                language, now(), userId);
+    }
+
+    /** Von Telegram gemeldete Sprache des Chats (gilt, solange im Konto keine gewählt ist). */
     public void setLanguage(long chatId, String language) {
         jdbc.update("update telegram_verknuepfung set sprache = ? where chat_id = ? and sprache <> ?",
                 language, chatId, language);
@@ -104,15 +129,13 @@ public class TelegramLinks {
 
     /** Verknüpfungen, deren Erinnerung zu dieser Stunde fällig ist und heute noch nicht kam. */
     public List<Link> dueReminders(int hour, LocalDate today) {
-        return jdbc.query("""
-                select * from telegram_verknuepfung
-                where erinnerung_stunde = ? and (letzte_erinnerung is null or letzte_erinnerung < ?)""",
+        return jdbc.query(SELECT + "where tv.erinnerung_stunde = ? and (tv.letzte_erinnerung is null or tv.letzte_erinnerung < ?)",
                 ROW, hour, today);
     }
 
     /** Alle Verknüpfungen, bei denen Erinnerungen nicht ausgeschaltet sind (bekommen auch den Wochenbericht). */
     public List<Link> reportRecipients() {
-        return jdbc.query("select * from telegram_verknuepfung where erinnerung_stunde is not null", ROW);
+        return jdbc.query(SELECT + "where tv.erinnerung_stunde is not null", ROW);
     }
 
     public void markReminded(long userId, LocalDate day) {

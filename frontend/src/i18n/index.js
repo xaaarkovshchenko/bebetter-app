@@ -2,7 +2,7 @@
 // Englisch ist die Basis; fehlt ein Text in einer Sprache, erscheint der englische.
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { LANGUAGE_CODES, pickLanguage, setLanguage } from '../utils/locale.js';
+import { LANGUAGE_CODES, initialLanguage, setLanguage, telegramLanguage } from '../utils/locale.js';
 import en_common from './locales/en/common.json' with { type: 'json' };
 import en_auth from './locales/en/auth.json' with { type: 'json' };
 import en_onboarding from './locales/en/onboarding.json' with { type: 'json' };
@@ -70,10 +70,12 @@ function storedLanguage() {
   try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
 }
 
-// Zuerst die zuletzt gewählte Sprache dieses Browsers, sonst die Browsersprache
-const initial = typeof window === 'undefined' ? 'en' : LANGUAGE_CODES.includes(storedLanguage())
-  ? storedLanguage()
-  : pickLanguage(typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]);
+// Zuerst die selbst gewählte Sprache, sonst die Telegram-Sprache (in Telegram geöffnet), sonst die Gerätesprache
+const initial = typeof window === 'undefined' ? 'en' : initialLanguage({
+  stored: storedLanguage(),
+  telegram: telegramLanguage(window.location?.hash, window.Telegram?.WebApp),
+  device: typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language],
+});
 
 function applied(lng) {
   setLanguage(lng);
@@ -98,6 +100,26 @@ export function changeLanguage(code) {
   if (!LANGUAGE_CODES.includes(code)) return Promise.resolve();
   try { localStorage.setItem(STORAGE_KEY, code); } catch { /* nur für diese Sitzung */ }
   return code === i18n.language ? Promise.resolve() : i18n.changeLanguage(code);
+}
+
+const PENDING_KEY = 'bebetter.language.chosen';
+
+/** Vor dem Login (Login, Registrierung) gewählt: gilt sofort und wird nach dem Login ins Konto übernommen. */
+export function chooseLanguageBeforeLogin(code) {
+  if (!LANGUAGE_CODES.includes(code)) return Promise.resolve();
+  try { localStorage.setItem(PENDING_KEY, code); } catch { /* dann nur auf diesem Gerät */ }
+  return changeLanguage(code);
+}
+
+/** Vor dem Login gewählte Sprache (einmal), danach vergessen. */
+export function takeLanguageChosenBeforeLogin() {
+  try {
+    const code = localStorage.getItem(PENDING_KEY);
+    localStorage.removeItem(PENDING_KEY);
+    return LANGUAGE_CODES.includes(code) ? code : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
