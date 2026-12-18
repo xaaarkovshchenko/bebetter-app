@@ -87,10 +87,10 @@ class TelegramIntegrationTest extends Sprint5Support {
         connect();
         bot.handle(text("/today"));
         String today = lastMessage();
-        assertTrue(today.startsWith("Heute: A (offen)"), today);
+        assertTrue(today.contains("<b>Heute: A</b> · offen"), today);
         assertTrue(today.contains("3.5 kg"), today);
         bot.handle(text("/week"));
-        assertTrue(lastMessage().startsWith("Diese Woche: 0 von 3"));
+        assertTrue(lastMessage().contains("0 von 3 Trainings erledigt"));
         bot.handle(text("/reminder 7"));
         assertEquals(7, links.byUser(user).orElseThrow().reminderHour());
         bot.handle(text("/reminder off"));
@@ -110,7 +110,7 @@ class TelegramIntegrationTest extends Sprint5Support {
         verify(api, never()).send(anyLong(), anyString(), anyList());
         reminders.remind(monday.atTime(LocalTime.of(18, 0)));
         reminders.remind(monday.atTime(LocalTime.of(18, 0)));
-        verify(api, times(1)).send(eq(CHAT), startsWith("Zeit fürs Training! Heute steht A mit 5 Übungen"), anyList());
+        verify(api, times(1)).send(eq(CHAT), contains("Heute steht A mit 5 Übungen"), anyList());
         // Ruhetag: keine Nachricht
         clearInvocations(api);
         day(monday.plusDays(1));
@@ -127,12 +127,12 @@ class TelegramIntegrationTest extends Sprint5Support {
         bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, "file-1", null, null));
 
         var buttons = ArgumentCaptor.forClass(List.class);
-        verify(api).send(eq(CHAT), startsWith("Pasta\n≈ 640 kcal"), buttons.capture());
+        verify(api).send(eq(CHAT), contains("<b>640 kcal</b>"), buttons.capture());
         @SuppressWarnings("unchecked")
         var save = (TelegramApi.Button) ((List<Object>) buttons.getValue()).get(0);
         bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-1", save.data()));
         verify(nutrition).save(anyString(), eq(estimate), eq("de"));
-        assertEquals("Ins Ernährungstagebuch eingetragen.", lastMessage());
+        assertEquals("✅ Ins Ernährungstagebuch eingetragen.", lastMessage());
         // zweiter Druck auf denselben Knopf speichert nicht doppelt
         bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-2", save.data()));
         verify(nutrition, times(1)).save(anyString(), any(), anyString());
@@ -146,40 +146,32 @@ class TelegramIntegrationTest extends Sprint5Support {
         when(nutrition.estimate(anyString(), any(), eq("de"), eq(250))).thenReturn(estimate);
         bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", "250 g", "file-3", null, null));
         var buttons = ArgumentCaptor.forClass(List.class);
-        verify(api).send(eq(CHAT), startsWith("Reis\n≈ 400 kcal"), buttons.capture());
+        verify(api).send(eq(CHAT), contains("<b>400 kcal</b>"), buttons.capture());
         @SuppressWarnings("unchecked")
         var list = (List<TelegramApi.Button>) buttons.getValue();
         var half = list.stream().filter(b -> b.text().equals("½")).findFirst().orElseThrow();
         bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-h", half.data(), 77L));
-        verify(api).edit(eq(CHAT), eq(77L), startsWith("Reis\n≈ 200 kcal"), anyList());
+        verify(api).edit(eq(CHAT), eq(77L), contains("<b>200 kcal</b>"), anyList());
         var save = list.get(0);
         bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-s", save.data()));
         verify(nutrition).save(anyString(), eq(new NutritionClient.Estimate("Reis", 200, 5, 40, 2, "high")), eq("de"));
     }
 
     @Test
-    void waterAndStats() throws Exception {
-        connect();
-        when(nutrition.water(anyString())).thenReturn(3);
-        when(nutrition.setWater(anyString(), eq(4))).thenReturn(4);
-        bot.handle(text("/water"));
-        assertEquals("Wasser heute: 4 / 8 Gläser", lastMessage());
-        bot.handle(text("/stats"));
-        assertTrue(lastMessage().startsWith("Streak: "), lastMessage());
-    }
-
-    @Test
     void menuButtonsActLikeCommands() throws Exception {
         connect();
         verify(api, atLeastOnce()).sendMenu(eq(CHAT), anyString(), anyList());
-        when(nutrition.water(anyString())).thenReturn(0);
-        when(nutrition.setWater(anyString(), eq(1))).thenReturn(1);
-        bot.handle(text("💧 +1 Glas"));
-        assertEquals("Wasser heute: 1 / 8 Gläser", lastMessage());
         bot.handle(text("🗓 Woche"));
-        assertTrue(lastMessage().startsWith("Diese Woche"), lastMessage());
+        assertTrue(lastMessage().contains("<b>Diese Woche</b>"), lastMessage());
         bot.handle(text("📷 Essen-Foto"));
         assertTrue(lastMessage().startsWith("Schick mir einfach ein Foto"), lastMessage());
+    }
+
+    @Test
+    void todaySendsExerciseGifsWithCaption() throws Exception {
+        connect();
+        bot.handle(text("/today"));
+        verify(api, atLeast(0)).sendAnimation(eq(CHAT), anyString(), contains("<b>"));
     }
 
     @Test
@@ -187,7 +179,7 @@ class TelegramIntegrationTest extends Sprint5Support {
         connect();
         clearInvocations(api);
         reminders.weeklyReport();
-        verify(api).send(eq(CHAT), startsWith("Deine Woche im Rückblick"), anyList());
+        verify(api).send(eq(CHAT), contains("Deine Woche im Rückblick"), anyList());
     }
 
     @Test

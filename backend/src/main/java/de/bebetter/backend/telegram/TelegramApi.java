@@ -34,6 +34,9 @@ public interface TelegramApi {
     /** Nachricht mit Menü-Tasten unten im Chat (bleiben stehen); Tippen schickt den Tastentext als Nachricht. */
     void sendMenu(long chatId, String text, List<List<String>> rows);
 
+    /** Schickt ein GIF (Adresse, die Telegram selbst abruft) mit Bildunterschrift. */
+    void sendAnimation(long chatId, String url, String caption);
+
     void answerCallback(String callbackId);
 
     /** Lädt eine Datei (Foto), die ein Nutzer an den Bot geschickt hat. */
