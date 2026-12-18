@@ -86,6 +86,9 @@ public final class TelegramTexts {
                     Map.entry("photo_hint", "Just send me a photo of your meal (tap the paperclip or camera). Add \"250 g\" as caption if you know the amount."),
                     Map.entry("keyboard_on", "The menu is at the bottom now. /menu shows it again."),
                     Map.entry("cmd_menu", "Show the menu buttons"),
+                    Map.entry("btn_grams", "✏️ Enter grams"),
+                    Map.entry("grams_prompt", "Write the amount of this meal in grams, e.g. 250. I will estimate again."),
+                    Map.entry("grams_invalid", "Please send just a number of grams between 1 and 5000, e.g. 250."),
                     Map.entry("cmd_stop", "Disconnect Telegram")),
             "de", Map.ofEntries(
                     Map.entry("not_linked", "Hallo! Ich bin der BeBetter-Bot. Um dein Konto zu verbinden, öffne die App: Profil → Einstellungen → Telegram → Verbinden.\n%s"),
@@ -138,6 +141,9 @@ public final class TelegramTexts {
                     Map.entry("photo_hint", "Schick mir einfach ein Foto deiner Mahlzeit (Büroklammer oder Kamera antippen). Schreib \"250 g\" als Bildunterschrift, wenn du die Menge kennst."),
                     Map.entry("keyboard_on", "Das Menü steht jetzt unten. /menu zeigt es wieder an."),
                     Map.entry("cmd_menu", "Menü-Tasten anzeigen"),
+                    Map.entry("btn_grams", "✏️ Gramm angeben"),
+                    Map.entry("grams_prompt", "Schreib die Menge dieser Mahlzeit in Gramm, z. B. 250. Ich schätze dann neu."),
+                    Map.entry("grams_invalid", "Bitte schick nur eine Zahl in Gramm zwischen 1 und 5000, z. B. 250."),
                     Map.entry("cmd_stop", "Telegram trennen")),
             "ru", Map.ofEntries(
                     Map.entry("not_linked", "Привет! Я бот BeBetter. Чтобы подключить аккаунт, открой приложение: Профиль → Настройки → Telegram → Подключить.\n%s"),
@@ -190,6 +196,9 @@ public final class TelegramTexts {
                     Map.entry("photo_hint", "Просто отправьте фото еды (скрепка или камера). Подпись \"250 g\" задаёт вес."),
                     Map.entry("keyboard_on", "Меню теперь внизу. /menu покажет его снова."),
                     Map.entry("cmd_menu", "Показать кнопки меню"),
+                    Map.entry("btn_grams", "✏️ Указать граммы"),
+                    Map.entry("grams_prompt", "Напишите вес этого блюда в граммах, например 250. Я оценю заново."),
+                    Map.entry("grams_invalid", "Отправьте только число граммов от 1 до 5000, например 250."),
                     Map.entry("cmd_stop", "Отключить Telegram")),
             "uk", Map.ofEntries(
                     Map.entry("not_linked", "Привіт! Я бот BeBetter. Щоб підключити акаунт, відкрий застосунок: Профіль → Налаштування → Telegram → Підключити.\n%s"),
@@ -242,5 +251,8 @@ public final class TelegramTexts {
                     Map.entry("photo_hint", "Просто надішліть фото їжі (скріпка або камера). Підпис \"250 g\" задає вагу."),
                     Map.entry("keyboard_on", "Меню тепер унизу. /menu покаже його знову."),
                     Map.entry("cmd_menu", "Показати кнопки меню"),
+                    Map.entry("btn_grams", "✏️ Вказати грами"),
+                    Map.entry("grams_prompt", "Напишіть вагу цієї страви в грамах, наприклад 250. Я оціню знову."),
+                    Map.entry("grams_invalid", "Надішліть лише число грамів від 1 до 5000, наприклад 250."),
                     Map.entry("cmd_stop", "Відключити Telegram")));
 }

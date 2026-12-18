@@ -168,6 +168,28 @@ class TelegramIntegrationTest extends Sprint5Support {
     }
 
     @Test
+    void gramsButtonReestimatesWithTypedAmount() throws Exception {
+        connect();
+        when(api.download("file-4")).thenReturn(new byte[] {1});
+        var first = new NutritionClient.Estimate("Suppe", 300, 10, 30, 10, "medium");
+        var second = new NutritionClient.Estimate("Suppe", 450, 15, 45, 15, "medium");
+        when(nutrition.estimate(anyString(), any(), eq("de"))).thenReturn(first);
+        when(nutrition.estimate(anyString(), any(), eq("de"), eq(400))).thenReturn(second);
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, "file-4", null, null));
+        var buttons = ArgumentCaptor.forClass(List.class);
+        verify(api).send(eq(CHAT), contains("<b>300 kcal</b>"), buttons.capture());
+        @SuppressWarnings("unchecked")
+        var list = (List<TelegramApi.Button>) buttons.getValue();
+        var grams = list.stream().filter(b -> b.text().contains("Gramm")).findFirst().orElseThrow();
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-g", grams.data()));
+        assertTrue(lastMessage().startsWith("Schreib die Menge"), lastMessage());
+        bot.handle(text("viel"));
+        assertTrue(lastMessage().startsWith("Bitte schick nur eine Zahl"), lastMessage());
+        bot.handle(text("400"));
+        verify(api).send(eq(CHAT), contains("<b>450 kcal</b>"), anyList());
+    }
+
+    @Test
     void todaySendsExerciseGifsWithCaption() throws Exception {
         connect();
         bot.handle(text("/today"));

@@ -15,7 +15,7 @@ Wichtig: Mit demselben Token darf nur **eine** Backend-Instanz laufen.
 | Foto einer Mahlzeit | Kalorien- und Makro-Schätzung über den Ernährungsdienst, Knöpfe „Eintragen“ / „Verwerfen“ |
 | `/stop` | trennt den Chat vom Konto |
 
-**Menü-Tasten unten im Chat** (Heute, Woche, Essen-Foto, Hilfe): erscheinen nach dem Verbinden, bei /start und /menu. Tippen schickt den Tastentext, der Bot behandelt ihn wie den Befehl.
+**Menü-Tasten unten im Chat** (Heute, Woche, Essen-Foto, Hilfe): erscheinen nach dem Verbinden, bei /start und /menu. Tippen schickt den Tastentext, der Bot behandelt ihn wie den Befehl. Jede normale Antwort ohne Inline-Knöpfe trägt die Tasten wieder mit, damit sie nicht verschwinden.
 
 **Knöpfe:** Der Menü-Knopf links neben dem Eingabefeld und „Training öffnen“ unter /today, /week
 und /help öffnen die Website direkt in Telegram (nur wenn `FRONTEND_URL` mit
@@ -26,7 +26,7 @@ außerdem „Diese Woche“. Zu jeder Übung von /today schickt der Bot das GIF 
 **Texte** nutzen Telegram-HTML (fett, kursiv, Symbole); dynamische Inhalte werden mit `esc()` maskiert.
 
 **Foto:** Als Bildunterschrift geht eine Menge („250“ oder „250 g“), die der Ernährungsdienst nutzt.
-Unter dem Ergebnis stellen ½ / 1× / 1½ die Portion um, bevor man „Eintragen“ drückt.
+Unter dem Ergebnis stellen ½ / 1× / 1½ die Portion um, bevor man „Eintragen“ drückt. Passt das nicht, fragt „Gramm angeben“ nach der Menge (nächste Nachricht, z. B. 400) und schätzt das Foto neu.
 
 **Wochenbericht:** Sonntag 19:00 (Europe/Berlin) an alle, deren Erinnerung nicht aus ist: Einheiten dieser
 Woche und Streak (`telegram.report-cron`, `-` schaltet ihn aus).
