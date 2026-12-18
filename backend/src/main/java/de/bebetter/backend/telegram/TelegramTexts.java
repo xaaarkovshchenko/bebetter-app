@@ -99,6 +99,9 @@ public final class TelegramTexts {
                     Map.entry("language_set", "🌐 Done, I'll write to you in English from now on. The app uses this language too."),
                     Map.entry("cmd_language", "Change language"),
                     Map.entry("cmd_menu", "Show the menu buttons"),
+                    Map.entry("btn_grams", "✏️ Enter grams"),
+                    Map.entry("grams_prompt", "Write the amount of this meal in grams, e.g. 250. I will estimate again."),
+                    Map.entry("grams_invalid", "Please send just a number of grams between 1 and 5000, e.g. 250."),
                     Map.entry("cmd_stop", "Disconnect Telegram")),
             "de", Map.ofEntries(
                     Map.entry("not_linked", "Hallo! Ich bin der BeBetter-Bot. Um dein Konto zu verbinden, öffne die App: Profil → Einstellungen → Telegram → Verbinden.\n%s"),
@@ -154,6 +157,9 @@ public final class TelegramTexts {
                     Map.entry("language_set", "🌐 Erledigt, ab jetzt schreibe ich dir auf Deutsch. Die App nutzt diese Sprache auch."),
                     Map.entry("cmd_language", "Sprache ändern"),
                     Map.entry("cmd_menu", "Menü-Tasten anzeigen"),
+                    Map.entry("btn_grams", "✏️ Gramm angeben"),
+                    Map.entry("grams_prompt", "Schreib die Menge dieser Mahlzeit in Gramm, z. B. 250. Ich schätze dann neu."),
+                    Map.entry("grams_invalid", "Bitte schick nur eine Zahl in Gramm zwischen 1 und 5000, z. B. 250."),
                     Map.entry("cmd_stop", "Telegram trennen")),
             "ru", Map.ofEntries(
                     Map.entry("not_linked", "Привет! Я бот BeBetter. Чтобы подключить аккаунт, открой приложение: Профиль → Настройки → Telegram → Подключить.\n%s"),
@@ -209,6 +215,9 @@ public final class TelegramTexts {
                     Map.entry("language_set", "🌐 Готово, теперь я пишу тебе по-русски. Приложение тоже использует этот язык."),
                     Map.entry("cmd_language", "Сменить язык"),
                     Map.entry("cmd_menu", "Показать кнопки меню"),
+                    Map.entry("btn_grams", "✏️ Указать граммы"),
+                    Map.entry("grams_prompt", "Напишите вес этого блюда в граммах, например 250. Я оценю заново."),
+                    Map.entry("grams_invalid", "Отправьте только число граммов от 1 до 5000, например 250."),
                     Map.entry("cmd_stop", "Отключить Telegram")),
             "uk", Map.ofEntries(
                     Map.entry("not_linked", "Привіт! Я бот BeBetter. Щоб підключити акаунт, відкрий застосунок: Профіль → Налаштування → Telegram → Підключити.\n%s"),
@@ -264,5 +273,8 @@ public final class TelegramTexts {
                     Map.entry("language_set", "🌐 Готово, тепер я пишу тобі українською. Застосунок теж використовує цю мову."),
                     Map.entry("cmd_language", "Змінити мову"),
                     Map.entry("cmd_menu", "Показати кнопки меню"),
+                    Map.entry("btn_grams", "✏️ Вказати грами"),
+                    Map.entry("grams_prompt", "Напишіть вагу цієї страви в грамах, наприклад 250. Я оціню знову."),
+                    Map.entry("grams_invalid", "Надішліть лише число грамів від 1 до 5000, наприклад 250."),
                     Map.entry("cmd_stop", "Відключити Telegram")));
 }

@@ -31,6 +31,12 @@ public interface TelegramApi {
     /** Ändert Text und Knöpfe einer früher gesendeten Nachricht. */
     void edit(long chatId, long messageId, String text, List<Button> buttons);
 
+    /**
+     * Merkt sich die Menü-Tasten dieses Chats. Jede normale Antwort ohne Inline-Knöpfe trägt sie dann mit,
+     * damit die Tasten unten im Chat immer wieder erscheinen. Kein Aufruf bei Telegram.
+     */
+    void setMenuRows(long chatId, List<List<String>> rows);
+
     /** Nachricht mit Menü-Tasten unten im Chat (bleiben stehen); Tippen schickt den Tastentext als Nachricht. */
     void sendMenu(long chatId, String text, List<List<String>> rows);
 

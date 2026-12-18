@@ -15,6 +15,7 @@ public class HttpTelegramApi implements TelegramApi {
     /** Telegram-Fotos sind höchstens einige MB; größere Dateien lehnt der Ernährungsdienst ohnehin ab. */
     static final int MAX_DOWNLOAD_BYTES = 7 * 1024 * 1024;
 
+    private final Map<Long, List<List<String>>> menus = new java.util.concurrent.ConcurrentHashMap<>();
     private final RestClient api;
     private final RestClient files;
 
@@ -62,7 +63,18 @@ public class HttpTelegramApi implements TelegramApi {
         body.put("parse_mode", "HTML");
         body.put("link_preview_options", Map.of("is_disabled", true));
         if (!buttons.isEmpty()) body.put("reply_markup", keyboard(buttons));
+        else if (menus.containsKey(chatId)) body.put("reply_markup", menuKeyboard(menus.get(chatId)));
         call("sendMessage", body);
+    }
+
+    @Override
+    public void setMenuRows(long chatId, List<List<String>> rows) {
+        menus.put(chatId, rows);
+    }
+
+    private static Map<String, Object> menuKeyboard(List<List<String>> rows) {
+        return Map.of("keyboard", rows.stream().map(r -> r.stream().map(t -> Map.of("text", t)).toList()).toList(),
+                "resize_keyboard", true, "is_persistent", true);
     }
 
     @Override
@@ -80,9 +92,8 @@ public class HttpTelegramApi implements TelegramApi {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("chat_id", chatId);
         body.put("text", text);
-        body.put("reply_markup", Map.of("keyboard", rows.stream()
-                .map(r -> r.stream().map(t -> Map.of("text", t)).toList()).toList(),
-                "resize_keyboard", true, "is_persistent", true));
+        menus.put(chatId, rows);
+        body.put("reply_markup", menuKeyboard(rows));
         call("sendMessage", body);
     }
 
