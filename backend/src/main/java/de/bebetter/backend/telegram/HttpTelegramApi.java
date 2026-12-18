@@ -42,7 +42,8 @@ public class HttpTelegramApi implements TelegramApi {
             JsonNode chat = callback.path("message").path("chat");
             return new TelegramUpdate(id, chat.path("id").asLong(), chat.path("type").asText(null),
                     callback.path("from").path("language_code").asText(null), null, null,
-                    callback.path("id").asText(null), callback.path("data").asText(null));
+                    callback.path("id").asText(null), callback.path("data").asText(null),
+                    callback.path("message").path("message_id").asLong());
         }
         JsonNode m = u.path("message");
         JsonNode photos = m.path("photo");
@@ -59,11 +60,38 @@ public class HttpTelegramApi implements TelegramApi {
         body.put("chat_id", chatId);
         body.put("text", text);
         body.put("link_preview_options", Map.of("is_disabled", true));
-        if (!buttons.isEmpty()) {
-            body.put("reply_markup", Map.of("inline_keyboard", List.of(buttons.stream()
-                    .map(b -> Map.of("text", b.text(), "callback_data", b.data())).toList())));
-        }
+        if (!buttons.isEmpty()) body.put("reply_markup", keyboard(buttons));
         call("sendMessage", body);
+    }
+
+    @Override
+    public void edit(long chatId, long messageId, String text, List<Button> buttons) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("chat_id", chatId);
+        body.put("message_id", messageId);
+        body.put("text", text);
+        body.put("link_preview_options", Map.of("is_disabled", true));
+        body.put("reply_markup", keyboard(buttons));
+        call("editMessageText", body);
+    }
+
+    /** Inline-Tastatur: Knöpfe mit gleicher row-Zahl stehen nebeneinander. */
+    static Map<String, Object> keyboard(List<Button> buttons) {
+        Map<Integer, List<Map<String, Object>>> rows = new java.util.TreeMap<>();
+        for (Button b : buttons) {
+            Map<String, Object> key = new LinkedHashMap<>();
+            key.put("text", b.text());
+            if (b.webAppUrl() != null) key.put("web_app", Map.of("url", b.webAppUrl()));
+            else key.put("callback_data", b.data());
+            rows.computeIfAbsent(b.row(), r -> new ArrayList<>()).add(key);
+        }
+        return Map.of("inline_keyboard", new ArrayList<>(rows.values()));
+    }
+
+    @Override
+    public void setMenuButton(String text, String url) {
+        call("setChatMenuButton", Map.of("menu_button",
+                Map.of("type", "web_app", "text", text, "web_app", Map.of("url", url))));
     }
 
     @Override

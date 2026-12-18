@@ -139,6 +139,44 @@ class TelegramIntegrationTest extends Sprint5Support {
     }
 
     @Test
+    void photoWithGramsAndPortionButtons() throws Exception {
+        connect();
+        when(api.download("file-3")).thenReturn(new byte[] {1});
+        var estimate = new NutritionClient.Estimate("Reis", 400, 10, 80, 4, "high");
+        when(nutrition.estimate(anyString(), any(), eq("de"), eq(250))).thenReturn(estimate);
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", "250 g", "file-3", null, null));
+        var buttons = ArgumentCaptor.forClass(List.class);
+        verify(api).send(eq(CHAT), startsWith("Reis\n≈ 400 kcal"), buttons.capture());
+        @SuppressWarnings("unchecked")
+        var list = (List<TelegramApi.Button>) buttons.getValue();
+        var half = list.stream().filter(b -> b.text().equals("½")).findFirst().orElseThrow();
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-h", half.data(), 77L));
+        verify(api).edit(eq(CHAT), eq(77L), startsWith("Reis\n≈ 200 kcal"), anyList());
+        var save = list.get(0);
+        bot.handle(new TelegramUpdate(updateId++, CHAT, "private", "de", null, null, "cb-s", save.data()));
+        verify(nutrition).save(anyString(), eq(new NutritionClient.Estimate("Reis", 200, 5, 40, 2, "high")), eq("de"));
+    }
+
+    @Test
+    void waterAndStats() throws Exception {
+        connect();
+        when(nutrition.water(anyString())).thenReturn(3);
+        when(nutrition.setWater(anyString(), eq(4))).thenReturn(4);
+        bot.handle(text("/water"));
+        assertEquals("Wasser heute: 4 / 8 Gläser", lastMessage());
+        bot.handle(text("/stats"));
+        assertTrue(lastMessage().startsWith("Streak: "), lastMessage());
+    }
+
+    @Test
+    void weeklyReportGoesToConnectedChats() throws Exception {
+        connect();
+        clearInvocations(api);
+        reminders.weeklyReport();
+        verify(api).send(eq(CHAT), startsWith("Deine Woche im Rückblick"), anyList());
+    }
+
+    @Test
     void photoErrorFromNutritionServiceIsShown() throws Exception {
         connect();
         when(api.download(anyString())).thenReturn(new byte[] {1});

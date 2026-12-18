@@ -19,6 +19,13 @@ public record TelegramProperties(String botToken, String botUsername, String nut
         return enabled() && !Boolean.FALSE.equals(polling);
     }
 
+    /** Adresse der Website für Telegram-Knöpfe; Telegram verlangt https, sonst null. */
+    public String webAppUrl() {
+        if (appUrl == null) return null;
+        String url = appUrl.trim().replaceAll("/+$", "");
+        return url.startsWith("https://") ? url : null;
+    }
+
     /** Name ohne führendes @. */
     public String username() {
         return botUsername == null ? "" : botUsername.replaceFirst("^@", "");

@@ -13,7 +13,20 @@ Wichtig: Mit demselben Token darf nur **eine** Backend-Instanz laufen.
 | `/week` | Einheiten dieser Woche und wie viele erledigt sind |
 | `/reminder 18`, `/reminder off` | tägliche Erinnerung an Trainingstagen um 18:00 (Standard) bzw. aus |
 | Foto einer Mahlzeit | Kalorien- und Makro-Schätzung über den Ernährungsdienst, Knöpfe „Eintragen“ / „Verwerfen“ |
+| `/water` oder Taste „+1 Glas“ | trägt ein Glas Wasser ein (Rückgängig-Taste dabei) |
+| `/stats` | Streak (Wochen in Folge) und Einheiten dieser Woche |
 | `/stop` | trennt den Chat vom Konto |
+
+**Knöpfe:** Der Menü-Knopf links neben dem Eingabefeld und „Training öffnen“ unter /today, /week, /stats
+und /help öffnen die Website direkt in Telegram (nur wenn `FRONTEND_URL` mit
+`https://` beginnt; Telegram verlangt https). Man meldet sich dort einmal normal an. Unter /today stehen
+außerdem „Diese Woche“ und „+1 Glas“.
+
+**Foto:** Als Bildunterschrift geht eine Menge („250“ oder „250 g“), die der Ernährungsdienst nutzt.
+Unter dem Ergebnis stellen ½ / 1× / 1½ die Portion um, bevor man „Eintragen“ drückt.
+
+**Wochenbericht:** Sonntag 19:00 (Europe/Berlin) an alle, deren Erinnerung nicht aus ist: Einheiten dieser
+Woche und Streak (`telegram.report-cron`, `-` schaltet ihn aus).
 
 Texte in EN, DE, RU, UK (nach der Telegram-Sprache des Nutzers), siehe `TelegramTexts`.
 Nur private Chats; in Gruppen antwortet der Bot nicht.

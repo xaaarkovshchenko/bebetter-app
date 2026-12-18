@@ -34,6 +34,19 @@ public class TelegramReminderJob {
         if (props.enabled()) remind(LocalDateTime.now(clock));
     }
 
+    /** Sonntag 19:00 (Europe/Berlin): Wochenbericht an alle mit eingeschalteter Erinnerung. */
+    @Scheduled(cron = "${telegram.report-cron:0 0 19 * * SUN}", zone = "Europe/Berlin")
+    public void weeklyReport() {
+        if (!props.enabled()) return;
+        for (TelegramLinks.Link link : links.reportRecipients()) {
+            try {
+                api.send(link.chatId(), bot.weeklyReport(link.userId(), link.language()), List.of());
+            } catch (RuntimeException e) {
+                TelegramBot.logFailure("weekly report", e, props.botToken());
+            }
+        }
+    }
+
     public void remind(LocalDateTime now) {
         for (TelegramLinks.Link link : links.dueReminders(now.getHour(), now.toLocalDate())) {
             links.markReminded(link.userId(), now.toLocalDate());

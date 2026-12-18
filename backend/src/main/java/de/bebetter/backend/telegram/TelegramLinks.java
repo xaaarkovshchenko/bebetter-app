@@ -110,6 +110,11 @@ public class TelegramLinks {
                 ROW, hour, today);
     }
 
+    /** Alle Verknüpfungen, bei denen Erinnerungen nicht ausgeschaltet sind (bekommen auch den Wochenbericht). */
+    public List<Link> reportRecipients() {
+        return jdbc.query("select * from telegram_verknuepfung where erinnerung_stunde is not null", ROW);
+    }
+
     public void markReminded(long userId, LocalDate day) {
         jdbc.update("update telegram_verknuepfung set letzte_erinnerung = ? where nutzer_id = ?", day, userId);
     }
