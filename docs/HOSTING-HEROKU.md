@@ -4,7 +4,7 @@ Aufteilung mit den geringsten Kosten:
 
 | Teil | Wo | Kosten/Monat |
 |---|---|---|
-| Frontend (React, statische Dateien) | Cloudflare Pages Free | 0 $ |
+| Frontend (React, statische Dateien) | Cloudflare (Workers Static Assets) Free | 0 $ |
 | Backend + Telegram-Bot | Heroku, 1 × Basic-Dyno (immer an) | 7 $ |
 | Ernährungsdienst | Heroku, 1 × Basic-Dyno | 7 $ |
 | Datenbank | 1 × Heroku Postgres Essential-0, von beiden Apps geteilt | 5 $ |
@@ -33,49 +33,62 @@ Geheimnis erzeugen: `openssl rand -base64 48 | tr -d '/+='` (ein Wert, in beiden
 
 ## 1. Backend-App mit Datenbank
 
-    heroku create bebetter-api-XYZ --region eu --stack container
-    heroku ps:type web=basic -a bebetter-api-XYZ
-    heroku addons:create heroku-postgresql:essential-0 -a bebetter-api-XYZ
-    heroku config:set -a bebetter-api-XYZ \
-      SPRING_PROFILES_ACTIVE=prod \
-      JWT_SECRET='<Geheimnis>' \
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8
+Jede Zeile einzeln ausführen (lange, mehrzeilige Befehle werden beim Einfügen im Terminal gern getrennt).
+
+    export API=bebetter-api-XYZ
+    export FOOD=bebetter-food-XYZ
+    export JWT=$(openssl rand -base64 48 | tr -d '/+=')
+
+    heroku create $API --region eu --stack container
+    heroku addons:create heroku-postgresql:essential-0 -a $API
+    heroku config:set -a $API SPRING_PROFILES_ACTIVE=prod
+    heroku config:set -a $API SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8
+    heroku config:set -a $API JWT_SECRET="$JWT" > /dev/null
+
+**Geheimnisse immer mit `> /dev/null` setzen:** `heroku config:set` gibt den gesetzten Wert sonst im Klartext
+im Terminal aus (und `config:get` ebenso). Ausgaben davon nie teilen. Der Dyno-Typ wird erst nach dem ersten
+Deploy gesetzt (Schritt 4), vorher gibt es noch keinen Web-Prozess.
 
 ## 2. Ernährungsdienst-App, gleiche Datenbank
 
-    heroku create bebetter-food-XYZ --region eu --stack container
-    heroku ps:type web=basic -a bebetter-food-XYZ
-    heroku addons -a bebetter-api-XYZ          # Name der Datenbank notieren, z. B. postgresql-curved-12345
-    heroku addons:attach postgresql-curved-12345 -a bebetter-food-XYZ --as DATABASE
-    heroku config:set -a bebetter-food-XYZ \
-      SPRING_PROFILES_ACTIVE=prod \
-      NUTRITION_DB_SCHEMA=nutrition \
-      JWT_SECRET='<dasselbe Geheimnis>' \
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8 \
-      BACKEND_URL=https://bebetter-api-XYZ-<hash>.herokuapp.com \
-      GEMINI_API_KEY='<Key>'
+    heroku addons -a $API          # Name der Datenbank notieren, z. B. postgresql-curved-12345
+    heroku create $FOOD --region eu --stack container
+    heroku addons:attach postgresql-curved-12345 -a $FOOD --as DATABASE
+    heroku config:set -a $FOOD SPRING_PROFILES_ACTIVE=prod
+    heroku config:set -a $FOOD NUTRITION_DB_SCHEMA=nutrition
+    heroku config:set -a $FOOD SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=8
+    heroku config:set -a $FOOD JWT_SECRET="$JWT" > /dev/null
+    heroku config:set -a $FOOD BACKEND_URL=https://<Backend-Adresse>
+    heroku config:set -a $FOOD GEMINI_API_KEY='<Key>' > /dev/null
+    heroku config:set -a $API NUTRITION_URL=https://<Ernährungsdienst-Adresse>
 
-Die genaue Adresse jeder App zeigt `heroku apps:info -a <name>` unter „Web URL“.
+Die genaue Adresse jeder App zeigt `heroku apps:info -a <name>` unter „Web URL“ (oder die Zeile nach
+`heroku create`).
 
-## 3. Frontend bei Cloudflare Pages
+## 3. Frontend bei Cloudflare
 
-1. https://dash.cloudflare.com → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* →
-   Repository `bebetter-app`.
+Cloudflare baut das Frontend aus dem GitHub-Repository und liefert `frontend/dist` aus
+(`frontend/wrangler.jsonc`: Workers Static Assets, kostenlos).
+
+1. https://dash.cloudflare.com → *Workers & Pages* → *Create* → *Import a repository* (bzw. *Connect to Git*)
+   → Repository `bebetter-app`. Der Projektname muss `bebetter-app` sein (steht in `wrangler.jsonc`).
 2. Einstellungen:
    - Production branch: `main`
-   - Root directory: `frontend`
+   - **Root directory: `frontend`** (nicht `/`)
    - Build command: `npm ci && npm run build`
-   - Build output directory: `dist`
-   - Environment variables: `NODE_VERSION=22`,
-     `VITE_API_URL=https://<Backend-Adresse>`, `VITE_NUTRITION_URL=https://<Ernährungsdienst-Adresse>`
-     (beide ohne `/` am Ende).
-3. Deploy. Die Adresse ist `https://<projekt>.pages.dev`. Der Build schreibt automatisch eine
+   - Deploy command: `npx wrangler deploy`
+3. **Build variables** (nicht Runtime-Variablen), ohne `/` am Ende:
+   - `NODE_VERSION` = `22`
+   - `VITE_API_URL` = `https://<Backend-Adresse>`
+   - `VITE_NUTRITION_URL` = `https://<Ernährungsdienst-Adresse>`
+4. Deploy. Die Adresse ist `https://bebetter-app.<konto>.workers.dev`. Der Build schreibt automatisch eine
    `_headers`-Datei mit der Content-Security-Policy; unbekannte Pfade liefern `index.html` (SPA).
+   Variablen später ändern: *Settings → Build → Variables*, danach neu bauen lassen (sie werden fest eingebaut).
 
 Danach in beiden Heroku-Apps die Adresse der App eintragen (CORS) und neu starten:
 
-    heroku config:set -a bebetter-api-XYZ  FRONTEND_URL=https://<projekt>.pages.dev
-    heroku config:set -a bebetter-food-XYZ FRONTEND_URL=https://<projekt>.pages.dev
+    heroku config:set -a bebetter-api-XYZ  FRONTEND_URL=https://<Frontend-Adresse>
+    heroku config:set -a bebetter-food-XYZ FRONTEND_URL=https://<Frontend-Adresse>
 
 ## 4. Deployen (Backend und Ernährungsdienst)
 
@@ -89,6 +102,8 @@ Unterordner hochgeladen. Im Repository-Hauptordner, auf `main` (nach dem Merge):
     git push heroku-food "$(git subtree split --prefix nutrition-service main)":refs/heads/main --force
     heroku ps:scale web=1 -a bebetter-api-XYZ
     heroku ps:scale web=1 -a bebetter-food-XYZ
+    heroku ps:type web=basic -a bebetter-api-XYZ
+    heroku ps:type web=basic -a bebetter-food-XYZ
     heroku logs --tail -a bebetter-api-XYZ
 
 (`--force` betrifft nur das Heroku-Remote, nicht GitHub.) Prüfen:
@@ -100,9 +115,9 @@ Weitere Updates: dieselben zwei `git push`-Zeilen.
 
 ## 5. Admin, Telegram
 
-- Admin einmalig anlegen: `heroku config:set -a bebetter-api-XYZ ADMIN_BOOTSTRAP_ENABLED=true ADMIN_NAME=… ADMIN_EMAIL=… ADMIN_PASSWORD=…`,
+- Admin einmalig anlegen: `heroku config:set -a bebetter-api-XYZ ADMIN_BOOTSTRAP_ENABLED=true ADMIN_NAME=… ADMIN_EMAIL=… ADMIN_PASSWORD=… > /dev/null`,
   warten bis die App neu gestartet ist, dann `heroku config:unset -a bebetter-api-XYZ ADMIN_BOOTSTRAP_ENABLED ADMIN_NAME ADMIN_EMAIL ADMIN_PASSWORD`.
-- Telegram (docs/TELEGRAM.md): `heroku config:set -a bebetter-api-XYZ TELEGRAM_BOT_TOKEN=… TELEGRAM_BOT_USERNAME=… NUTRITION_URL=https://<Ernährungsdienst-Adresse>`.
+- Telegram (docs/TELEGRAM.md): `heroku config:set -a bebetter-api-XYZ TELEGRAM_BOT_TOKEN=… TELEGRAM_BOT_USERNAME=… > /dev/null`.
   Nur das Backend darf den Bot-Token haben, und es darf nur eine Instanz laufen (`web=1`).
   Heroku startet Dynos täglich neu; Telegram liefert dabei nicht abgeholte Nachrichten nach. Fällt ein
   Neustart genau auf eine volle Stunde, kann eine Erinnerung ausfallen.
