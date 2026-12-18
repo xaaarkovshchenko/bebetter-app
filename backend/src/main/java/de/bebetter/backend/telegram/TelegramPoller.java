@@ -73,6 +73,14 @@ public class TelegramPoller implements SmartLifecycle {
         } catch (RuntimeException e) {
             TelegramBot.logFailure("setMyCommands", e, props.botToken());
         }
+        String url = props.webAppUrl();
+        if (url != null) {
+            try {
+                api.setMenuButton("BeBetter", url);
+            } catch (RuntimeException e) {
+                TelegramBot.logFailure("setChatMenuButton", e, props.botToken());
+            }
+        }
     }
 
     private static void sleep(long millis) {

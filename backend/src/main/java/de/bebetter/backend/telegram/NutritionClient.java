@@ -40,6 +40,11 @@ public class NutritionClient {
     }
 
     public Estimate estimate(String token, byte[] photo, String language) {
+        return estimate(token, photo, language, null);
+    }
+
+    /** grams: Menge der Mahlzeit, wenn der Nutzer sie angegeben hat (sonst null). */
+    public Estimate estimate(String token, byte[] photo, String language, Integer grams) {
         var form = new LinkedMultiValueMap<String, Object>();
         form.add("image", new ByteArrayResource(photo) {
             @Override
@@ -47,7 +52,7 @@ public class NutritionClient {
                 return "telegram.jpg";
             }
         });
-        JsonNode body = call(() -> client.post().uri("/nutrition/photo")
+        JsonNode body = call(() -> client.post().uri(grams == null ? "/nutrition/photo" : "/nutrition/photo?grams=" + grams)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .header(HttpHeaders.ACCEPT_LANGUAGE, language)
                 .contentType(MediaType.MULTIPART_FORM_DATA).body(form)
@@ -71,6 +76,21 @@ public class NutritionClient {
                 .header(HttpHeaders.ACCEPT_LANGUAGE, language)
                 .contentType(MediaType.APPLICATION_JSON).body(entry)
                 .retrieve().body(JsonNode.class));
+    }
+
+    /** Gläser Wasser heute. */
+    public int water(String token) {
+        JsonNode body = call(() -> client.get().uri("/nutrition/today")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token).retrieve().body(JsonNode.class));
+        return body.path("water").asInt(0);
+    }
+
+    public int setWater(String token, int glasses) {
+        JsonNode body = call(() -> client.put().uri("/nutrition/water")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of("glasses", glasses))
+                .retrieve().body(JsonNode.class));
+        return body.path("glasses").asInt(glasses);
     }
 
     private static JsonNode call(java.util.function.Supplier<JsonNode> request) {

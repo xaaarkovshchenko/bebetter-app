@@ -4,6 +4,7 @@ import de.bebetter.backend.dto.PlanResponse;
 import de.bebetter.backend.repository.UserRepository;
 import de.bebetter.backend.security.TokenService;
 import de.bebetter.backend.service.PlanService;
+import de.bebetter.backend.service.RecordService;
 import de.bebetter.backend.web.ApiException;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -11,6 +12,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -33,11 +35,25 @@ public class TelegramBot {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
 
     /** Foto-Schätzung, die auf "Eintragen" oder "Verwerfen" wartet. */
-    record Pending(long chatId, long userId, NutritionClient.Estimate estimate, Instant expires) {}
+    record Pending(long chatId, long userId, NutritionClient.Estimate base, double factor, Instant expires) {
+        NutritionClient.Estimate estimate() {
+            return factor == 1.0 ? base : new NutritionClient.Estimate(base.dish(), scale(base.kcal(), factor),
+                    scale(base.protein(), factor), scale(base.carbs(), factor), scale(base.fat(), factor), base.confidence());
+        }
+
+        private static int scale(int value, double factor) {
+            return (int) Math.round(value * factor);
+        }
+    }
+
+    private static final double[] PORTIONS = {0.5, 1.0, 1.5};
+    private static final int WATER_GOAL = 8;
+    private static final int WATER_MAX = 30;
 
     private final TelegramApi api;
     private final TelegramLinks links;
     private final PlanService plans;
+    private final RecordService records;
     private final UserRepository users;
     private final TokenService tokens;
     private final NutritionClient nutrition;
@@ -46,11 +62,12 @@ public class TelegramBot {
     private final Map<String, Pending> pending = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
 
-    public TelegramBot(TelegramApi api, TelegramLinks links, PlanService plans, UserRepository users,
+    public TelegramBot(TelegramApi api, TelegramLinks links, PlanService plans, RecordService records, UserRepository users,
                        TokenService tokens, NutritionClient nutrition, TelegramProperties props, Clock clock) {
         this.api = api;
         this.links = links;
         this.plans = plans;
+        this.records = records;
         this.users = users;
         this.tokens = tokens;
         this.nutrition = nutrition;
@@ -91,14 +108,16 @@ public class TelegramBot {
             return;
         }
         switch (command) {
-            case "/today" -> api.send(u.chatId(), today(userId, lang), List.of());
-            case "/week" -> api.send(u.chatId(), week(userId, lang), List.of());
+            case "/today" -> api.send(u.chatId(), today(userId, lang), todayButtons(lang));
+            case "/week" -> api.send(u.chatId(), week(userId, lang), openButtons(lang));
+            case "/water" -> water(u.chatId(), userId, lang, 1);
+            case "/stats" -> api.send(u.chatId(), stats(userId, lang), openButtons(lang));
             case "/reminder" -> api.send(u.chatId(), reminder(userId, argument, lang), List.of());
             case "/stop" -> {
                 links.unlinkChat(u.chatId());
                 api.send(u.chatId(), t(lang, "stopped"), List.of());
             }
-            case "/start", "/help" -> api.send(u.chatId(), t(lang, "help"), List.of());
+            case "/start", "/help" -> api.send(u.chatId(), t(lang, "help") + "\n\n" + t(lang, "help_more"), openButtons(lang));
             default -> api.send(u.chatId(), t(lang, "unknown"), List.of());
         }
     }
@@ -111,6 +130,49 @@ public class TelegramBot {
         PlanResponse.Session s = session.get();
         String exercises = s.exercises().stream().map(TelegramBot::exerciseLine).collect(Collectors.joining("\n"));
         return t(lang, "today", s.label(), t(lang, "status_" + s.status()), exercises, appUrl("/training"));
+    }
+
+    /** Knöpfe unter dem heutigen Training: Website in Telegram öffnen, Woche, Wasser. */
+    private List<TelegramApi.Button> todayButtons(String lang) {
+        List<TelegramApi.Button> buttons = new ArrayList<>(openButtons(lang));
+        buttons.add(new TelegramApi.Button(t(lang, "btn_week"), "cmd:week").inRow(1));
+        buttons.add(new TelegramApi.Button(t(lang, "btn_water"), "water:add").inRow(1));
+        return buttons;
+    }
+
+    private List<TelegramApi.Button> openButtons(String lang) {
+        String url = props.webAppUrl();
+        return url == null ? List.of() : List.of(TelegramApi.Button.webApp(t(lang, "btn_open"), url + "/training", 0));
+    }
+
+    private void water(long chatId, long userId, String lang, int change) {
+        var user = users.findById(userId);
+        if (user.isEmpty()) return;
+        try {
+            String token = tokens.create(user.get());
+            int glasses = Math.max(0, Math.min(WATER_MAX, nutrition.water(token) + change));
+            glasses = nutrition.setWater(token, glasses);
+            api.send(chatId, t(lang, "water_status", glasses, WATER_GOAL),
+                    List.of(new TelegramApi.Button(t(lang, "btn_water"), "water:add"),
+                            new TelegramApi.Button(t(lang, "btn_water_undo"), "water:undo")));
+        } catch (NutritionClient.NutritionException e) {
+            api.send(chatId, t(lang, "photo_error", e.getMessage()), List.of());
+        }
+    }
+
+    /** Streak, Trainings dieser Woche. */
+    String stats(long userId, String lang) {
+        int streak = records.progress(userId, 4).streak();
+        String week = plan(userId).map(p -> {
+            long done = p.sessions().stream().filter(s -> "DONE".equals(s.status())).count();
+            return t(lang, "stats_week", done, p.sessions().size());
+        }).orElse(t(lang, "stats_no_plan"));
+        return t(lang, "stats", streak, week);
+    }
+
+    /** Wochenbericht (Sonntag): erledigte Einheiten und Streak. */
+    public String weeklyReport(long userId, String lang) {
+        return t(lang, "report", stats(userId, lang));
     }
 
     String week(long userId, String lang) {
@@ -157,22 +219,84 @@ public class TelegramBot {
         api.send(u.chatId(), t(lang, "photo_wait"), List.of());
         try {
             byte[] bytes = api.download(u.photoFileId());
-            NutritionClient.Estimate e = nutrition.estimate(tokens.create(user.get()), bytes, lang);
+            Integer grams = grams(u.text());
+            NutritionClient.Estimate e = grams == null ? nutrition.estimate(tokens.create(user.get()), bytes, lang)
+                    : nutrition.estimate(tokens.create(user.get()), bytes, lang, grams);
             String id = newPendingId();
             pending.values().removeIf(p -> p.expires().isBefore(Instant.now(clock)));
-            pending.put(id, new Pending(u.chatId(), userId, e, Instant.now(clock).plus(PENDING_VALIDITY)));
-            api.send(u.chatId(), t(lang, "photo_result", e.dish(), e.kcal(), e.protein(), e.carbs(), e.fat(),
-                            t(lang, "conf_" + e.confidence())),
-                    List.of(new TelegramApi.Button(t(lang, "btn_save"), "save:" + id),
-                            new TelegramApi.Button(t(lang, "btn_drop"), "drop:" + id)));
+            Pending p = new Pending(u.chatId(), userId, e, 1.0, Instant.now(clock).plus(PENDING_VALIDITY));
+            pending.put(id, p);
+            api.send(u.chatId(), photoText(p, lang), photoButtons(id, 1.0, lang));
         } catch (NutritionClient.NutritionException e) {
             api.send(u.chatId(), t(lang, "photo_error", e.getMessage()), List.of());
         }
     }
 
+    /** Menge aus der Bildunterschrift: "250", "250g", "250 g". Alles andere: keine Angabe. */
+    static Integer grams(String caption) {
+        if (caption == null) return null;
+        var m = java.util.regex.Pattern.compile("^\\s*(\\d{1,4})\\s*(g|gr|gramm|г|гр)?\\s*$",
+                java.util.regex.Pattern.CASE_INSENSITIVE).matcher(caption);
+        if (!m.matches()) return null;
+        int value = Integer.parseInt(m.group(1));
+        return value >= 1 && value <= 5000 ? value : null;
+    }
+
+    private String photoText(Pending p, String lang) {
+        var e = p.estimate();
+        return t(lang, "photo_result", e.dish(), e.kcal(), e.protein(), e.carbs(), e.fat(), t(lang, "conf_" + e.confidence()));
+    }
+
+    private List<TelegramApi.Button> photoButtons(String id, double factor, String lang) {
+        List<TelegramApi.Button> buttons = new ArrayList<>();
+        buttons.add(new TelegramApi.Button(t(lang, "btn_save"), "save:" + id));
+        buttons.add(new TelegramApi.Button(t(lang, "btn_drop"), "drop:" + id));
+        for (double portion : PORTIONS) {
+            String label = portion == 0.5 ? "½" : portion == 1.0 ? "1×" : "1½";
+            buttons.add(new TelegramApi.Button(portion == factor ? "• " + label : label,
+                    "scale:" + id + ":" + portion).inRow(1));
+        }
+        return buttons;
+    }
+
     private void callback(TelegramUpdate u, String lang) {
-        String[] parts = u.callbackData().split(":", 2);
-        if (parts.length != 2) return;
+        String[] parts = u.callbackData().split(":", 3);
+        if (parts.length < 2) return;
+        long userId = links.byChat(u.chatId()).map(TelegramLinks.Link::userId).orElse(-1L);
+        if (userId < 0) {
+            api.send(u.chatId(), t(lang, "expired"), List.of());
+            return;
+        }
+        switch (parts[0]) {
+            case "water" -> {
+                water(u.chatId(), userId, lang, parts[1].equals("undo") ? -1 : 1);
+                return;
+            }
+            case "cmd" -> {
+                if (parts[1].equals("week")) api.send(u.chatId(), week(userId, lang), openButtons(lang));
+                return;
+            }
+            case "scale" -> {
+                Pending p = pending.get(parts[1]);
+                if (p == null || p.chatId() != u.chatId() || p.expires().isBefore(Instant.now(clock)) || parts.length < 3) {
+                    api.send(u.chatId(), t(lang, "expired"), List.of());
+                    return;
+                }
+                double factor;
+                try {
+                    factor = Double.parseDouble(parts[2]);
+                } catch (NumberFormatException e) {
+                    return;
+                }
+                if (java.util.Arrays.stream(PORTIONS).noneMatch(x -> x == factor)) return;
+                Pending scaled = new Pending(p.chatId(), p.userId(), p.base(), factor, p.expires());
+                pending.put(parts[1], scaled);
+                if (u.messageId() != 0)
+                    api.edit(u.chatId(), u.messageId(), photoText(scaled, lang), photoButtons(parts[1], factor, lang));
+                return;
+            }
+            default -> { }
+        }
         Pending p = pending.remove(parts[1]);
         if (p == null || p.chatId() != u.chatId() || p.expires().isBefore(Instant.now(clock))) {
             api.send(u.chatId(), t(lang, "expired"), List.of());
