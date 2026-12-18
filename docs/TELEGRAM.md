@@ -13,6 +13,7 @@ Wichtig: Mit demselben Token darf nur **eine** Backend-Instanz laufen.
 | `/week` | Einheiten dieser Woche und wie viele erledigt sind |
 | `/reminder 18`, `/reminder off` | tägliche Erinnerung an Trainingstagen um 18:00 (Standard) bzw. aus |
 | Foto einer Mahlzeit | Kalorien- und Makro-Schätzung über den Ernährungsdienst, Knöpfe „Eintragen“ / „Verwerfen“ |
+| `/language` | Sprachwahl als Tasten (EN/DE/RU/UK), gilt auch für die App |
 | `/stop` | trennt den Chat vom Konto |
 
 **Menü-Tasten unten im Chat** (Heute, Woche, Essen-Foto, Hilfe): erscheinen nach dem Verbinden, bei /start und /menu. Tippen schickt den Tastentext, der Bot behandelt ihn wie den Befehl. Jede normale Antwort ohne Inline-Knöpfe trägt die Tasten wieder mit, damit sie nicht verschwinden.
@@ -31,7 +32,11 @@ Unter dem Ergebnis stellen ½ / 1× / 1½ die Portion um, bevor man „Eintragen
 **Wochenbericht:** Sonntag 19:00 (Europe/Berlin) an alle, deren Erinnerung nicht aus ist: Einheiten dieser
 Woche und Streak (`telegram.report-cron`, `-` schaltet ihn aus).
 
-Texte in EN, DE, RU, UK (nach der Telegram-Sprache des Nutzers), siehe `TelegramTexts`.
+**Sprache:** Texte in EN, DE, RU, UK, siehe `TelegramTexts`. Es gilt die im Konto gewählte Sprache
+(`nutzer_einstellung.sprache`, dieselbe wie in der App); ist keine gewählt, die Sprache von Telegram
+(`language_code`), bei anderen Sprachen Englisch. Beim Verbinden und mit `/language` zeigt der Bot vier Tasten
+zur Sprachwahl; die Wahl wird im Konto gespeichert und gilt dann für alle Nachrichten, Erinnerungen,
+den Wochenbericht und die App. Eine Änderung in den App-Settings gilt sofort auch im Bot.
 Nur private Chats; in Gruppen antwortet der Bot nicht.
 
 ## Verknüpfen

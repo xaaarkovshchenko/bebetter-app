@@ -17,6 +17,15 @@ public final class TelegramTexts {
         return LANGUAGES.contains(base) ? base : "en";
     }
 
+    /** Name jeder Sprache in ihr selbst, für die Sprachwahl-Tasten. */
+    public static final Map<String, String> NAMES = Map.of(
+            "en", "English", "de", "Deutsch", "ru", "Русский", "uk", "Українська");
+
+    /** Sprache aus der App oder dem Bot (en, de, ru, uk); null, wenn keine davon. */
+    public static String supported(String code) {
+        return code != null && LANGUAGES.contains(code) ? code : null;
+    }
+
     public static String get(String language, String key, Object... args) {
         Map<String, String> texts = TEXTS.getOrDefault(language, TEXTS.get("en"));
         String text = texts.getOrDefault(key, TEXTS.get("en").get(key));
@@ -30,6 +39,7 @@ public final class TelegramTexts {
                 new String[] {"week", get(language, "cmd_week")},
                 new String[] {"menu", get(language, "cmd_menu")},
                 new String[] {"reminder", get(language, "cmd_reminder")},
+                new String[] {"language", get(language, "cmd_language")},
                 new String[] {"help", get(language, "cmd_help")},
                 new String[] {"stop", get(language, "cmd_stop")});
     }
@@ -39,7 +49,7 @@ public final class TelegramTexts {
                     Map.entry("not_linked", "Hi! I'm the BeBetter bot. To connect your account, open the app: Profile → Settings → Telegram → Connect.\n%s"),
                     Map.entry("linked", "Done, your BeBetter account is connected. I'll remind you of your training at %d:00 on training days.\n\nSend me a photo of your meal and I'll estimate the calories.\n\n/today – today's training\n/week – this week\n/reminder 7 – reminder at 7:00, /reminder off\n/stop – disconnect"),
                     Map.entry("code_invalid", "This link has expired or was already used. Please create a new one in the app (Settings → Telegram)."),
-                    Map.entry("help", "/today – today's training\n/week – this week\n/reminder 18 – daily reminder at 18:00 (/reminder off)\n/stop – disconnect Telegram\n\nSend a photo of a meal to estimate its calories."),
+                    Map.entry("help", "/today – today's training\n/week – this week\n/reminder 18 – daily reminder at 18:00 (/reminder off)\n/stop – disconnect Telegram\n/language – change language\n\nSend a photo of a meal to estimate its calories."),
                     Map.entry("no_plan", "There is no training plan for this week yet. Open the app to create one:\n%s"),
                     Map.entry("rest_day", "No training today. Enjoy your rest day!"),
                     Map.entry("today", "📅 <b>Today: %s</b> · %s\n\n%s\n\n👉 Enter your sets in the app: %s"),
@@ -85,6 +95,9 @@ public final class TelegramTexts {
                     Map.entry("kb_help", "❓ Help"),
                     Map.entry("photo_hint", "Just send me a photo of your meal (tap the paperclip or camera). Add \"250 g\" as caption if you know the amount."),
                     Map.entry("keyboard_on", "The menu is at the bottom now. /menu shows it again."),
+                    Map.entry("language_ask", "🌐 Language: <b>%s</b>. Tap to change it. It applies to all messages here and in the app."),
+                    Map.entry("language_set", "🌐 Done, I'll write to you in English from now on. The app uses this language too."),
+                    Map.entry("cmd_language", "Change language"),
                     Map.entry("cmd_menu", "Show the menu buttons"),
                     Map.entry("btn_grams", "✏️ Enter grams"),
                     Map.entry("grams_prompt", "Write the amount of this meal in grams, e.g. 250. I will estimate again."),
@@ -94,7 +107,7 @@ public final class TelegramTexts {
                     Map.entry("not_linked", "Hallo! Ich bin der BeBetter-Bot. Um dein Konto zu verbinden, öffne die App: Profil → Einstellungen → Telegram → Verbinden.\n%s"),
                     Map.entry("linked", "Fertig, dein BeBetter-Konto ist verbunden. An Trainingstagen erinnere ich dich um %d:00 Uhr.\n\nSchick mir ein Foto deiner Mahlzeit, dann schätze ich die Kalorien.\n\n/today – heutiges Training\n/week – diese Woche\n/reminder 7 – Erinnerung um 7:00, /reminder off\n/stop – trennen"),
                     Map.entry("code_invalid", "Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte erstelle in der App einen neuen (Einstellungen → Telegram)."),
-                    Map.entry("help", "/today – heutiges Training\n/week – diese Woche\n/reminder 18 – tägliche Erinnerung um 18:00 (/reminder off)\n/stop – Telegram trennen\n\nSchick ein Foto einer Mahlzeit, um die Kalorien zu schätzen."),
+                    Map.entry("help", "/today – heutiges Training\n/week – diese Woche\n/reminder 18 – tägliche Erinnerung um 18:00 (/reminder off)\n/stop – Telegram trennen\n/language – Sprache ändern\n\nSchick ein Foto einer Mahlzeit, um die Kalorien zu schätzen."),
                     Map.entry("no_plan", "Für diese Woche gibt es noch keinen Trainingsplan. Erstelle ihn in der App:\n%s"),
                     Map.entry("rest_day", "Heute ist kein Training. Genieß deinen Ruhetag!"),
                     Map.entry("today", "📅 <b>Heute: %s</b> · %s\n\n%s\n\n👉 Sätze in der App eintragen: %s"),
@@ -140,6 +153,9 @@ public final class TelegramTexts {
                     Map.entry("kb_help", "❓ Hilfe"),
                     Map.entry("photo_hint", "Schick mir einfach ein Foto deiner Mahlzeit (Büroklammer oder Kamera antippen). Schreib \"250 g\" als Bildunterschrift, wenn du die Menge kennst."),
                     Map.entry("keyboard_on", "Das Menü steht jetzt unten. /menu zeigt es wieder an."),
+                    Map.entry("language_ask", "🌐 Sprache: <b>%s</b>. Tippe, um sie zu ändern. Sie gilt für alle Nachrichten hier und in der App."),
+                    Map.entry("language_set", "🌐 Erledigt, ab jetzt schreibe ich dir auf Deutsch. Die App nutzt diese Sprache auch."),
+                    Map.entry("cmd_language", "Sprache ändern"),
                     Map.entry("cmd_menu", "Menü-Tasten anzeigen"),
                     Map.entry("btn_grams", "✏️ Gramm angeben"),
                     Map.entry("grams_prompt", "Schreib die Menge dieser Mahlzeit in Gramm, z. B. 250. Ich schätze dann neu."),
@@ -149,7 +165,7 @@ public final class TelegramTexts {
                     Map.entry("not_linked", "Привет! Я бот BeBetter. Чтобы подключить аккаунт, открой приложение: Профиль → Настройки → Telegram → Подключить.\n%s"),
                     Map.entry("linked", "Готово, твой аккаунт BeBetter подключён. В дни тренировок я напомню тебе в %d:00.\n\nПришли фото еды, и я оценю калории.\n\n/today – тренировка сегодня\n/week – эта неделя\n/reminder 7 – напоминание в 7:00, /reminder off\n/stop – отключить"),
                     Map.entry("code_invalid", "Эта ссылка устарела или уже использована. Создай новую в приложении (Настройки → Telegram)."),
-                    Map.entry("help", "/today – тренировка сегодня\n/week – эта неделя\n/reminder 18 – напоминание в 18:00 (/reminder off)\n/stop – отключить Telegram\n\nПришли фото еды, чтобы оценить калории."),
+                    Map.entry("help", "/today – тренировка сегодня\n/week – эта неделя\n/reminder 18 – напоминание в 18:00 (/reminder off)\n/stop – отключить Telegram\n/language – сменить язык\n\nПришли фото еды, чтобы оценить калории."),
                     Map.entry("no_plan", "На эту неделю ещё нет плана тренировок. Создай его в приложении:\n%s"),
                     Map.entry("rest_day", "Сегодня тренировки нет. Хорошего отдыха!"),
                     Map.entry("today", "📅 <b>Сегодня: %s</b> · %s\n\n%s\n\n👉 Вносите подходы в приложении: %s"),
@@ -195,6 +211,9 @@ public final class TelegramTexts {
                     Map.entry("kb_help", "❓ Помощь"),
                     Map.entry("photo_hint", "Просто отправьте фото еды (скрепка или камера). Подпись \"250 g\" задаёт вес."),
                     Map.entry("keyboard_on", "Меню теперь внизу. /menu покажет его снова."),
+                    Map.entry("language_ask", "🌐 Язык: <b>%s</b>. Нажми, чтобы сменить. Он действует для всех сообщений здесь и в приложении."),
+                    Map.entry("language_set", "🌐 Готово, теперь я пишу тебе по-русски. Приложение тоже использует этот язык."),
+                    Map.entry("cmd_language", "Сменить язык"),
                     Map.entry("cmd_menu", "Показать кнопки меню"),
                     Map.entry("btn_grams", "✏️ Указать граммы"),
                     Map.entry("grams_prompt", "Напишите вес этого блюда в граммах, например 250. Я оценю заново."),
@@ -204,7 +223,7 @@ public final class TelegramTexts {
                     Map.entry("not_linked", "Привіт! Я бот BeBetter. Щоб підключити акаунт, відкрий застосунок: Профіль → Налаштування → Telegram → Підключити.\n%s"),
                     Map.entry("linked", "Готово, твій акаунт BeBetter підключено. У дні тренувань я нагадаю тобі о %d:00.\n\nНадішли фото їжі, і я оціню калорії.\n\n/today – тренування сьогодні\n/week – цей тиждень\n/reminder 7 – нагадування о 7:00, /reminder off\n/stop – відключити"),
                     Map.entry("code_invalid", "Це посилання застаріло або вже використане. Створи нове в застосунку (Налаштування → Telegram)."),
-                    Map.entry("help", "/today – тренування сьогодні\n/week – цей тиждень\n/reminder 18 – нагадування о 18:00 (/reminder off)\n/stop – відключити Telegram\n\nНадішли фото їжі, щоб оцінити калорії."),
+                    Map.entry("help", "/today – тренування сьогодні\n/week – цей тиждень\n/reminder 18 – нагадування о 18:00 (/reminder off)\n/stop – відключити Telegram\n/language – змінити мову\n\nНадішли фото їжі, щоб оцінити калорії."),
                     Map.entry("no_plan", "На цей тиждень ще немає плану тренувань. Створи його в застосунку:\n%s"),
                     Map.entry("rest_day", "Сьогодні тренування немає. Гарного відпочинку!"),
                     Map.entry("today", "📅 <b>Сьогодні: %s</b> · %s\n\n%s\n\n👉 Вносьте підходи в застосунку: %s"),
@@ -250,6 +269,9 @@ public final class TelegramTexts {
                     Map.entry("kb_help", "❓ Допомога"),
                     Map.entry("photo_hint", "Просто надішліть фото їжі (скріпка або камера). Підпис \"250 g\" задає вагу."),
                     Map.entry("keyboard_on", "Меню тепер унизу. /menu покаже його знову."),
+                    Map.entry("language_ask", "🌐 Мова: <b>%s</b>. Натисни, щоб змінити. Вона діє для всіх повідомлень тут і в застосунку."),
+                    Map.entry("language_set", "🌐 Готово, тепер я пишу тобі українською. Застосунок теж використовує цю мову."),
+                    Map.entry("cmd_language", "Змінити мову"),
                     Map.entry("cmd_menu", "Показати кнопки меню"),
                     Map.entry("btn_grams", "✏️ Вказати грами"),
                     Map.entry("grams_prompt", "Напишіть вагу цієї страви в грамах, наприклад 250. Я оціню знову."),

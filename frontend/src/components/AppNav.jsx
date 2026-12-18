@@ -2,9 +2,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Apple, BookOpen, Dumbbell, House, LogOut, Trophy, User } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { changeLanguage } from '../i18n/index.js';
+import { changeLanguage, takeLanguageChosenBeforeLogin } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { loadAccount } from '../api/account.js';
+import { loadAccount, updateSettings } from '../api/account.js';
 import { applyDesign } from '../utils/themes.js';
 import Avatar from './Avatar.jsx';
 
@@ -68,7 +68,11 @@ export default function AppNav() {
         if (!active) return;
         setAvatar({ userId: user.userId, avatarPreset: a.avatarPreset, avatarImage: a.avatarImage });
         if (a.design) applyDesign(a.design);          // gewähltes Design gilt auf jedem Gerät
-        if (a.language) changeLanguage(a.language);   // im Konto gespeicherte Sprache gilt auf jedem Gerät
+        // Vor dem Login gewählte Sprache ist die neueste Wahl: ins Konto übernehmen (gilt dann auch im Telegram-Bot).
+        // Sonst gilt die im Konto gespeicherte Sprache auf jedem Gerät; ohne Wahl bleibt es bei Gerät/Telegram.
+        const chosen = takeLanguageChosenBeforeLogin();
+        if (chosen && chosen !== a.language) updateSettings(authorized, { language: chosen }).catch(() => {});
+        else if (a.language) changeLanguage(a.language);
       })
       .catch(() => {});
     return () => { active = false; };
