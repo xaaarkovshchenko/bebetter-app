@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, Download, Pencil, Sparkles, Trash2 } from 'lucide-react';
 import i18n, { tMessage } from '../../i18n/index.js';
+import { assetUrl } from '../../api/client.js';
 import { deleteLogEntry } from '../../api/nutrition.js';
 import { formatNumber, locale } from '../../utils/locale.js';
 import { SLOT_LABELS } from '../../utils/nutrition.js';
@@ -42,7 +43,7 @@ export default function EntryList({ today, authorized, refresh, readOnly }) {
             <li key={entry.id} className="card diary-entry">
               <button type="button" className="diary-row" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : entry.id)}>
                 <span className="entry-image">
-                  {entry.image ? <img src={entry.image} alt="" loading="lazy" /> : <Icon size={20} aria-hidden="true" />}
+                  {entry.image ? <img src={assetUrl(entry.image)} alt="" loading="lazy" /> : <Icon size={20} aria-hidden="true" />}
                 </span>
                 <strong className="diary-name">{entry.description}</strong>
                 <span className="diary-kcal"><strong>{formatNumber(m.kcal)} {t('common:kcal')}</strong><small>{timeOf(entry.createdAt)}</small></span>
@@ -59,7 +60,7 @@ export default function EntryList({ today, authorized, refresh, readOnly }) {
                   </p>
                   <div className="diary-actions">
                     {entry.image && (
-                      <button type="button" className="btn-secondary" onClick={() => saveImage(entry.image, `bebetter-${fileSlug(entry.description)}.jpg`)}>
+                      <button type="button" className="btn-secondary" onClick={() => saveImage(assetUrl(entry.image), `bebetter-${fileSlug(entry.description)}.jpg`)}>
                         <Download size={16} aria-hidden="true" /> {t('diary.saveImage')}</button>
                     )}
                     {!readOnly && (

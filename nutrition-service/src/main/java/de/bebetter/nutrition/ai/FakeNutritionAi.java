@@ -7,6 +7,11 @@ import de.bebetter.nutrition.domain.Macros;
 import de.bebetter.nutrition.domain.Meal;
 import de.bebetter.nutrition.domain.MealSlot;
 import de.bebetter.nutrition.domain.PhotoEstimate;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -17,6 +22,8 @@ import java.util.Set;
  * KI-Ersatz ohne Internet und ohne Key: feste Rezepte, deren Portionen auf das Kalorienziel
  * jeder Mahlzeit skaliert werden. Beachtet Ernährungsform, Unverträglichkeiten und Abneigungen.
  * Nährwerte je 100 g sind gerundete Durchschnittswerte.
+ * Texte (Gerichte, Zutaten, Zubereitung) kommen in der Sprache der Anfrage (AiLanguage, Übersetzungen in
+ * fake-ai-texts.json); die Fotosuche nutzt weiter den englischen Namen.
  */
 public class FakeNutritionAi implements NutritionAi {
 
@@ -64,6 +71,23 @@ public class FakeNutritionAi implements NutritionAi {
     private static final Food CARROTS = food("Carrots", 41, 0.9, 10, 0.2, Kind.PLANT);
     private static final Food RICE_CAKES = food("Rice cakes", 387, 8, 81, 2.8, Kind.PLANT);
     private static final Food NUTS = food("Mixed nuts", 607, 20, 21, 54, Kind.PLANT, Allergen.TREE_NUTS);
+
+    /** Übersetzungen der festen englischen Texte: Sprache → (englischer Text → Übersetzung) */
+    private static final Map<String, Map<String, String>> TEXTS = loadTexts();
+
+    private static Map<String, Map<String, String>> loadTexts() {
+        try (InputStream in = FakeNutritionAi.class.getResourceAsStream("/fake-ai-texts.json")) {
+            if (in == null) return Map.of();
+            return new ObjectMapper().readValue(in, new TypeReference<Map<String, Map<String, String>>>() { });
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Text in der Sprache lang; ohne Übersetzung bleibt er englisch. */
+    static String translate(String english, String lang) {
+        return TEXTS.getOrDefault(lang, Map.of()).getOrDefault(english, english);
+    }
 
     private static final List<Recipe> RECIPES = List.of(
             new Recipe(MealSlot.BREAKFAST, "Oats with quark and berries",
@@ -132,13 +156,14 @@ public class FakeNutritionAi implements NutritionAi {
 
     @Override
     public List<Meal> planMeals(MealPlanRequest request) {
+        String lang = AiLanguage.current();
         List<Meal> meals = new ArrayList<>();
         List<String> used = new ArrayList<>();
         int position = 0;
         for (MealPlanRequest.SlotTarget slot : request.slots()) {
             List<Recipe> fitting = RECIPES.stream()
                     .filter(r -> r.slot() == slot.slot())
-                    .filter(r -> fits(r, request))
+                    .filter(r -> fits(r, request, lang))
                     .toList();
             List<Recipe> fresh = fitting.stream().filter(r -> !used.contains(r.name())).toList();
             List<Recipe> options = fresh.isEmpty() ? fitting : fresh;
@@ -148,7 +173,7 @@ public class FakeNutritionAi implements NutritionAi {
             }
             Recipe recipe = options.get(Math.floorMod(request.variation() + position, options.size()));
             used.add(recipe.name());
-            meals.add(scale(recipe, slot.target().kcal()));
+            meals.add(scale(recipe, slot.target().kcal(), lang));
             position++;
         }
         return meals;
@@ -157,10 +182,11 @@ public class FakeNutritionAi implements NutritionAi {
     /** Ohne echte KI: immer dieselbe Beispielschätzung, deutlich als Demo gekennzeichnet. */
     @Override
     public PhotoEstimate estimatePhoto(byte[] image, String mimeType, Integer grams) {
+        String lang = AiLanguage.current();
         List<PhotoEstimate.Item> items = List.of(
-                new PhotoEstimate.Item("Wholegrain pasta, cooked", 250, new Macros(375, 15, 75, 3)),
-                new PhotoEstimate.Item("Tomato sauce", 150, new Macros(60, 2, 11, 1)),
-                new PhotoEstimate.Item("Parmesan", 10, new Macros(40, 4, 0, 3)));
+                new PhotoEstimate.Item(translate("Wholegrain pasta, cooked", lang), 250, new Macros(375, 15, 75, 3)),
+                new PhotoEstimate.Item(translate("Tomato sauce", lang), 150, new Macros(60, 2, 11, 1)),
+                new PhotoEstimate.Item(translate("Parmesan", lang), 10, new Macros(40, 4, 0, 3)));
         if (grams != null) {
             // Demo: Beispiel auf die angegebene Menge umrechnen, damit die Gramm-Angabe sichtbar wirkt
             double f = grams / 410.0;
@@ -170,20 +196,25 @@ public class FakeNutritionAi implements NutritionAi {
                     .toList();
         }
         Macros total = items.stream().map(PhotoEstimate.Item::macros).reduce(Macros.ZERO, Macros::plus);
-        return new PhotoEstimate("Pasta with tomato sauce (demo)", items, total, "low",
-                "Demo estimate: no AI key is set, so the photo was not analysed.");
+        return new PhotoEstimate(translate("Pasta with tomato sauce (demo)", lang), items, total, "low",
+                translate("Demo estimate: no AI key is set, so the photo was not analysed.", lang));
     }
 
-    private static boolean fits(Recipe recipe, MealPlanRequest request) {
+    // Abneigungen passen auf den englischen und den übersetzten Namen (z. B. "lachs" und "salmon")
+    private static boolean mentions(String english, String dislike, String lang) {
+        return english.toLowerCase().contains(dislike) || translate(english, lang).toLowerCase().contains(dislike);
+    }
+
+    private static boolean fits(Recipe recipe, MealPlanRequest request, String lang) {
         for (Food food : recipe.grams().keySet()) {
             if (!allowed(food.kind(), request.diet())) return false;
             for (Allergen a : food.allergens()) if (request.allergies().contains(a)) return false;
             for (String dislike : request.dislikes()) {
-                if (food.name().toLowerCase().contains(dislike)) return false;
+                if (mentions(food.name(), dislike, lang)) return false;
             }
         }
         for (String dislike : request.dislikes()) {
-            if (recipe.name().toLowerCase().contains(dislike)) return false;
+            if (mentions(recipe.name(), dislike, lang)) return false;
         }
         return true;
     }
@@ -198,7 +229,7 @@ public class FakeNutritionAi implements NutritionAi {
     }
 
     // Portion so skalieren, dass das Gericht das Kalorienziel der Mahlzeit trifft (auf 5 g gerundet)
-    private static Meal scale(Recipe recipe, int targetKcal) {
+    private static Meal scale(Recipe recipe, int targetKcal, String lang) {
         double base = 0;
         for (Map.Entry<Food, Integer> e : recipe.grams().entrySet()) base += e.getKey().kcal() * e.getValue() / 100;
         double factor = targetKcal / base;
@@ -209,7 +240,7 @@ public class FakeNutritionAi implements NutritionAi {
         for (Map.Entry<Food, Integer> e : entries) {
             int grams = (int) Math.max(5, Math.round(e.getValue() * factor / 5.0) * 5);
             Food food = e.getKey();
-            ingredients.add(new Ingredient(food.name(), grams));
+            ingredients.add(new Ingredient(translate(food.name(), lang), grams));
             kcal += food.kcal() * grams / 100;
             p += food.protein() * grams / 100;
             c += food.carbs() * grams / 100;
@@ -217,6 +248,7 @@ public class FakeNutritionAi implements NutritionAi {
         }
         Macros macros = new Macros((int) Math.round(kcal), (int) Math.round(p), (int) Math.round(c),
                 (int) Math.round(f));
-        return new Meal(null, recipe.slot(), recipe.name(), ingredients, recipe.preparation(), macros);
+        return new Meal(null, recipe.slot(), translate(recipe.name(), lang), ingredients,
+                translate(recipe.preparation(), lang), macros, null, recipe.name());
     }
 }

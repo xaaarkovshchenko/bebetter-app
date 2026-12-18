@@ -99,12 +99,25 @@ export async function saveImage(url, name) {
       if (e?.name === 'AbortError') return;   // Nutzer hat das Teilen-Menü geschlossen
     }
   }
+  // Bilder des Ernährungsdienstes liegen auf Heroku unter einer anderen Adresse; dort ignoriert der Browser
+  // "download" und öffnet das Bild statt der App. Deshalb erst laden und als eigene Blob-Adresse speichern.
+  let href = url;
+  let blobUrl = null;
+  if (!url.startsWith('data:')) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) href = blobUrl = URL.createObjectURL(await response.blob());
+    } catch {
+      // dann eben die Adresse selbst
+    }
+  }
   const a = document.createElement('a');
-  a.href = url;
+  a.href = href;
   a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
+  if (blobUrl) setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 }
 
 export const fileSlug = text => (text || 'meal').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'meal';
