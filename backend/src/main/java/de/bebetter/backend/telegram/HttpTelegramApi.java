@@ -65,6 +65,17 @@ public class HttpTelegramApi implements TelegramApi {
     }
 
     @Override
+    public void sendMenu(long chatId, String text, List<List<String>> rows) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("chat_id", chatId);
+        body.put("text", text);
+        body.put("reply_markup", Map.of("keyboard", rows.stream()
+                .map(r -> r.stream().map(t -> Map.of("text", t)).toList()).toList(),
+                "resize_keyboard", true, "is_persistent", true));
+        call("sendMessage", body);
+    }
+
+    @Override
     public void edit(long chatId, long messageId, String text, List<Button> buttons) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("chat_id", chatId);

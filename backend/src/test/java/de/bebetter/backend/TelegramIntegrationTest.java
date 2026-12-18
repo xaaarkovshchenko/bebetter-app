@@ -169,6 +169,20 @@ class TelegramIntegrationTest extends Sprint5Support {
     }
 
     @Test
+    void menuButtonsActLikeCommands() throws Exception {
+        connect();
+        verify(api, atLeastOnce()).sendMenu(eq(CHAT), anyString(), anyList());
+        when(nutrition.water(anyString())).thenReturn(0);
+        when(nutrition.setWater(anyString(), eq(1))).thenReturn(1);
+        bot.handle(text("💧 +1 Glas"));
+        assertEquals("Wasser heute: 1 / 8 Gläser", lastMessage());
+        bot.handle(text("🗓 Woche"));
+        assertTrue(lastMessage().startsWith("Diese Woche"), lastMessage());
+        bot.handle(text("📷 Essen-Foto"));
+        assertTrue(lastMessage().startsWith("Schick mir einfach ein Foto"), lastMessage());
+    }
+
+    @Test
     void weeklyReportGoesToConnectedChats() throws Exception {
         connect();
         clearInvocations(api);

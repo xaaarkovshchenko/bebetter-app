@@ -17,6 +17,8 @@ Wichtig: Mit demselben Token darf nur **eine** Backend-Instanz laufen.
 | `/stats` | Streak (Wochen in Folge) und Einheiten dieser Woche |
 | `/stop` | trennt den Chat vom Konto |
 
+**Menü-Tasten unten im Chat** (Heute, Woche, +1 Glas, Statistik, Essen-Foto, Hilfe): erscheinen nach dem Verbinden, bei /start und /menu. Tippen schickt den Tastentext, der Bot behandelt ihn wie den Befehl.
+
 **Knöpfe:** Der Menü-Knopf links neben dem Eingabefeld und „Training öffnen“ unter /today, /week, /stats
 und /help öffnen die Website direkt in Telegram (nur wenn `FRONTEND_URL` mit
 `https://` beginnt; Telegram verlangt https). Man meldet sich dort einmal normal an. Unter /today stehen
