@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tMessage } from '../../i18n/index.js';
 import { Check, ChevronDown, Download, RefreshCw, Sparkles } from 'lucide-react';
+import { assetUrl } from '../../api/client.js';
 import { createPlan, markEaten } from '../../api/nutrition.js';
 import { formatNumber } from '../../utils/locale.js';
 import { SLOT_LABELS, mealTimes, usageText } from '../../utils/nutrition.js';
@@ -79,10 +80,10 @@ function MealCard({ meal, time, done, onEaten, readOnly }) {
     <li className={`card meal-card${meal.image ? ' has-image' : ''}`}>
       {meal.image && (
         <figure className="meal-image">
-          <img src={meal.image.url} alt={t('meal.example', { name: meal.name })} loading="lazy" />
+          <img src={assetUrl(meal.image.url)} alt={t('meal.example', { name: meal.name })} loading="lazy" />
           <span className="meal-time-badge">{time}</span>
           <button type="button" className="icon-button image-download" aria-label={t('meal.download', { name: meal.name })}
-            onClick={() => saveImage(meal.image.url, `bebetter-${fileSlug(meal.name)}.jpg`)}>
+            onClick={() => saveImage(assetUrl(meal.image.url), `bebetter-${fileSlug(meal.name)}.jpg`)}>
             <Download size={18} aria-hidden="true" /></button>
         </figure>
       )}

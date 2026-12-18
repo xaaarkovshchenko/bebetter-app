@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePlan } from '../context/PlanContext.jsx';
 import { loadProfile } from '../api/profile.js';
 import { loadProgress, loadRecords, loadTrainingCalories } from '../api/plan.js';
+import { assetUrl } from '../api/client.js';
 import { loadNutritionHistory, loadToday } from '../api/nutrition.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import InfoTip from '../components/InfoTip.jsx';
@@ -323,7 +324,7 @@ function NutritionToday({ state }) {
         </Link>
         {photos.length > 0 && (
           <ul className="meal-thumbs" aria-label={t('nutrition.mealsToday')}>
-            {photos.map(e => <li key={e.id}><img src={e.image} alt={e.description} loading="lazy" /></li>)}
+            {photos.map(e => <li key={e.id}><img src={assetUrl(e.image)} alt={e.description} loading="lazy" /></li>)}
           </ul>
         )}
       </div>

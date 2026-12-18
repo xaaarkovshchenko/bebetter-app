@@ -8,6 +8,9 @@ export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 // ohne gemeinsamen Proxy (z. B. Heroku) hat er eine eigene Adresse (VITE_NUTRITION_URL).
 export const NUTRITION_URL = (import.meta.env.VITE_NUTRITION_URL || '').replace(/\/$/, '');
 export const baseUrl = path => (NUTRITION_URL && path.startsWith('/nutrition') ? NUTRITION_URL : API_URL);
+// Bild-Adressen des Ernährungsdienstes (z. B. /nutrition/images/12) sind relativ. Mit eigener Adresse des
+// Dienstes (Heroku) muss <img> sie dort laden, nicht beim Frontend; data:-Bilder bleiben, wie sie sind.
+export const assetUrl = url => (typeof url === 'string' && url.startsWith('/nutrition/') ? `${baseUrl(url)}${url}` : url);
 const DEFAULT_TIMEOUT = 8000; // Kontoanfragen: 8 s; Plananfragen übergeben 60 s
 
 export async function request(path, { method = 'GET', body, token, timeout = DEFAULT_TIMEOUT, list = false } = {}) {
