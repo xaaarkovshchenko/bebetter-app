@@ -31,6 +31,9 @@ public interface TelegramApi {
     /** Ändert Text und Knöpfe einer früher gesendeten Nachricht. */
     void edit(long chatId, long messageId, String text, List<Button> buttons);
 
+    /** Nachricht mit Menü-Tasten unten im Chat (bleiben stehen); Tippen schickt den Tastentext als Nachricht. */
+    void sendMenu(long chatId, String text, List<List<String>> rows);
+
     void answerCallback(String callbackId);
 
     /** Lädt eine Datei (Foto), die ein Nutzer an den Bot geschickt hat. */

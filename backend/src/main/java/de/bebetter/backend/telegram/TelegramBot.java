@@ -87,13 +87,15 @@ public class TelegramBot {
             return;
         }
         String text = u.text() == null ? "" : u.text().trim();
-        String command = text.startsWith("/") ? text.split("\\s+")[0].replaceFirst("@.*$", "").toLowerCase() : "";
+        String command = text.startsWith("/") ? text.split("\\s+")[0].replaceFirst("@.*$", "").toLowerCase()
+                : MENU_LABELS.getOrDefault(text, "");
         String argument = text.contains(" ") ? text.substring(text.indexOf(' ') + 1).trim() : "";
 
         if (command.equals("/start") && !argument.isEmpty()) {
             Optional<Long> user = links.redeem(argument, u.chatId(), lang);
             api.send(u.chatId(), user.isPresent()
                     ? t(lang, "linked", TelegramLinks.DEFAULT_REMINDER_HOUR) : t(lang, "code_invalid"), List.of());
+            if (user.isPresent()) menu(u.chatId(), lang);
             return;
         }
         Optional<TelegramLinks.Link> link = links.byChat(u.chatId());
@@ -117,7 +119,12 @@ public class TelegramBot {
                 links.unlinkChat(u.chatId());
                 api.send(u.chatId(), t(lang, "stopped"), List.of());
             }
-            case "/start", "/help" -> api.send(u.chatId(), t(lang, "help") + "\n\n" + t(lang, "help_more"), openButtons(lang));
+            case "/start", "/help" -> {
+                api.send(u.chatId(), t(lang, "help") + "\n\n" + t(lang, "help_more"), openButtons(lang));
+                if (command.equals("/start")) menu(u.chatId(), lang);
+            }
+            case "/menu" -> menu(u.chatId(), lang);
+            case "/photohint" -> api.send(u.chatId(), t(lang, "photo_hint"), List.of());
             default -> api.send(u.chatId(), t(lang, "unknown"), List.of());
         }
     }
@@ -130,6 +137,27 @@ public class TelegramBot {
         PlanResponse.Session s = session.get();
         String exercises = s.exercises().stream().map(TelegramBot::exerciseLine).collect(Collectors.joining("\n"));
         return t(lang, "today", s.label(), t(lang, "status_" + s.status()), exercises, appUrl("/training"));
+    }
+
+    /** Texte der Menü-Tasten (alle Sprachen) → Befehl. */
+    private static final Map<String, String> MENU_LABELS = new java.util.HashMap<>();
+
+    static {
+        for (String l : TelegramTexts.LANGUAGES) {
+            MENU_LABELS.put(TelegramTexts.get(l, "kb_today"), "/today");
+            MENU_LABELS.put(TelegramTexts.get(l, "kb_week"), "/week");
+            MENU_LABELS.put(TelegramTexts.get(l, "kb_water"), "/water");
+            MENU_LABELS.put(TelegramTexts.get(l, "kb_stats"), "/stats");
+            MENU_LABELS.put(TelegramTexts.get(l, "kb_photo"), "/photohint");
+            MENU_LABELS.put(TelegramTexts.get(l, "kb_help"), "/help");
+        }
+    }
+
+    private void menu(long chatId, String lang) {
+        api.sendMenu(chatId, t(lang, "keyboard_on"), List.of(
+                List.of(t(lang, "kb_today"), t(lang, "kb_week")),
+                List.of(t(lang, "kb_water"), t(lang, "kb_stats")),
+                List.of(t(lang, "kb_photo"), t(lang, "kb_help"))));
     }
 
     /** Knöpfe unter dem heutigen Training: Website in Telegram öffnen, Woche, Wasser. */
