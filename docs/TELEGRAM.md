@@ -13,16 +13,17 @@ Wichtig: Mit demselben Token darf nur **eine** Backend-Instanz laufen.
 | `/week` | Einheiten dieser Woche und wie viele erledigt sind |
 | `/reminder 18`, `/reminder off` | tägliche Erinnerung an Trainingstagen um 18:00 (Standard) bzw. aus |
 | Foto einer Mahlzeit | Kalorien- und Makro-Schätzung über den Ernährungsdienst, Knöpfe „Eintragen“ / „Verwerfen“ |
-| `/water` oder Taste „+1 Glas“ | trägt ein Glas Wasser ein (Rückgängig-Taste dabei) |
-| `/stats` | Streak (Wochen in Folge) und Einheiten dieser Woche |
 | `/stop` | trennt den Chat vom Konto |
 
-**Menü-Tasten unten im Chat** (Heute, Woche, +1 Glas, Statistik, Essen-Foto, Hilfe): erscheinen nach dem Verbinden, bei /start und /menu. Tippen schickt den Tastentext, der Bot behandelt ihn wie den Befehl.
+**Menü-Tasten unten im Chat** (Heute, Woche, Essen-Foto, Hilfe): erscheinen nach dem Verbinden, bei /start und /menu. Tippen schickt den Tastentext, der Bot behandelt ihn wie den Befehl.
 
-**Knöpfe:** Der Menü-Knopf links neben dem Eingabefeld und „Training öffnen“ unter /today, /week, /stats
+**Knöpfe:** Der Menü-Knopf links neben dem Eingabefeld und „Training öffnen“ unter /today, /week
 und /help öffnen die Website direkt in Telegram (nur wenn `FRONTEND_URL` mit
-`https://` beginnt; Telegram verlangt https). Man meldet sich dort einmal normal an. Unter /today stehen
-außerdem „Diese Woche“ und „+1 Glas“.
+`https://` beginnt; Telegram verlangt https). Man meldet sich dort einmal normal an. Unter /today steht
+außerdem „Diese Woche“. Zu jeder Übung von /today schickt der Bot das GIF aus dem Katalog
+(höchstens 8), mit Name, Sätzen, Wiederholungen und Gewicht.
+
+**Texte** nutzen Telegram-HTML (fett, kursiv, Symbole); dynamische Inhalte werden mit `esc()` maskiert.
 
 **Foto:** Als Bildunterschrift geht eine Menge („250“ oder „250 g“), die der Ernährungsdienst nutzt.
 Unter dem Ergebnis stellen ½ / 1× / 1½ die Portion um, bevor man „Eintragen“ drückt.

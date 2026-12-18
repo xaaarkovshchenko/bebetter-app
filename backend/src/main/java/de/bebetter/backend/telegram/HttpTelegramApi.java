@@ -59,9 +59,20 @@ public class HttpTelegramApi implements TelegramApi {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("chat_id", chatId);
         body.put("text", text);
+        body.put("parse_mode", "HTML");
         body.put("link_preview_options", Map.of("is_disabled", true));
         if (!buttons.isEmpty()) body.put("reply_markup", keyboard(buttons));
         call("sendMessage", body);
+    }
+
+    @Override
+    public void sendAnimation(long chatId, String url, String caption) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("chat_id", chatId);
+        body.put("animation", url);
+        body.put("caption", caption);
+        body.put("parse_mode", "HTML");
+        call("sendAnimation", body);
     }
 
     @Override
@@ -81,6 +92,7 @@ public class HttpTelegramApi implements TelegramApi {
         body.put("chat_id", chatId);
         body.put("message_id", messageId);
         body.put("text", text);
+        body.put("parse_mode", "HTML");
         body.put("link_preview_options", Map.of("is_disabled", true));
         body.put("reply_markup", keyboard(buttons));
         call("editMessageText", body);

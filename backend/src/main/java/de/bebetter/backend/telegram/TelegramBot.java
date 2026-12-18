@@ -47,8 +47,7 @@ public class TelegramBot {
     }
 
     private static final double[] PORTIONS = {0.5, 1.0, 1.5};
-    private static final int WATER_GOAL = 8;
-    private static final int WATER_MAX = 30;
+    private static final int MAX_GIFS = 8;
 
     private final TelegramApi api;
     private final TelegramLinks links;
@@ -110,10 +109,11 @@ public class TelegramBot {
             return;
         }
         switch (command) {
-            case "/today" -> api.send(u.chatId(), today(userId, lang), todayButtons(lang));
+            case "/today" -> {
+                api.send(u.chatId(), today(userId, lang), todayButtons(lang));
+                exerciseGifs(u.chatId(), userId, lang);
+            }
             case "/week" -> api.send(u.chatId(), week(userId, lang), openButtons(lang));
-            case "/water" -> water(u.chatId(), userId, lang, 1);
-            case "/stats" -> api.send(u.chatId(), stats(userId, lang), openButtons(lang));
             case "/reminder" -> api.send(u.chatId(), reminder(userId, argument, lang), List.of());
             case "/stop" -> {
                 links.unlinkChat(u.chatId());
@@ -135,8 +135,24 @@ public class TelegramBot {
         Optional<PlanResponse.Session> session = todaysSession(plan.get());
         if (session.isEmpty()) return t(lang, "rest_day");
         PlanResponse.Session s = session.get();
-        String exercises = s.exercises().stream().map(TelegramBot::exerciseLine).collect(Collectors.joining("\n"));
-        return t(lang, "today", s.label(), t(lang, "status_" + s.status()), exercises, appUrl("/training"));
+        String exercises = s.exercises().stream().map(TelegramBot::exerciseLine).collect(Collectors.joining("\n\n"));
+        return t(lang, "today", esc(s.label()), t(lang, "status_" + s.status()), exercises, appUrl("/training"));
+    }
+
+    /** Je Übung das Ausführungs-GIF mit Namen und Vorgabe, wie in der App. Fehlt eins oder lädt Telegram es nicht, bleibt es weg. */
+    private void exerciseGifs(long chatId, long userId, String lang) {
+        plan(userId).flatMap(TelegramBot::todaysSession).ifPresent(s -> {
+            int sent = 0;
+            for (PlanResponse.Exercise e : s.exercises()) {
+                if (e.imageUrl() == null || e.imageUrl().isBlank() || sent >= MAX_GIFS) continue;
+                try {
+                    api.sendAnimation(chatId, e.imageUrl(), exerciseLine(e));
+                    sent++;
+                } catch (RuntimeException ex) {
+                    logFailure("sendAnimation", ex, props.botToken());
+                }
+            }
+        });
     }
 
     /** Texte der Menü-Tasten (alle Sprachen) → Befehl. */
@@ -146,8 +162,6 @@ public class TelegramBot {
         for (String l : TelegramTexts.LANGUAGES) {
             MENU_LABELS.put(TelegramTexts.get(l, "kb_today"), "/today");
             MENU_LABELS.put(TelegramTexts.get(l, "kb_week"), "/week");
-            MENU_LABELS.put(TelegramTexts.get(l, "kb_water"), "/water");
-            MENU_LABELS.put(TelegramTexts.get(l, "kb_stats"), "/stats");
             MENU_LABELS.put(TelegramTexts.get(l, "kb_photo"), "/photohint");
             MENU_LABELS.put(TelegramTexts.get(l, "kb_help"), "/help");
         }
@@ -156,7 +170,6 @@ public class TelegramBot {
     private void menu(long chatId, String lang) {
         api.sendMenu(chatId, t(lang, "keyboard_on"), List.of(
                 List.of(t(lang, "kb_today"), t(lang, "kb_week")),
-                List.of(t(lang, "kb_water"), t(lang, "kb_stats")),
                 List.of(t(lang, "kb_photo"), t(lang, "kb_help"))));
     }
 
@@ -164,28 +177,12 @@ public class TelegramBot {
     private List<TelegramApi.Button> todayButtons(String lang) {
         List<TelegramApi.Button> buttons = new ArrayList<>(openButtons(lang));
         buttons.add(new TelegramApi.Button(t(lang, "btn_week"), "cmd:week").inRow(1));
-        buttons.add(new TelegramApi.Button(t(lang, "btn_water"), "water:add").inRow(1));
         return buttons;
     }
 
     private List<TelegramApi.Button> openButtons(String lang) {
         String url = props.webAppUrl();
         return url == null ? List.of() : List.of(TelegramApi.Button.webApp(t(lang, "btn_open"), url + "/training", 0));
-    }
-
-    private void water(long chatId, long userId, String lang, int change) {
-        var user = users.findById(userId);
-        if (user.isEmpty()) return;
-        try {
-            String token = tokens.create(user.get());
-            int glasses = Math.max(0, Math.min(WATER_MAX, nutrition.water(token) + change));
-            glasses = nutrition.setWater(token, glasses);
-            api.send(chatId, t(lang, "water_status", glasses, WATER_GOAL),
-                    List.of(new TelegramApi.Button(t(lang, "btn_water"), "water:add"),
-                            new TelegramApi.Button(t(lang, "btn_water_undo"), "water:undo")));
-        } catch (NutritionClient.NutritionException e) {
-            api.send(chatId, t(lang, "photo_error", e.getMessage()), List.of());
-        }
     }
 
     /** Streak, Trainings dieser Woche. */
@@ -209,7 +206,8 @@ public class TelegramBot {
         List<PlanResponse.Session> sessions = plan.get().sessions();
         long done = sessions.stream().filter(s -> "DONE".equals(s.status())).count();
         String lines = sessions.stream()
-                .map(s -> (s.date() == null ? "" : s.date().format(DAY) + " ") + s.label() + " – " + t(lang, "status_" + s.status()))
+                .map(s -> statusIcon(s.status()) + " " + (s.date() == null ? "" : s.date().format(DAY) + " · ")
+                        + "<b>" + esc(s.label()) + "</b> – " + t(lang, "status_" + s.status()))
                 .collect(Collectors.joining("\n"));
         return t(lang, "week", done, sessions.size(), lines);
     }
@@ -218,7 +216,7 @@ public class TelegramBot {
     Optional<String> reminderText(long userId, String lang) {
         return plan(userId).flatMap(TelegramBot::todaysSession)
                 .filter(s -> "OPEN".equals(s.status()) || "IN_PROGRESS".equals(s.status()))
-                .map(s -> t(lang, "reminder", s.label(), s.exercises().size()));
+                .map(s -> t(lang, "reminder", esc(s.label()), s.exercises().size()));
     }
 
     private String reminder(long userId, String argument, String lang) {
@@ -256,7 +254,7 @@ public class TelegramBot {
             pending.put(id, p);
             api.send(u.chatId(), photoText(p, lang), photoButtons(id, 1.0, lang));
         } catch (NutritionClient.NutritionException e) {
-            api.send(u.chatId(), t(lang, "photo_error", e.getMessage()), List.of());
+            api.send(u.chatId(), t(lang, "photo_error", esc(e.getMessage())), List.of());
         }
     }
 
@@ -272,7 +270,7 @@ public class TelegramBot {
 
     private String photoText(Pending p, String lang) {
         var e = p.estimate();
-        return t(lang, "photo_result", e.dish(), e.kcal(), e.protein(), e.carbs(), e.fat(), t(lang, "conf_" + e.confidence()));
+        return t(lang, "photo_result", esc(e.dish()), e.kcal(), e.protein(), e.carbs(), e.fat(), t(lang, "conf_" + e.confidence()));
     }
 
     private List<TelegramApi.Button> photoButtons(String id, double factor, String lang) {
@@ -296,10 +294,6 @@ public class TelegramBot {
             return;
         }
         switch (parts[0]) {
-            case "water" -> {
-                water(u.chatId(), userId, lang, parts[1].equals("undo") ? -1 : 1);
-                return;
-            }
             case "cmd" -> {
                 if (parts[1].equals("week")) api.send(u.chatId(), week(userId, lang), openButtons(lang));
                 return;
@@ -345,7 +339,7 @@ public class TelegramBot {
             nutrition.save(tokens.create(user.get()), p.estimate(), lang);
             api.send(u.chatId(), t(lang, "saved"), List.of());
         } catch (NutritionClient.NutritionException e) {
-            api.send(u.chatId(), t(lang, "photo_error", e.getMessage()), List.of());
+            api.send(u.chatId(), t(lang, "photo_error", esc(e.getMessage())), List.of());
         }
     }
 
@@ -363,10 +357,25 @@ public class TelegramBot {
 
     static String exerciseLine(PlanResponse.Exercise e) {
         String reps = e.repTarget() != null ? String.valueOf(e.repTarget()) : e.reps();
-        String line = "• " + e.name() + ": " + e.sets() + " × " + reps;
+        String line = "▪️ <b>" + esc(e.name()) + "</b>\n      " + e.sets() + " × " + reps;
         if (e.weight() != null && e.weight().compareTo(BigDecimal.ZERO) > 0)
             line += " · " + e.weight().stripTrailingZeros().toPlainString() + " kg";
         return line;
+    }
+
+    private static String statusIcon(String status) {
+        return switch (status) {
+            case "DONE" -> "✅";
+            case "PARTIAL" -> "🟡";
+            case "IN_PROGRESS" -> "▶️";
+            case "FAILED" -> "❌";
+            default -> "⚪";
+        };
+    }
+
+    /** Für Telegram-HTML: Zeichen mit Sonderbedeutung ersetzen. */
+    static String esc(String text) {
+        return text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private String newPendingId() {

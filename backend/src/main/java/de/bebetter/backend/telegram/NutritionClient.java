@@ -78,21 +78,6 @@ public class NutritionClient {
                 .retrieve().body(JsonNode.class));
     }
 
-    /** Gläser Wasser heute. */
-    public int water(String token) {
-        JsonNode body = call(() -> client.get().uri("/nutrition/today")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token).retrieve().body(JsonNode.class));
-        return body.path("water").asInt(0);
-    }
-
-    public int setWater(String token, int glasses) {
-        JsonNode body = call(() -> client.put().uri("/nutrition/water")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON).body(Map.of("glasses", glasses))
-                .retrieve().body(JsonNode.class));
-        return body.path("glasses").asInt(glasses);
-    }
-
     private static JsonNode call(java.util.function.Supplier<JsonNode> request) {
         try {
             return request.get();
