@@ -61,6 +61,7 @@ Deploy gesetzt (Schritt 4), vorher gibt es noch keinen Web-Prozess.
     heroku config:set -a $FOOD JWT_SECRET="$JWT" > /dev/null
     heroku config:set -a $FOOD BACKEND_URL=https://<Backend-Adresse>
     heroku config:set -a $FOOD GEMINI_API_KEY='<Key>' > /dev/null
+    heroku config:set -a $FOOD GROQ_API_KEY='<Key>' > /dev/null    # Ausweich-KI, optional
     heroku config:set -a $API NUTRITION_URL=https://<Ernährungsdienst-Adresse>
 
 Die genaue Adresse jeder App zeigt `heroku apps:info -a <name>` unter „Web URL“ (oder die Zeile nach

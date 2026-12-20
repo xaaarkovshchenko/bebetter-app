@@ -34,7 +34,7 @@ public class AiConfig {
                             @Value("${GEMINI_MODEL:gemini-flash-latest,gemini-flash-lite-latest}") String geminiModels,
                             @Value("${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}") String geminiUrl,
                             @Value("${GROQ_API_KEY:}") String groqKey,
-                            @Value("${GROQ_MODEL:meta-llama/llama-4-scout-17b-16e-instruct,meta-llama/llama-4-maverick-17b-128e-instruct}") String groqModels,
+                            @Value("${GROQ_MODEL:qwen/qwen3.8-27b}") String groqModels,
                             @Value("${GROQ_BASE_URL:https://api.groq.com}") String groqUrl) {
         String provider = props.aiProvider() == null ? "auto" : props.aiProvider().trim().toLowerCase();
         boolean hasGemini = geminiKey != null && !geminiKey.isBlank();
