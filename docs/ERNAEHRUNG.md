@@ -40,7 +40,8 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
 
 ## KI-Schnittstelle
 `NutritionAi` (austauschbar). Auswahl über `AI_PROVIDER`:
-- `auto` (Standard): Gemini, wenn `GEMINI_API_KEY` gesetzt ist, sonst `fake`
+- `auto` (Standard): Gemini, wenn `GEMINI_API_KEY` gesetzt ist, dahinter Groq, wenn `GROQ_API_KEY` gesetzt ist;
+  ohne Keys `fake`
 - `gemini`: `GeminiNutritionAi`, REST `generateContent` mit festem JSON-Schema. `GEMINI_MODEL` ist eine
   Liste, durch Komma getrennt (Standard `gemini-flash-latest,gemini-flash-lite-latest`). Beim ersten Aufruf lädt
   der Dienst die Modellliste des Keys und hängt verfügbare Flash-Modelle an (ohne Bild-, TTS-, Audio-Modelle),
@@ -49,7 +50,8 @@ gegessen gegen Ziel. „Meal ideas“ (Tagesplan) ist nur ein optionaler Vorschl
   nicht zum Tageslimit; der Nutzer sieht „very busy“ (Überlastung) oder „free limit reached“ (Limit).
 - Ausweich-KI `groq`: `GroqNutritionAi` (OpenAI-kompatible Chat-API, JSON-Modus, gleiche Prüfung der Antwort).
   Kommt nur dran, wenn alle Gemini-Modelle nicht verfügbar sind (`FallbackNutritionAi`). Braucht ein Modell, das
-  Bilder versteht: `GROQ_MODEL` (Standard `meta-llama/llama-4-scout-17b-16e-instruct,meta-llama/llama-4-maverick-17b-128e-instruct`);
+  Bilder versteht: `GROQ_MODEL` (Standard `qwen/qwen3.8-27b`; die früheren Llama-4-Modelle hat Groq 2026 abgeschaltet,
+  siehe console.groq.com/docs/deprecations);
   ein Modell mit 404/400 wird übersprungen. „Kein Essen auf dem Foto“ ist eine gültige Antwort und löst keinen
   Wechsel aus. Weil Fotos dann auch an Groq gehen können, nennt der Hinweis beide Anbieter (Hinweis-Version 2:
   bestehende Nutzer stimmen einmal neu zu). Hinweis-Version 3 nennt das gespeicherte Vorschaubild.
@@ -77,13 +79,27 @@ Anfrage, zählt sie nicht.
 | `NUTRITION_DB_URL` | `jdbc:postgresql://localhost:5434/bebetter_nutrition` | eigene Datenbank |
 | `BACKEND_URL` | `http://localhost:8080` | Haupt-Backend für `/profile` |
 | `FRONTEND_URL` | `http://localhost:5173` | CORS |
-| `AI_PROVIDER` | `auto` | KI-Anbieter (auto, gemini, fake) |
+| `AI_PROVIDER` | `auto` | KI-Anbieter (auto, gemini, groq, fake); `groq` nur zum Testen von Groq allein |
 | `GEMINI_API_KEY` | – | Key aus aistudio.google.com, nur lokal setzen, nie committen |
-| `GROQ_API_KEY` | – | optional, Ausweich-KI (console.groq.com, kostenlos) |
-| `GROQ_MODEL` | Llama-4-Scout, Llama-4-Maverick | Groq-Modelle mit Bildverständnis |
+| `GROQ_API_KEY` | – | optional, Ausweich-KI (console.groq.com, kostenlos); nur lokal bzw. als Heroku Config Var setzen, nie committen |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Groq-Modelle mit Bildverständnis, mehrere durch Komma |
 | `MEAL_IMAGES_ENABLED` | `true` | Fotos für Meal ideas von Openverse (kein Key nötig); `false` schaltet sie ab |
 | `GEMINI_MODEL` | `gemini-flash-latest,gemini-flash-lite-latest` | bevorzugte Modelle, dahinter automatische Ersatzmodelle |
 | `NUTRITION_PORT` | `8081` | Port des Dienstes |
+
+### Groq-Key lokal setzen und testen
+Der Dienst liest keine `.env`-Datei, wenn er mit `mvn spring-boot:run` läuft. Den Key im Terminal des
+Ernährungsdienstes setzen, ohne dass er im Verlauf landet (`read -s` zeigt die Eingabe nicht an):
+
+    read -s GROQ_API_KEY && export GROQ_API_KEY
+
+In IntelliJ stattdessen unter *Run → Edit Configurations → Environment variables* eintragen.
+Key prüfen, ohne ihn auszugeben (Antwort `200` = gültig, `401` = falscher Key):
+
+    curl -s -o /dev/null -w '%{http_code}\n' https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY"
+
+Groq allein in der App testen: einmal mit `AI_PROVIDER=groq` starten und ein Foto analysieren. Das Log zeigt
+`AI providers in order: [groq/qwen/qwen3.8-27b]`. Danach `AI_PROVIDER` wieder weglassen (Standard `auto`).
 
 ## Endpunkte (alle mit Bearer-Token, Rolle USER)
 `GET /nutrition/status` · `POST /nutrition/consent` · `PUT /nutrition/preferences` · `GET /nutrition/targets` ·
