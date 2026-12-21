@@ -1,26 +1,58 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{admin/fragments :: head('Overview')}"></head>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{overview.title})}"></head>
 <body>
-<main>
-    <header th:replace="~{admin/fragments :: nav}"></header>
-    <h2>Overview</h2>
-    <dl>
-        <dt>User accounts (role USER)</dt>
-        <dd th:text="${stats.users}">0</dd>
-        <dt>Stored plan weeks in total</dt>
-        <dd th:text="${stats.plans}">0</dd>
-        <dt>Manually marked exercises in the last seven days</dt>
-        <dd th:text="${stats.marksLastSevenDays}">0</dd>
-    </dl>
-    <p>Today and the six previous days. Automatic "not done" marks are not counted.</p>
-    <h2>The five newest accounts</h2>
-    <ul>
-        <li th:each="user : ${latest}">
-            <span th:text="${user.name}">Name</span> (<span th:text="${user.role}">USER</span>)
-        </li>
-    </ul>
-    <a th:href="@{/admin/accounts}">Go to the full user list</a>
-</main>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('overview')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{overview.title}">Overview</h1>
+            <p class="muted" th:text="#{overview.lead}">Key figures</p>
+        </header>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <section class="stat-grid">
+            <article class="card stat stat--lime">
+                <span class="stat-value" th:text="${stats.users}">0</span>
+                <span class="stat-label" th:text="#{overview.users}">User accounts</span>
+                <span class="stat-hint" th:text="#{overview.usersHint}">role USER</span>
+            </article>
+            <article class="card stat stat--blue">
+                <span class="stat-value" th:text="${stats.plans}">0</span>
+                <span class="stat-label" th:text="#{overview.plans}">Plan weeks</span>
+                <span class="stat-hint" th:text="#{overview.plansHint}">stored in total</span>
+            </article>
+            <article class="card stat stat--orange">
+                <span class="stat-value" th:text="${stats.marksLastSevenDays}">0</span>
+                <span class="stat-label" th:text="#{overview.marks}">Marked exercises</span>
+                <span class="stat-hint" th:text="#{overview.marksHint}">last 7 days</span>
+            </article>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2 th:text="#{overview.latest}">Newest accounts</h2>
+                <a class="link-button" th:href="@{/admin/accounts}" th:text="#{overview.allUsers}">Show all users</a>
+            </div>
+            <ul class="person-list" th:unless="${#lists.isEmpty(latest)}">
+                <li th:each="user : ${latest}">
+                    <span class="person-avatar" aria-hidden="true"
+                          th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}">A</span>
+                    <span class="person-text">
+                        <strong th:text="${user.name}">Name</strong>
+                        <small th:text="${user.email}">Email</small>
+                    </span>
+                    <span class="person-meta">
+                        <span class="chip" th:classappend="${user.role == 'ADMIN'} ? 'chip--accent'"
+                              th:text="#{'role.' + ${user.role}}">User</span>
+                        <small th:text="${#temporals.format(user.registeredAt, #messages.msg('date.pattern'))}">Date</small>
+                    </span>
+                </li>
+            </ul>
+            <p class="muted" th:if="${#lists.isEmpty(latest)}" th:text="#{overview.empty}">No accounts yet.</p>
+        </section>
+    </main>
+</div>
 </body>
 </html>

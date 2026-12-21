@@ -9,6 +9,11 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  # Texte der Adminseiten (messages/admin.properties, _de, _ru, _uk)
+  messages:
+    basename: messages/admin
+    encoding: UTF-8
+    fallback-to-system-locale: false
 
 server:
   port: ${PORT:8080}

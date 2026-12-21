@@ -9,6 +9,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+import de.bebetter.backend.config.AdminLocaleResolver;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -34,17 +38,19 @@ public class AdminPagesController {
     private final UserRepository users;
     private final JwtDecoder decoder;
     private final TokenBlocklist blocklist;
+    private final JdbcTemplate jdbc;
     private final String frontend;
     private final HttpSessionSecurityContextRepository sessions =
             new HttpSessionSecurityContextRepository();
 
     public AdminPagesController(AdminService admin, UserRepository users, JwtDecoder decoder,
-                                TokenBlocklist blocklist,
+                                TokenBlocklist blocklist, JdbcTemplate jdbc,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
         this.users = users;
         this.decoder = decoder;
         this.blocklist = blocklist;
+        this.jdbc = jdbc;
         this.frontend = frontend.replaceAll("/+$", "");
     }
 
@@ -76,6 +82,7 @@ public class AdminPagesController {
         SecurityContextHolder.setContext(context);
         sessions.saveContext(context, req, res);
         req.getSession().setAttribute("adminName", user.getName());
+        rememberAppSettings(user.getId(), req);
         blocklist.block(jwt.getId(), jwt.getExpiresAt());   // Übergabe-Token verbrauchen (Aufruf wie in AuthService)
         return "redirect:/admin/overview";
     }
@@ -84,6 +91,47 @@ public class AdminPagesController {
     public String adminName(HttpServletRequest req) {
         var s = req.getSession(false);
         return s == null ? "Admin" : String.valueOf(s.getAttribute("adminName"));
+    }
+
+    /** Design der Adminseiten: dasselbe wie in der App (Konto-Einstellung), umschaltbar je Session. */
+    @ModelAttribute("design")
+    public String design(HttpServletRequest req) {
+        var s = req.getSession(false);
+        Object value = s == null ? null : s.getAttribute(DESIGN_KEY);
+        return value instanceof String d && PAIRS.containsKey(d) ? d : DEFAULT_DESIGN;
+    }
+
+    /** Ziel des Hell/Dunkel-Knopfs: Lime Glass ↔ White Glass, Night Lime ↔ White Neon. */
+    @ModelAttribute("otherDesign")
+    public String otherDesign(HttpServletRequest req) {
+        return PAIRS.get(design(req));
+    }
+
+    @ModelAttribute("darkDesign")
+    public boolean darkDesign(HttpServletRequest req) {
+        return DARK.contains(design(req));
+    }
+
+    @ModelAttribute("currentPath")
+    public String currentPath(HttpServletRequest req) {
+        return req.getRequestURI();
+    }
+
+    @PostMapping("/admin/settings/design")
+    public String switchDesign(@RequestParam String design,
+                               @RequestParam(defaultValue = "/admin/overview") String back,
+                               HttpServletRequest req) {
+        if (PAIRS.containsKey(design)) req.getSession().setAttribute(DESIGN_KEY, design);
+        return "redirect:" + safeBack(back);
+    }
+
+    @PostMapping("/admin/settings/language")
+    public String switchLanguage(@RequestParam String lang,
+                                 @RequestParam(defaultValue = "/admin/overview") String back,
+                                 HttpServletRequest req) {
+        if (AdminLocaleResolver.LANGUAGES.contains(lang))
+            req.getSession().setAttribute(AdminLocaleResolver.SESSION_KEY, lang);
+        return "redirect:" + safeBack(back);
     }
 
     @GetMapping({"/admin", "/admin/"})
@@ -110,10 +158,9 @@ public class AdminPagesController {
                              RedirectAttributes flash) {
         try {
             admin.setSimulation(id, enabled);
-            flash.addFlashAttribute("success", enabled
-                    ? "Week simulation enabled." : "Week simulation disabled and reset.");
+            flash.addFlashAttribute("success", enabled ? "flash.simOn" : "flash.simOff");
         } catch (ApiException ex) {
-            flash.addFlashAttribute("error", ex.getMessage());
+            flash.addFlashAttribute("error", errorKey(ex));
         }
         return "redirect:/admin/accounts";
     }
@@ -125,7 +172,7 @@ public class AdminPagesController {
             model.addAttribute("user", admin.user(id));
             return "admin/account-delete";
         } catch (ApiException ex) {
-            flash.addFlashAttribute("error", "User not found.");
+            flash.addFlashAttribute("error", "error.notFound");
             return "redirect:/admin/accounts";
         }
     }
@@ -135,10 +182,45 @@ public class AdminPagesController {
     public String delete(@PathVariable Long id, RedirectAttributes flash) {
         try {
             admin.delete(id);
-            flash.addFlashAttribute("success", "User and related data deleted.");
+            flash.addFlashAttribute("success", "flash.deleted");
         } catch (ApiException ex) {
-            flash.addFlashAttribute("error", ex.getMessage());
+            flash.addFlashAttribute("error", errorKey(ex));
         }
         return "redirect:/admin/accounts";
+    }
+
+    private static final String DESIGN_KEY = "adminDesign";
+    private static final String DEFAULT_DESIGN = "liquid-glass";
+    private static final Map<String, String> PAIRS = Map.of(
+            "liquid-glass", "white-glass", "white-glass", "liquid-glass",
+            "night-lime", "white-neon", "white-neon", "night-lime");
+    private static final java.util.Set<String> DARK = java.util.Set.of("liquid-glass", "night-lime");
+    /** Rücksprung nur auf eigene Adminseiten (kein offener Redirect). */
+    private static final Pattern BACK = Pattern.compile("/admin/[a-z0-9/-]{0,80}");
+
+    static String safeBack(String back) {
+        return back != null && BACK.matcher(back).matches() && !back.contains("//")
+                ? back : "/admin/overview";
+    }
+
+    /** Fehlertexte des Dienstes auf übersetzbare Schlüssel abbilden. */
+    static String errorKey(ApiException ex) {
+        return switch (String.valueOf(ex.getMessage())) {
+            case "Admin cannot be deleted." -> "error.adminDelete";
+            case "Admin cannot simulate weeks." -> "error.adminSimulate";
+            default -> "error.notFound";
+        };
+    }
+
+    /** Design und Sprache aus den App-Einstellungen des Admins übernehmen (falls gesetzt). */
+    private void rememberAppSettings(Long userId, HttpServletRequest req) {
+        var rows = jdbc.queryForList(
+                "select design, sprache from nutzer_einstellung where nutzer_id = ?", userId);
+        if (rows.isEmpty()) return;
+        var session = req.getSession();
+        if (rows.get(0).get("design") instanceof String d && PAIRS.containsKey(d))
+            session.setAttribute(DESIGN_KEY, d);
+        if (rows.get(0).get("sprache") instanceof String l && AdminLocaleResolver.LANGUAGES.contains(l))
+            session.setAttribute(AdminLocaleResolver.SESSION_KEY, l);
     }
 }

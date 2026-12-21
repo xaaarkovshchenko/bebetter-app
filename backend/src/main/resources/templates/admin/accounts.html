@@ -1,47 +1,76 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{admin/fragments :: head('Users')}"></head>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{accounts.title})}"></head>
 <body>
-<main>
-    <header th:replace="~{admin/fragments :: nav}"></header>
-    <h2>User list</h2>
-    <!-- KI-Log Nr. 30: Suchfeld und Einbindung des JavaScript-Filters -->
-    <label hidden>
-        Filter by name or email
-        <input id="account-filter" type="search">
-    </label>
-    <script defer th:src="@{/admin/accounts/filter.js}"></script>
-    <div class="table-wrap">
-        <table>
-            <caption>Registered accounts, newest first</caption>
-            <thead>
-            <tr><th>Name</th><th>Email</th><th>Registered on</th><th>Role</th><th>Week simulation</th><th>Action</th></tr>
-            </thead>
-            <tbody>
-            <tr th:each="user : ${users}">
-                <!-- th:text maskiert HTML-Zeichen automatisch -->
-                <td th:text="${user.name}">Name</td>
-                <td th:text="${user.email}">Email</td>
-                <td th:text="${user.registeredAt}">Date</td>
-                <td th:text="${user.role}">USER</td>
-                <td>
-                    <form th:if="${user.role == 'USER'}" method="post"
-                          th:action="@{/admin/accounts/{id}/simulation(id=${user.userId})}">
-                        <input type="hidden" name="enabled" th:value="${!user.canSimulate}">
-                        <span th:text="${user.canSimulate} ? 'Allowed' : 'Off'">Off</span>
-                        <button type="submit" th:text="${user.canSimulate} ? 'Revoke' : 'Allow'">Allow</button>
-                    </form>
-                    <span th:if="${user.role == 'ADMIN'}">–</span>
-                </td>
-                <td>
-                    <a th:if="${user.role == 'USER'}"
-                       th:href="@{/admin/accounts/{id}/delete(id=${user.userId})}">Review deletion</a>
-                    <span th:if="${user.role == 'ADMIN'}">Protected</span>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</main>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('accounts')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{accounts.title}">Users</h1>
+            <p class="muted" th:text="#{accounts.lead}">All accounts</p>
+        </header>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <section class="card">
+            <!-- KI-Log Nr. 30: Suchfeld und Einbindung des JavaScript-Filters (ohne JS bleibt es verborgen) -->
+            <label class="search-field" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <span class="visually-hidden" th:text="#{accounts.filter}">Filter by name or email</span>
+                <input id="account-filter" type="search" th:placeholder="#{accounts.filter}" autocomplete="off">
+            </label>
+            <script defer th:src="@{/admin/accounts/filter.js}"></script>
+            <div class="table-wrap">
+                <table class="user-table">
+                    <caption class="visually-hidden" th:text="#{accounts.caption}">Registered accounts, newest first</caption>
+                    <thead>
+                    <tr>
+                        <th th:text="#{accounts.col.name}">Name</th>
+                        <th th:text="#{accounts.col.email}">Email</th>
+                        <th th:text="#{accounts.col.registered}">Registered on</th>
+                        <th th:text="#{accounts.col.role}">Role</th>
+                        <th th:text="#{accounts.col.simulation}">Week simulation</th>
+                        <th th:text="#{accounts.col.action}">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}">
+                        <!-- th:text maskiert HTML-Zeichen automatisch -->
+                        <td class="cell-name" th:attr="data-label=#{accounts.col.name}"><span class="cell-person">
+                            <span class="person-avatar" aria-hidden="true"
+                                  th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}">A</span>
+                            <strong th:text="${user.name}">Name</strong>
+                        </span></td>
+                        <td class="cell-email" th:attr="data-label=#{accounts.col.email}" th:text="${user.email}">Email</td>
+                        <td th:attr="data-label=#{accounts.col.registered}"
+                            th:text="${#temporals.format(user.registeredAt, #messages.msg('date.pattern'))}">Date</td>
+                        <td th:attr="data-label=#{accounts.col.role}">
+                            <span class="chip" th:classappend="${user.role == 'ADMIN'} ? 'chip--accent'"
+                                  th:text="#{'role.' + ${user.role}}">User</span>
+                        </td>
+                        <td th:attr="data-label=#{accounts.col.simulation}">
+                            <form th:if="${user.role == 'USER'}" method="post" class="sim-form"
+                                  th:action="@{/admin/accounts/{id}/simulation(id=${user.userId})}">
+                                <input type="hidden" name="enabled" th:value="${!user.canSimulate}">
+                                <span class="status-dot" th:classappend="${user.canSimulate} ? 'is-on'"
+                                      th:text="${user.canSimulate} ? #{accounts.sim.allowed} : #{accounts.sim.off}">Off</span>
+                                <button type="submit" class="small-button" th:classappend="${!user.canSimulate} ? 'btn-primary'"
+                                        th:text="${user.canSimulate} ? #{accounts.sim.revoke} : #{accounts.sim.allow}">Allow</button>
+                            </form>
+                            <span class="muted" th:if="${user.role == 'ADMIN'}">–</span>
+                        </td>
+                        <td th:attr="data-label=#{accounts.col.action}">
+                            <a th:if="${user.role == 'USER'}" class="danger-link"
+                               th:href="@{/admin/accounts/{id}/delete(id=${user.userId})}" th:text="#{accounts.delete}">Review deletion</a>
+                            <span th:if="${user.role == 'ADMIN'}" class="muted" th:text="#{accounts.protected}">Protected</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="muted empty-filter" hidden th:text="#{accounts.noMatch}">No account matches your search.</p>
+            </div>
+        </section>
+    </main>
+</div>
 </body>
 </html>
