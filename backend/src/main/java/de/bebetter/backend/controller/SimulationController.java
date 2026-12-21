@@ -16,6 +16,16 @@ public class SimulationController {
         this.simulation = simulation;
     }
 
+    @org.springframework.web.bind.annotation.GetMapping("/simulation")
+    public SimulationService.State state(@AuthenticationPrincipal Jwt jwt) {
+        return simulation.state(Long.valueOf(jwt.getSubject()));
+    }
+
+    @PostMapping("/simulation/next-day")
+    public PlanResponse.Simulation nextDay(@AuthenticationPrincipal Jwt jwt) {
+        return simulation.nextDay(Long.valueOf(jwt.getSubject()));
+    }
+
     @PostMapping("/simulation/next-week")
     public PlanResponse.Simulation nextWeek(@AuthenticationPrincipal Jwt jwt) {
         return simulation.nextWeek(Long.valueOf(jwt.getSubject()));

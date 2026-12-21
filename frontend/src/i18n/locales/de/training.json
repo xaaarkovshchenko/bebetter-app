@@ -6,14 +6,9 @@
     "loading": "Trainingsplan wird geladen ..."
   },
   "simulation": {
-    "title": "Wochensimulation",
-    "ahead_one": "Du bist {{count}} Woche voraus (simuliertes Datum {{date}}).",
-    "ahead_other": "Du bist {{count}} Wochen voraus (simuliertes Datum {{date}}).",
-    "real": "Du bist in der echten Woche.",
-    "allOpen": "Alle Einheiten der aktuellen Woche können eingetragen werden.",
-    "next": "Nächste Woche",
-    "back": "Zurück zur echten Woche",
-    "warning": "„Zurück zur echten Woche“ löscht alle simulierten Wochen und ihre Ergebnisse."
+    "title": "Simulation",
+    "active": "Simulation aktiv (simuliertes Datum {{date}}).",
+    "settings": "Einstellungen öffnen"
   },
   "carried": {
     "title": "Letzte Woche gab es keine eingetragenen Ergebnisse",

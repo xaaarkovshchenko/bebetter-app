@@ -15,6 +15,9 @@ export const removeExercise = (authorized, planExerciseId) =>
 
 export const loadRecords = authorized => authorized('/records', { list: true });
 
+export const loadSimulation = authorized => authorized('/simulation');
+export const simulateNextDay = authorized =>
+  authorized('/simulation/next-day', { method: 'POST', timeout: 30000 });
 export const simulateNextWeek = authorized =>
   authorized('/simulation/next-week', { method: 'POST', timeout: 30000 });
 export const resetSimulation = authorized =>
