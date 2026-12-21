@@ -165,4 +165,58 @@ class AdminIntegrationTest extends Sprint5Support {
         assertTrue(s.isInvalid());
         mvc.perform(get("/admin/overview")).andExpect(redirectedUrl(FRONTEND + "/login"));
     }
+
+    @Test void adminPagesUseAccountLanguageAndDesignAndCanSwitchWithCsrf() throws Exception {
+        String bearer = adminToken();
+        Long adminId = cleanup.get(cleanup.size() - 1);
+        jdbc.update("INSERT INTO nutzer_einstellung (nutzer_id, design, sprache) VALUES (?, 'white-neon', 'de')",
+                adminId);
+        var s = session(bearer);
+        String html = mvc.perform(get("/admin/accounts").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("data-design=\"white-neon\""), html);
+        assertTrue(html.contains("Wochen simulieren"));
+        assertTrue(html.contains("Dunkler Modus"));
+
+        // Umschalten nur mit CSRF; Rücksprung nur auf Adminseiten
+        mvc.perform(post("/admin/settings/design").session(s).param("design", "night-lime"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/settings/design").session(s).with(csrf())
+                        .param("design", "night-lime").param("back", "/admin/accounts"))
+                .andExpect(redirectedUrl("/admin/accounts"));
+        mvc.perform(get("/admin/settings").session(s)).andExpect(status().isOk());
+        mvc.perform(post("/admin/settings").session(s).param("design", "night-lime").param("lang", "uk"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/settings").session(s).with(csrf())
+                        .param("design", "night-lime").param("lang", "uk"))
+                .andExpect(redirectedUrl("/admin/settings"));
+        assertEquals("uk", jdbc.queryForObject(
+                "SELECT sprache FROM nutzer_einstellung WHERE nutzer_id = ?", String.class, adminId));
+        mvc.perform(post("/admin/settings").session(s).with(csrf())
+                        .param("design", "evil").param("lang", "xx"))
+                .andExpect(redirectedUrl("/admin/settings"));
+        assertEquals("uk", jdbc.queryForObject(
+                "SELECT sprache FROM nutzer_einstellung WHERE nutzer_id = ?", String.class, adminId));
+        mvc.perform(post("/admin/settings/design").session(s).with(csrf())
+                .param("design", "unknown").param("back", "https://evil.example.org"))
+                .andExpect(redirectedUrl("/admin/overview"));
+        mvc.perform(post("/admin/settings/design").session(s).with(csrf())
+                        .param("design", "unknown").param("back", "//evil.example.org"))
+                .andExpect(redirectedUrl("/admin/overview"));
+        html = mvc.perform(get("/admin/overview").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("data-design=\"night-lime\""));
+        assertTrue(html.contains("lang=\"uk\""));
+        assertTrue(html.contains("Огляд"));
+    }
+
+    @Test void adminPagesFollowBrowserLanguageWithoutAccountSetting() throws Exception {
+        var s = session(adminToken());
+        String html = mvc.perform(get("/admin/overview").session(s).header("Accept-Language", "ru-RU,ru;q=0.9"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("Обзор"));
+        assertTrue(html.contains("data-design=\"liquid-glass\""));
+        mvc.perform(post("/admin/settings/design").with(csrf()).param("design", "night-lime"))
+                .andExpect(redirectedUrl(FRONTEND + "/login"));
+    }
 }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{settings.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('settings')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{settings.title}">Settings</h1>
+            <p class="muted" th:text="#{settings.lead}">Language and design of the admin area.</p>
+        </header>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <form th:action="@{/admin/settings}" method="post" class="settings-form">
+            <section class="card">
+                <h2 th:text="#{settings.language}">Language</h2>
+                <div class="choice-grid">
+                    <label class="choice" th:each="l : ${languages}">
+                        <input type="radio" name="lang" th:value="${l.id}" th:checked="${#locale.language == l.id}">
+                        <span th:text="${l.name}">English</span>
+                    </label>
+                </div>
+            </section>
+            <section class="card">
+                <h2 th:text="#{settings.design}">Design</h2>
+                <div class="choice-grid">
+                    <label class="choice" th:each="d : ${designs}">
+                        <input type="radio" name="design" th:value="${d.id}" th:checked="${design == d.id}">
+                        <span th:text="${d.name}">Lime Glass</span>
+                    </label>
+                </div>
+                <p class="muted" th:text="#{settings.designHint}">Same designs as the app.</p>
+            </section>
+            <p class="muted" th:text="#{settings.shared}">Saved in your account, so it also applies in the app.</p>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" th:text="#{settings.save}">Save</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>
