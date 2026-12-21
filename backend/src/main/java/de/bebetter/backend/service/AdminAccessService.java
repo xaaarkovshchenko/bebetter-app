@@ -32,11 +32,16 @@ public class AdminAccessService {
     public static final String USER_SUSPENDED = "USER_SUSPENDED";
     public static final String USER_UNSUSPENDED = "USER_UNSUSPENDED";
     public static final String USER_LOGOUT_ALL = "USER_LOGOUT_ALL";
+    public static final String CATALOG_CREATED = "CATALOG_CREATED";
+    public static final String CATALOG_UPDATED = "CATALOG_UPDATED";
+    public static final String CATALOG_HIDDEN = "CATALOG_HIDDEN";
+    public static final String CATALOG_SHOWN = "CATALOG_SHOWN";
 
     public record SubAdmin(Long userId, String name, String email, LocalDateTime grantedAt) {}
 
     /** targetName ist null, wenn das Ziel-Konto nicht mehr existiert. */
-    public record LogEntry(LocalDateTime time, String actor, String action, Long targetId, String targetName) {}
+    public record LogEntry(LocalDateTime time, String actor, String action, Long targetId, String targetName,
+                           String targetText) {}
 
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
 
@@ -99,13 +104,22 @@ public class AdminAccessService {
                 OffsetDateTime.now(clock), actor.getId(), actor.getName(), action, targetId);
     }
 
+    /** Protokollzeile mit einem Text als Ziel (z. B. Übungs-ID), wenn das Ziel kein Konto ist. */
+    @Transactional
+    public void logText(User actor, String action, String targetText) {
+        jdbc.update("""
+                insert into admin_protokoll (zeitpunkt, akteur_id, akteur_name, aktion, ziel_text)
+                values (?, ?, ?, ?, ?)""",
+                OffsetDateTime.now(clock), actor.getId(), actor.getName(), action, targetText);
+    }
+
     @Transactional(readOnly = true)
     public List<LogEntry> recent(int limit) {
         return jdbc.query("""
-                select p.zeitpunkt, p.akteur_name, p.aktion, p.ziel_id, u.name from admin_protokoll p
+                select p.zeitpunkt, p.akteur_name, p.aktion, p.ziel_id, u.name, p.ziel_text from admin_protokoll p
                 left join nutzer u on u.id = p.ziel_id order by p.zeitpunkt desc, p.id desc limit ?""",
                 (rs, i) -> new LogEntry(berlin(rs.getObject(1, OffsetDateTime.class)), rs.getString(2),
-                        rs.getString(3), (Long) rs.getObject(4), rs.getString(5)), limit);
+                        rs.getString(3), (Long) rs.getObject(4), rs.getString(5), rs.getString(6)), limit);
     }
 
     private static LocalDateTime berlin(OffsetDateTime time) {

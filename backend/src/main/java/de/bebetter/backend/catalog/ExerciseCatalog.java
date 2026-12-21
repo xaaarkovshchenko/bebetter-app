@@ -20,13 +20,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Eigener Übungskatalog (Tabellen uebung und gewichtsstufe, Flyway V8).
- * Der Katalog ist klein und ändert sich nur per Migration, daher wird er einmal geladen.
+ * Der Katalog ist klein, daher wird er einmal geladen; der Admin kann ihn pflegen (refresh nach jeder Änderung).
  */
 @Component
 public class ExerciseCatalog {
 
     private final JdbcTemplate jdbc;
     private volatile Map<String, CatalogEntry> entries;
+    private volatile java.util.Set<String> hidden = java.util.Set.of();
 
     public ExerciseCatalog(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -51,7 +52,9 @@ public class ExerciseCatalog {
                             .add(rs.getBigDecimal("gewicht_kg"));
                 });
         Map<String, CatalogEntry> result = new LinkedHashMap<>();
+        java.util.Set<String> hide = new java.util.HashSet<>();
         jdbc.query("select * from uebung order by id", rs -> {
+            if (!rs.getBoolean("aktiv")) hide.add(rs.getString("id"));
             String stepCode = rs.getString("gewichtsstufen");
             var goals = EnumSet.noneOf(Goal.class);
             Arrays.stream(rs.getString("ziele").split(","))
@@ -66,7 +69,24 @@ public class ExerciseCatalog {
                     goals, rs.getString("leichter_id"), rs.getString("schwerer_id"));
             result.put(entry.id(), entry);
         });
+        hidden = java.util.Set.copyOf(hide);
         return Map.copyOf(result);
+    }
+
+    /** Katalog neu laden, z. B. nachdem der Admin eine Übung geändert hat. */
+    public synchronized void refresh() {
+        entries = load();
+    }
+
+    /** Vom Admin ausgeblendet: nicht mehr für neue Pläne, Alternativen und die Katalogseite. */
+    public boolean isHidden(String id) {
+        entries();
+        return hidden.contains(id);
+    }
+
+    /** Alle sichtbaren (nicht ausgeblendeten) Übungen. */
+    public Collection<CatalogEntry> visible() {
+        return entries().values().stream().filter(e -> !hidden.contains(e.id())).toList();
     }
 
     public Optional<CatalogEntry> find(String id) {
@@ -105,6 +125,7 @@ public class ExerciseCatalog {
     public List<CatalogEntry> candidates(String muscleGroup, Goal goal, FitnessLevel level,
                                          EquipmentAccess access) {
         return entries().values().stream()
+                .filter(e -> !hidden.contains(e.id()))
                 .filter(e -> e.muscleGroup().equals(muscleGroup))
                 .filter(e -> e.easierId() == null)
                 .filter(e -> e.equipment().availableWith(access))
@@ -118,6 +139,7 @@ public class ExerciseCatalog {
     public List<CatalogEntry> candidatesAnyGoal(String muscleGroup, FitnessLevel level,
                                                 EquipmentAccess access) {
         return entries().values().stream()
+                .filter(e -> !hidden.contains(e.id()))
                 .filter(e -> e.muscleGroup().equals(muscleGroup))
                 .filter(e -> e.easierId() == null)
                 .filter(e -> e.equipment().availableWith(access))

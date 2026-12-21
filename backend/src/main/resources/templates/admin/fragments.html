@@ -31,6 +31,11 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
             <span th:text="#{nav.admins}">Sub-admins</span>
         </a>
+        <a th:href="@{/admin/catalog}" th:classappend="${active == 'catalog'} ? 'is-active'"
+           th:attr="aria-current=${active == 'catalog'} ? 'page' : null">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+            <span th:text="#{nav.catalog}">Exercises</span>
+        </a>
         <a th:href="@{/admin/log}" th:classappend="${active == 'log'} ? 'is-active'"
            th:attr="aria-current=${active == 'log'} ? 'page' : null">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
