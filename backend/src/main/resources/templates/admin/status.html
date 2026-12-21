@@ -1,0 +1,66 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{status.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('status')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{status.title}">System status</h1>
+            <p class="muted" th:text="#{status.lead}">What runs and what is configured.</p>
+        </header>
+
+        <section class="card">
+            <div class="card-head"><h2 th:text="#{status.services}">Services</h2></div>
+            <ul class="status-list">
+                <li>
+                    <span class="status-name" th:text="#{status.db}">Database</span>
+                    <span class="chip" th:classappend="${st.dbOk} ? 'chip--accent' : 'chip--danger'"
+                          th:text="${st.dbOk} ? #{status.ok} : #{status.down}">OK</span>
+                    <small class="muted" th:if="${st.dbOk}"
+                           th:text="#{status.dbDetail(${'' + st.dbMillis}, ${st.migration ?: '-'})}">1 ms</small>
+                </li>
+                <li>
+                    <span class="status-name" th:text="#{status.nutrition}">Nutrition service</span>
+                    <span class="chip" th:classappend="${st.nutritionOk} ? 'chip--accent' : 'chip--danger'"
+                          th:text="${st.nutritionOk} ? #{status.ok} : #{status.down}">OK</span>
+                    <small class="muted" th:if="${st.nutritionOk}"
+                           th:text="#{status.msDetail(${'' + st.nutritionMillis})}">1 ms</small>
+                </li>
+                <li>
+                    <span class="status-name" th:text="#{status.ai}">AI for meal plans and photos</span>
+                    <span class="chip" th:classappend="${st.aiOk} ? 'chip--accent' : (${st.aiFake} ? 'chip--warn' : 'chip--danger')"
+                          th:text="${st.aiOk} ? #{status.ok} : (${st.aiFake} ? #{status.placeholder} : #{status.unknown})">OK</span>
+                    <small class="muted" th:if="${st.aiModel != null}" th:text="${st.aiModel}">model</small>
+                </li>
+                <li>
+                    <span class="status-name" th:text="#{status.translation}">Instruction translation (Gemini key in backend)</span>
+                    <span class="chip" th:classappend="${st.translationKey} ? 'chip--accent' : 'chip--warn'"
+                          th:text="${st.translationKey} ? #{status.set} : #{status.missing}">set</span>
+                </li>
+                <li>
+                    <span class="status-name" th:text="#{status.telegram}">Telegram bot</span>
+                    <span class="chip" th:classappend="${st.telegram} ? 'chip--accent' : 'chip--warn'"
+                          th:text="${st.telegram} ? #{status.set} : #{status.missing}">set</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2 th:text="#{status.version}">Version and runtime</h2></div>
+            <dl class="fact-grid fact-grid--small">
+                <div><dt th:text="#{status.build}">Build</dt>
+                    <dd th:text="${st.buildTime != null} ? ${#strings.replace(#strings.substringBefore(st.buildTime, '.'), 'T', ' ')} : '-'">-</dd></div>
+                <div th:if="${st.commit != null}"><dt th:text="#{status.commit}">Commit</dt><dd th:text="${st.commit}">abc1234</dd></div>
+                <div><dt th:text="#{status.uptime}">Running for</dt><dd th:text="${uptime}">0 min</dd></div>
+                <div><dt th:text="#{status.memory}">Memory</dt>
+                    <dd th:text="#{status.memoryDetail(${'' + st.heapUsedMb}, ${'' + st.heapMaxMb})}">1 of 2 MB</dd></div>
+                <div><dt th:text="#{status.runtime}">Runtime</dt>
+                    <dd th:text="'Java ' + ${st.java} + ' · Spring Boot ' + ${st.springBoot}">Java</dd></div>
+            </dl>
+        </section>
+    </main>
+</div>
+</body>
+</html>

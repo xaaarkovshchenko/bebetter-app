@@ -54,6 +54,18 @@ public class NutritionAdminClient {
         }
     }
 
+    /** Antwortzeit des Gesundheitsaufrufs in Millisekunden; leer, wenn der Dienst nicht antwortet. */
+    public Optional<Long> health() {
+        long start = System.nanoTime();
+        try {
+            client.get().uri("/nutrition/health").retrieve().toBodilessEntity();
+            return Optional.of((System.nanoTime() - start) / 1_000_000);
+        } catch (RuntimeException e) {
+            log.warn("Nutrition health check failed: {}", e.getMessage());
+            return Optional.empty();
+        }
+    }
+
     public Optional<Stats> stats() {
         try {
             return Optional.ofNullable(client.get().uri("/nutrition/internal/admin-stats")
