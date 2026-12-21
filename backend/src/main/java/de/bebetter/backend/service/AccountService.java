@@ -55,6 +55,11 @@ public class AccountService {
         this.limits = limits;
     }
 
+    private boolean isSubAdmin(Long userId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "select exists(select 1 from admin_berechtigung where nutzer_id = ?)", Boolean.class, userId));
+    }
+
     private User user(Long userId) {
         return users.findById(userId).orElseThrow(() -> new ApiException("User not found."));
     }
@@ -93,7 +98,7 @@ public class AccountService {
                 image = "data:" + row.get("avatar_mime") + ";base64," + Base64.getEncoder().encodeToString(bytes);
         }
         return new AccountResponse(u.getName(), u.getEmail(), u.getRegisteredAt().toLocalDate(),
-                preset, image, design, language);
+                preset, image, design, language, isSubAdmin(userId));
     }
 
     @Transactional

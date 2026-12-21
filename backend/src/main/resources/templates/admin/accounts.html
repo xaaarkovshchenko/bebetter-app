@@ -45,7 +45,10 @@
                         <td th:attr="data-label=#{accounts.col.registered}"
                             th:text="${#temporals.format(user.registeredAt, #messages.msg('date.pattern'))}">Date</td>
                         <td th:attr="data-label=#{accounts.col.role}">
-                            <span class="chip" th:classappend="${user.role == 'ADMIN'} ? 'chip--accent'"
+                            <span class="chip" th:if="${subAdminIds.contains(user.userId)}"
+                                  th:classappend="'chip--accent'" th:text="#{role.SUB}">Sub-admin</span>
+                            <span class="chip" th:unless="${subAdminIds.contains(user.userId)}"
+                                  th:classappend="${user.role == 'ADMIN'} ? 'chip--accent'"
                                   th:text="#{'role.' + ${user.role}}">User</span>
                         </td>
                         <td th:attr="data-label=#{accounts.col.simulation}">
@@ -60,7 +63,7 @@
                             <span class="muted" th:if="${user.role == 'ADMIN'}">–</span>
                         </td>
                         <td th:attr="data-label=#{accounts.col.action}">
-                            <a th:if="${user.role == 'USER'}" class="danger-link"
+                            <a th:if="${user.role == 'USER' and (owner or !subAdminIds.contains(user.userId))}" class="danger-link"
                                th:href="@{/admin/accounts/{id}/delete(id=${user.userId})}" th:text="#{accounts.delete}">Review deletion</a>
                             <span th:if="${user.role == 'ADMIN'}" class="muted" th:text="#{accounts.protected}">Protected</span>
                         </td>

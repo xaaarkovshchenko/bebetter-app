@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, Download, KeyRound, Languages, Send, Sparkles, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, Bot, Download, KeyRound, Languages, Send, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage, tMessage } from '../i18n/index.js';
 import { LANGUAGES, formatDate } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { openAdmin } from '../api/adminSso.js';
 import {
-  changePassword, checkPassword, createTelegramLink, deleteAccount, disconnectTelegram, exportAccount, loadAccount,
+  changePassword, checkPassword, createAdminToken, createTelegramLink, deleteAccount, disconnectTelegram, exportAccount, loadAccount,
   loadTelegram, setTelegramReminder, updateAccount, updateSettings,
 } from '../api/account.js';
 import {
@@ -355,6 +356,34 @@ function DeleteAccount() {
   );
 }
 
+// Nur für Sub-Admins: der Haupt-Admin hat ein eigenes Admin-Login
+function AdminAccess() {
+  const { authorized } = useAuth();
+  const { t } = useTranslation('settings');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function open() {
+    setBusy(true);
+    setError('');
+    try {
+      const { token } = await createAdminToken(authorized);
+      openAdmin(token);          // sendet das Einmal-Token per POST an den Adminbereich
+    } catch {
+      setError(t('adminAccess.error'));
+      setBusy(false);
+    }
+  }
+  return (
+    <Section icon={ShieldCheck} title={t('adminAccess.title')} className="settings-full">
+      <p className="dash-muted">{t('adminAccess.text')}</p>
+      <button type="button" className="btn-primary" disabled={busy} onClick={open}>
+        {busy ? t('adminAccess.busy') : t('adminAccess.open')}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </Section>
+  );
+}
+
 export default function SettingsPage() {
   const { user, authorized } = useAuth();
   const { t } = useTranslation('settings');
@@ -376,6 +405,7 @@ export default function SettingsPage() {
         <>
           <Language account={account} setAccount={setAccount} />
           <Motion />
+          {account.adminAccess && <AdminAccess />}
           <AiConsent />
           <Telegram />
           <AccountDetails account={account} setAccount={setAccount} />

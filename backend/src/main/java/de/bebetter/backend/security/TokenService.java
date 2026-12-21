@@ -32,12 +32,21 @@ public class TokenService {
     }
 
     public String create(User user) {
+        return create(user, VALIDITY_SECONDS);
+    }
+
+    /** Kurzlebiges Token für die einmalige Übergabe an den Adminbereich (/admin/sso). */
+    public String createShortLived(User user, long seconds) {
+        return create(user, seconds);
+    }
+
+    private String create(User user, long validitySeconds) {
         Instant now = Instant.now(clock);
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .id(UUID.randomUUID().toString())
                 .issuer(ISSUER)
                 .issuedAt(now)
-                .expiresAt(now.plusSeconds(VALIDITY_SECONDS))
+                .expiresAt(now.plusSeconds(validitySeconds))
                 .subject(String.valueOf(user.getId()))
                 .claim("role", user.getRole().name())
                 .claim(VERSION_CLAIM, user.getTokenVersion())

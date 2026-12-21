@@ -29,17 +29,23 @@ public class AccountController {
     private final AccountService accounts;
     private final TokenBlocklist blocklist;
     private final TokenService tokens;
+    private final de.bebetter.backend.service.AdminAccessService adminAccess;
+    private final de.bebetter.backend.repository.UserRepository users;
 
     private final LegalConsents consents;
     private final Clock clock;
 
     public AccountController(AccountService accounts, TokenBlocklist blocklist, TokenService tokens,
-                             LegalConsents consents, Clock clock) {
+                             LegalConsents consents, Clock clock,
+                             de.bebetter.backend.service.AdminAccessService adminAccess,
+                             de.bebetter.backend.repository.UserRepository users) {
         this.accounts = accounts;
         this.blocklist = blocklist;
         this.tokens = tokens;
         this.consents = consents;
         this.clock = clock;
+        this.adminAccess = adminAccess;
+        this.users = users;
     }
 
     private static Long id(Jwt jwt) {
@@ -63,6 +69,18 @@ public class AccountController {
         var user = accounts.changePassword(id(jwt), request);
         // Alle alten Tokens (auch dieses) sind jetzt ungültig; dieses Gerät bleibt mit einem neuen angemeldet
         return new PasswordChangedResponse("Password changed.", tokens.create(user), tokens.validitySeconds());
+    }
+
+    /**
+     * Einmal-Token für Sub-Admins: „Admin-Bereich öffnen“ in den Einstellungen. Das normale App-Token
+     * wird nicht verbraucht (der Adminbereich sperrt das übergebene Token nach einmaliger Nutzung).
+     */
+    @PostMapping("/account/admin-token")
+    public java.util.Map<String, String> adminToken(@AuthenticationPrincipal Jwt jwt) {
+        var user = users.findById(id(jwt)).orElseThrow(() -> new de.bebetter.backend.web.ApiException("User not found."));
+        if (user.isAdmin() || !adminAccess.isSubAdmin(user.getId()))
+            throw new de.bebetter.backend.web.ApiException("Access denied.");
+        return java.util.Map.of("token", tokens.createShortLived(user, 120));
     }
 
     @PutMapping("/account/settings")

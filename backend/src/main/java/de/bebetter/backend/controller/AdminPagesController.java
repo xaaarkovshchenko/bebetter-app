@@ -5,6 +5,7 @@ import de.bebetter.backend.repository.UserRepository;
 import de.bebetter.backend.security.TokenBlocklist;
 import de.bebetter.backend.service.AccountService;
 import de.bebetter.backend.dto.AccountRequests;
+import de.bebetter.backend.service.AdminAccessService;
 import de.bebetter.backend.service.AdminService;
 import de.bebetter.backend.web.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,12 +43,13 @@ public class AdminPagesController {
     private final TokenBlocklist blocklist;
     private final JdbcTemplate jdbc;
     private final AccountService accounts;
+    private final AdminAccessService access;
     private final String frontend;
     private final HttpSessionSecurityContextRepository sessions =
             new HttpSessionSecurityContextRepository();
 
     public AdminPagesController(AdminService admin, UserRepository users, JwtDecoder decoder,
-                                TokenBlocklist blocklist, JdbcTemplate jdbc, AccountService accounts,
+                                TokenBlocklist blocklist, JdbcTemplate jdbc, AccountService accounts, AdminAccessService access,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
         this.users = users;
@@ -55,6 +57,7 @@ public class AdminPagesController {
         this.blocklist = blocklist;
         this.jdbc = jdbc;
         this.accounts = accounts;
+        this.access = access;
         this.frontend = frontend.replaceAll("/+$", "");
     }
 
@@ -73,7 +76,11 @@ public class AdminPagesController {
             return "redirect:" + frontend + "/login?adminError=1";
         }
         User user = users.findById(Long.valueOf(jwt.getSubject())).orElse(null);
-        if (user == null || !user.isAdmin() || !"ADMIN".equals(jwt.getClaimAsString("role"))) {
+        String role = jwt.getClaimAsString("role");
+        // Haupt-Admin: Rolle ADMIN. Sub-Admin: normales Konto (USER) mit Eintrag in admin_berechtigung.
+        boolean owner = user != null && user.isAdmin() && "ADMIN".equals(role);
+        boolean sub = user != null && !user.isAdmin() && "USER".equals(role) && access.isSubAdmin(user.getId());
+        if (!owner && !sub) {
             res.sendError(403);
             return null;
         }
@@ -81,12 +88,16 @@ public class AdminPagesController {
         var old = req.getSession(false);
         if (old != null) old.invalidate();
         var context = SecurityContextHolder.createEmptyContext();
+        var authorities = owner
+                ? List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_OWNER"))
+                : List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
         context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                user.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+                user.getEmail(), null, authorities));
         SecurityContextHolder.setContext(context);
         sessions.saveContext(context, req, res);
         req.getSession().setAttribute("adminName", user.getName());
         rememberAppSettings(user.getId(), req);
+        access.log(user, AdminAccessService.LOGIN, null);
         blocklist.block(jwt.getId(), jwt.getExpiresAt());   // Übergabe-Token verbrauchen (Aufruf wie in AuthService)
         return "redirect:/admin/overview";
     }
@@ -116,6 +127,12 @@ public class AdminPagesController {
         return DARK.contains(design(req));
     }
 
+    /** Nur der Haupt-Admin sieht „Sub-Admins“ und darf Sub-Admins löschen. */
+    @ModelAttribute("owner")
+    public boolean owner(HttpServletRequest req) {
+        return req.isUserInRole("OWNER");
+    }
+
     @ModelAttribute("currentPath")
     public String currentPath(HttpServletRequest req) {
         return req.getRequestURI();
@@ -127,6 +144,44 @@ public class AdminPagesController {
                                HttpServletRequest req) {
         if (PAIRS.containsKey(design)) req.getSession().setAttribute(DESIGN_KEY, design);
         return "redirect:" + safeBack(back);
+    }
+
+    /** Sub-Admins verwalten (nur Haupt-Admin; in SecurityConfig auf ROLE_OWNER beschränkt). */
+    @GetMapping("/admin/admins")
+    public String admins(Model model) {
+        model.addAttribute("subAdmins", access.subAdmins());
+        return "admin/admins";
+    }
+
+    @PostMapping("/admin/admins")
+    public String addSubAdmin(@RequestParam String email, java.security.Principal principal,
+                              RedirectAttributes flash) {
+        try {
+            access.add(actor(principal), email);
+            flash.addFlashAttribute("success", "flash.subAdded");
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", errorKey(ex));
+        }
+        return "redirect:/admin/admins";
+    }
+
+    @PostMapping("/admin/admins/{id}/remove")
+    public String removeSubAdmin(@PathVariable Long id, java.security.Principal principal,
+                                 RedirectAttributes flash) {
+        try {
+            access.remove(actor(principal), id);
+            flash.addFlashAttribute("success", "flash.subRemoved");
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", errorKey(ex));
+        }
+        return "redirect:/admin/admins";
+    }
+
+    /** Aktionsprotokoll (alle Admins, nur lesen). */
+    @GetMapping("/admin/log")
+    public String log(Model model) {
+        model.addAttribute("entries", access.recent(200));
+        return "admin/log";
     }
 
     /** Einstellungsseite: Sprache und Design der Adminseiten. */
@@ -167,15 +222,18 @@ public class AdminPagesController {
     @GetMapping("/admin/accounts")
     public String accounts(Model model) {
         model.addAttribute("users", admin.userList());
+        model.addAttribute("subAdminIds", access.subAdminIds());
         return "admin/accounts";
     }
 
     /** Berechtigung „Wochen simulieren“ ein- oder ausschalten (POST mit CSRF). */
     @PostMapping("/admin/accounts/{id}/simulation")
     public String simulation(@PathVariable Long id, @RequestParam boolean enabled,
-                             RedirectAttributes flash) {
+                             java.security.Principal principal, RedirectAttributes flash) {
         try {
             admin.setSimulation(id, enabled);
+            access.log(actor(principal), enabled ? AdminAccessService.SIMULATION_ON
+                    : AdminAccessService.SIMULATION_OFF, id);
             flash.addFlashAttribute("success", enabled ? "flash.simOn" : "flash.simOff");
         } catch (ApiException ex) {
             flash.addFlashAttribute("error", errorKey(ex));
@@ -185,7 +243,12 @@ public class AdminPagesController {
 
     /** GET zeigt nur die Sicherheitsabfrage – löscht nichts. */
     @GetMapping("/admin/accounts/{id}/delete")
-    public String confirmDelete(@PathVariable Long id, Model model, RedirectAttributes flash) {
+    public String confirmDelete(@PathVariable Long id, Model model, HttpServletRequest req,
+                                RedirectAttributes flash) {
+        if (access.isSubAdmin(id) && !req.isUserInRole("OWNER")) {
+            flash.addFlashAttribute("error", "error.ownerOnly");
+            return "redirect:/admin/accounts";
+        }
         try {
             model.addAttribute("user", admin.user(id));
             return "admin/account-delete";
@@ -197,9 +260,16 @@ public class AdminPagesController {
 
     /** Erst das bestätigte POST-Formular (mit CSRF) löscht dauerhaft. */
     @PostMapping("/admin/accounts/{id}/delete")
-    public String delete(@PathVariable Long id, RedirectAttributes flash) {
+    public String delete(@PathVariable Long id, java.security.Principal principal,
+                         HttpServletRequest req, RedirectAttributes flash) {
+        if (access.isSubAdmin(id) && !req.isUserInRole("OWNER")) {
+            flash.addFlashAttribute("error", "error.ownerOnly");
+            return "redirect:/admin/accounts";
+        }
         try {
+            User actor = actor(principal);
             admin.delete(id);
+            access.log(actor, AdminAccessService.USER_DELETED, id);
             flash.addFlashAttribute("success", "flash.deleted");
         } catch (ApiException ex) {
             flash.addFlashAttribute("error", errorKey(ex));
@@ -234,8 +304,13 @@ public class AdminPagesController {
         return switch (String.valueOf(ex.getMessage())) {
             case "Admin cannot be deleted." -> "error.adminDelete";
             case "Admin cannot simulate weeks." -> "error.adminSimulate";
+            case "error.noAccount", "error.isAdmin", "error.alreadySub", "error.notSub" -> ex.getMessage();
             default -> "error.notFound";
         };
+    }
+
+    private User actor(java.security.Principal principal) {
+        return users.findByEmailIgnoreCase(principal.getName()).orElseThrow();
     }
 
     /** Design und Sprache aus den App-Einstellungen des Admins übernehmen (falls gesetzt). */

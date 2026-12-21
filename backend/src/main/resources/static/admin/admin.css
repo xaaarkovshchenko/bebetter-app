@@ -436,3 +436,18 @@ html:is([data-design="liquid-glass"], [data-design="white-glass"]) .admin-sideba
 .choice:has(input:checked) { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-text); }
 .choice:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .choice-grid + p { margin: 14px 0 0; }
+
+/* Sub-Admins */
+.inline-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0; }
+.inline-form .field { flex: 1; min-width: 220px; margin: 0; }
+.inline-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+.inline-form input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

@@ -57,5 +57,12 @@
     "confirm": "Enter your password to confirm",
     "busy": "Deleting...",
     "submit": "Delete my account for good"
+  },
+  "adminAccess": {
+    "title": "Admin area",
+    "text": "You have admin access. The admin area opens in a new view and uses your normal account.",
+    "open": "Open admin area",
+    "busy": "Opening...",
+    "error": "The admin area could not be opened. Please try again."
   }
 }
