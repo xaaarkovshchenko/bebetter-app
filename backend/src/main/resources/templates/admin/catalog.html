@@ -1,0 +1,82 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{catalog.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('catalog')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{catalog.title}">Exercises</h1>
+            <p class="muted" th:text="#{catalog.lead}">Exercise catalog</p>
+        </header>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <section class="card">
+            <form th:action="@{/admin/catalog}" method="get" class="filter-bar">
+                <label class="field grow">
+                    <span class="visually-hidden" th:text="#{catalog.search}">Search</span>
+                    <input class="text-input" type="search" name="q" th:value="${q}" th:placeholder="#{catalog.search}" autocomplete="off">
+                </label>
+                <label class="field">
+                    <span class="visually-hidden" th:text="#{catalog.group}">Muscle group</span>
+                    <select class="text-input" name="group">
+                        <option value="" th:text="#{catalog.allGroups}">All groups</option>
+                        <option th:each="g : ${groups}" th:value="${g}" th:selected="${fGroup == g}" th:text="#{'catalog.group.' + ${g}}">Chest</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span class="visually-hidden" th:text="#{catalog.equipment}">Equipment</span>
+                    <select class="text-input" name="equipment">
+                        <option value="" th:text="#{catalog.allEquipment}">All equipment</option>
+                        <option th:each="e : ${equipments}" th:value="${e}" th:selected="${fEquipment == e}" th:text="#{'catalog.equipment.' + ${e}}">Barbell</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span class="visually-hidden" th:text="#{catalog.state}">State</span>
+                    <select class="text-input" name="state">
+                        <option value="" th:text="#{catalog.stateAll}">All</option>
+                        <option value="active" th:selected="${fState == 'active'}" th:text="#{catalog.stateActive}">Visible</option>
+                        <option value="hidden" th:selected="${fState == 'hidden'}" th:text="#{catalog.stateHidden}">Hidden</option>
+                    </select>
+                </label>
+                <button type="submit" class="refresh-button" th:text="#{catalog.filter}">Filter</button>
+                <a class="btn-primary link-button" th:href="@{/admin/catalog/new}" th:text="#{catalog.new}">New exercise</a>
+            </form>
+            <p class="muted" th:text="#{catalog.count(${'' + #lists.size(rows)})}">12 exercises</p>
+
+            <div class="table-wrap">
+                <table class="user-table">
+                    <caption class="visually-hidden" th:text="#{catalog.title}">Exercises</caption>
+                    <thead>
+                    <tr>
+                        <th th:text="#{catalog.col.name}">Name</th>
+                        <th th:text="#{catalog.col.group}">Muscle group</th>
+                        <th th:text="#{catalog.col.equipment}">Equipment</th>
+                        <th th:text="#{catalog.col.level}">Level</th>
+                        <th th:text="#{catalog.col.uses}">In plans</th>
+                        <th th:text="#{catalog.col.state}">State</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td class="cell-name" th:attr="data-label=#{catalog.col.name}">
+                            <a class="name-link" th:href="@{/admin/catalog/{id}(id=${r.id})}"><strong th:text="${r.name}">Name</strong></a>
+                        </td>
+                        <td th:attr="data-label=#{catalog.col.group}" th:text="#{'catalog.group.' + ${r.group}}">Chest</td>
+                        <td th:attr="data-label=#{catalog.col.equipment}" th:text="#{'catalog.equipment.' + ${r.equipment}}">Barbell</td>
+                        <td th:attr="data-label=#{catalog.col.level}" th:text="${r.advancedOnly} ? #{catalog.advanced} : #{catalog.all}">All</td>
+                        <td th:attr="data-label=#{catalog.col.uses}" th:text="${r.uses}">0</td>
+                        <td th:attr="data-label=#{catalog.col.state}">
+                            <span class="chip" th:classappend="${r.active} ? 'chip--accent' : 'chip--warn'"
+                                  th:text="${r.active} ? #{catalog.stateActive} : #{catalog.stateHidden}">Visible</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

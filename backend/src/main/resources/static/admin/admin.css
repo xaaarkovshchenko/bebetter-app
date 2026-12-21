@@ -398,6 +398,8 @@ html:is([data-design="liquid-glass"], [data-design="white-glass"]) .admin-sideba
     backdrop-filter: blur(24px) saturate(180%);
   }
   html:is([data-design="white-glass"], [data-design="white-neon"]) .admin-nav { box-shadow: 0 8px 24px rgba(15, 23, 32, 0.12); }
+  .admin-nav { grid-auto-columns: minmax(62px, 1fr); overflow-x: auto; scrollbar-width: none; }
+  .admin-nav::-webkit-scrollbar { display: none; }
   .admin-nav a { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 2px; font-size: 0.68rem; white-space: nowrap; }
 
   .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -506,3 +508,22 @@ html:is([data-design="liquid-glass"], [data-design="white-glass"]) .admin-sideba
 .status-name { flex: 1 1 220px; font-weight: 600; }
 .chip--warn { color: var(--orange); background: color-mix(in srgb, var(--orange) 14%, transparent); border-color: color-mix(in srgb, var(--orange) 45%, transparent); }
 .fact-grid--small dd { font-size: 1rem; }
+
+/* Übungskatalog */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filter-bar .field { margin: 0; min-width: 150px; }
+.filter-bar .field.grow { flex: 1 1 220px; }
+.text-input { width: 100%; min-height: 44px; padding: 0 16px; font: inherit; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 999px; }
+.text-input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+select.text-input { padding-right: 32px; }
+.field-label { display: block; margin-bottom: 6px; font-weight: 600; }
+.sub-title { margin: 20px 0 12px; }
+.choice--wide { margin-top: 12px; justify-content: flex-start; }
+.back-link { display: inline-block; margin-bottom: 8px; color: var(--muted); text-decoration: none; }
+.back-link:hover { color: var(--text); }
+.settings-form .field + p, .settings-form .choice-grid + p { margin: 10px 0 14px; }
+.admin-nav { }
+@media (max-width: 640px) {
+  .filter-bar .field { flex: 1 1 100%; }
+  .filter-bar .refresh-button, .filter-bar .btn-primary { flex: 1 1 40%; text-align: center; justify-content: center; }
+}

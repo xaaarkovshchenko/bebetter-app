@@ -45,6 +45,7 @@ public class AdminPagesController {
     private final AccountService accounts;
     private final AdminAccessService access;
     private final de.bebetter.backend.service.SystemStatusService systemStatus;
+    private final de.bebetter.backend.service.AdminCatalogService catalogAdmin;
     private final de.bebetter.backend.service.DashboardService dashboard;
     private final de.bebetter.backend.service.NutritionAdminClient nutritionStats;
     private final String frontend;
@@ -55,6 +56,7 @@ public class AdminPagesController {
                                 TokenBlocklist blocklist, JdbcTemplate jdbc, AccountService accounts, AdminAccessService access,
                                 de.bebetter.backend.service.DashboardService dashboard,
                                 de.bebetter.backend.service.SystemStatusService systemStatus,
+                                de.bebetter.backend.service.AdminCatalogService catalogAdmin,
                                 de.bebetter.backend.service.NutritionAdminClient nutritionStats,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
@@ -66,6 +68,7 @@ public class AdminPagesController {
         this.access = access;
         this.dashboard = dashboard;
         this.systemStatus = systemStatus;
+        this.catalogAdmin = catalogAdmin;
         this.nutritionStats = nutritionStats;
         this.frontend = frontend.replaceAll("/+$", "");
     }
@@ -186,7 +189,149 @@ public class AdminPagesController {
         return "redirect:/admin/admins";
     }
 
-    /** Aktionsprotokoll (alle Admins, nur lesen). */
+    // ---------- Übungskatalog ----------
+
+    @GetMapping("/admin/catalog")
+    public String catalogList(@RequestParam(required = false) String q, @RequestParam(required = false) String group,
+                              @RequestParam(required = false) String equipment,
+                              @RequestParam(required = false) String state, Model model) {
+        model.addAttribute("rows", catalogAdmin.list(q, group, equipment, state));
+        model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("fGroup", group == null ? "" : group);
+        model.addAttribute("fEquipment", equipment == null ? "" : equipment);
+        model.addAttribute("fState", state == null ? "" : state);
+        catalogLists(model);
+        return "admin/catalog";
+    }
+
+    @GetMapping("/admin/catalog/new")
+    public String catalogNew(Model model) {
+        model.addAttribute("isNew", true);
+        model.addAttribute("f", new CatalogFormView("", "quads", "DUMBBELL", "TOTAL", "0.150", false,
+                List.of("MUSCLE_GAIN", "FAT_LOSS", "HEALTH"), ""));
+        catalogLists(model);
+        return "admin/catalog-form";
+    }
+
+    @GetMapping("/admin/catalog/{id}")
+    public String catalogEdit(@PathVariable String id, Model model, RedirectAttributes flash) {
+        try {
+            var d = catalogAdmin.detail(id);
+            model.addAttribute("isNew", false);
+            model.addAttribute("d", d);
+            model.addAttribute("f", new CatalogFormView(d.row().name(), d.row().group(), d.row().equipment(),
+                    d.row().loadType(), d.startFactor() == null ? "" : d.startFactor().toPlainString(),
+                    d.row().advancedOnly(), d.goals(), d.mediaSearch() == null ? "" : d.mediaSearch()));
+            catalogLists(model);
+            return "admin/catalog-form";
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", errorKey(ex));
+            return "redirect:/admin/catalog";
+        }
+    }
+
+    @PostMapping("/admin/catalog")
+    public String catalogCreate(@ModelAttribute CatalogFormView f, java.security.Principal principal, Model model,
+                                RedirectAttributes flash) {
+        try {
+            String id = catalogAdmin.create(actor(principal), f.toForm());
+            flash.addFlashAttribute("success", "flash.catalogCreated");
+            return "redirect:/admin/catalog/" + id;
+        } catch (ApiException ex) {
+            model.addAttribute("isNew", true);
+            model.addAttribute("f", f);
+            model.addAttribute("error", errorKey(ex));
+            catalogLists(model);
+            return "admin/catalog-form";
+        }
+    }
+
+    @PostMapping("/admin/catalog/{id}")
+    public String catalogUpdate(@PathVariable String id, @ModelAttribute CatalogFormView f,
+                                java.security.Principal principal, Model model, RedirectAttributes flash) {
+        try {
+            catalogAdmin.update(actor(principal), id, f.toForm());
+            flash.addFlashAttribute("success", "flash.catalogSaved");
+            return "redirect:/admin/catalog/" + id;
+        } catch (ApiException ex) {
+            model.addAttribute("isNew", false);
+            try {
+                model.addAttribute("d", catalogAdmin.detail(id));
+            } catch (ApiException gone) {
+                flash.addFlashAttribute("error", errorKey(gone));
+                return "redirect:/admin/catalog";
+            }
+            model.addAttribute("f", f);
+            model.addAttribute("error", errorKey(ex));
+            catalogLists(model);
+            return "admin/catalog-form";
+        }
+    }
+
+    @PostMapping("/admin/catalog/{id}/active")
+    public String catalogActive(@PathVariable String id, @RequestParam boolean active,
+                                java.security.Principal principal, RedirectAttributes flash) {
+        try {
+            catalogAdmin.setActive(actor(principal), id, active);
+            flash.addFlashAttribute("success", active ? "flash.catalogShown" : "flash.catalogHidden");
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", errorKey(ex));
+        }
+        return "redirect:/admin/catalog/" + id;
+    }
+
+    private void catalogLists(Model model) {
+        model.addAttribute("groups", de.bebetter.backend.service.AdminCatalogService.GROUPS);
+        model.addAttribute("equipments", de.bebetter.backend.service.AdminCatalogService.EQUIPMENT);
+        model.addAttribute("loadTypes", de.bebetter.backend.service.AdminCatalogService.LOAD_TYPES);
+        model.addAttribute("goalCodes", de.bebetter.backend.service.AdminCatalogService.GOALS);
+    }
+
+    /** Formularwerte der Übungsseite (Text, damit auch falsche Eingaben wieder angezeigt werden können). */
+    public static class CatalogFormView {
+        public String name, group, equipment, loadType, startFactor, mediaSearch;
+        public boolean advancedOnly;
+        public List<String> goals = List.of();
+
+        public CatalogFormView() {}
+
+        CatalogFormView(String name, String group, String equipment, String loadType, String startFactor,
+                        boolean advancedOnly, List<String> goals, String mediaSearch) {
+            this.name = name; this.group = group; this.equipment = equipment; this.loadType = loadType;
+            this.startFactor = startFactor; this.advancedOnly = advancedOnly; this.goals = goals;
+            this.mediaSearch = mediaSearch;
+        }
+
+        public String getName() { return name; }
+        public void setName(String v) { name = v; }
+        public String getGroup() { return group; }
+        public void setGroup(String v) { group = v; }
+        public String getEquipment() { return equipment; }
+        public void setEquipment(String v) { equipment = v; }
+        public String getLoadType() { return loadType; }
+        public void setLoadType(String v) { loadType = v; }
+        public String getStartFactor() { return startFactor; }
+        public void setStartFactor(String v) { startFactor = v; }
+        public String getMediaSearch() { return mediaSearch; }
+        public void setMediaSearch(String v) { mediaSearch = v; }
+        public boolean isAdvancedOnly() { return advancedOnly; }
+        public void setAdvancedOnly(boolean v) { advancedOnly = v; }
+        public List<String> getGoals() { return goals; }
+        public void setGoals(List<String> v) { goals = v == null ? List.of() : v; }
+
+        de.bebetter.backend.service.AdminCatalogService.Form toForm() {
+            java.math.BigDecimal factor = null;
+            try {
+                if (startFactor != null && !startFactor.isBlank())
+                    factor = new java.math.BigDecimal(startFactor.trim().replace(',', '.'));
+            } catch (NumberFormatException ex) {
+                throw new ApiException("error.catalogFactor");
+            }
+            return new de.bebetter.backend.service.AdminCatalogService.Form(name, group, equipment, loadType,
+                    factor, advancedOnly, goals, mediaSearch);
+        }
+    }
+
     /** Systemstatus: Datenbank, Ernährungsdienst, KI, Version. Nur Lesen. */
     @GetMapping("/admin/status")
     public String status(Model model) {
@@ -197,6 +342,7 @@ public class AdminPagesController {
         return "admin/status";
     }
 
+    /** Aktionsprotokoll (alle Admins, nur lesen). */
     @GetMapping("/admin/log")
     public String log(Model model) {
         model.addAttribute("entries", access.recent(200));
@@ -379,7 +525,9 @@ public class AdminPagesController {
             case "Admin cannot be deleted." -> "error.adminDelete";
             case "Admin cannot simulate weeks." -> "error.adminSimulate";
             case "error.noAccount", "error.isAdmin", "error.alreadySub", "error.notSub",
-                 "error.adminSuspend", "error.adminLogout" -> ex.getMessage();
+                 "error.adminSuspend", "error.adminLogout", "error.catalogNotFound", "error.catalogName",
+                 "error.catalogExists", "error.catalogField", "error.catalogCombo", "error.catalogFactor",
+                 "error.catalogGoals", "error.catalogChain" -> ex.getMessage();
             default -> "error.notFound";
         };
     }

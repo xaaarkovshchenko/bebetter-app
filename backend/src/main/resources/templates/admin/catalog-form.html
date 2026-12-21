@@ -1,0 +1,112 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{catalog.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('catalog')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <a class="back-link" th:href="@{/admin/catalog}" th:text="'← ' + #{catalog.back}">Back</a>
+            <h1 th:if="${isNew}" th:text="#{catalog.newTitle}">New exercise</h1>
+            <h1 th:unless="${isNew}" th:text="${d.row.name}">Name</h1>
+            <p class="muted" th:if="${isNew}" th:text="#{catalog.newLead}">The ID is created from the name.</p>
+            <p class="muted" th:unless="${isNew}">
+                <span class="chip" th:classappend="${d.row.active} ? 'chip--accent' : 'chip--warn'"
+                      th:text="${d.row.active} ? #{catalog.stateActive} : #{catalog.stateHidden}">Visible</span>
+                <span th:text="#{catalog.usedIn(${'' + d.row.uses})}">In 0 plan entries</span>
+            </p>
+        </header>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <form th:action="${isNew} ? @{/admin/catalog} : @{/admin/catalog/{id}(id=${d.row.id})}" method="post" class="settings-form">
+            <section class="card">
+                <label class="field">
+                    <span class="field-label" th:text="#{catalog.col.name}">Name</span>
+                    <input class="text-input" type="text" name="name" required minlength="3" maxlength="80"
+                           th:value="${f.name}" autocomplete="off">
+                </label>
+                <p class="muted" th:text="#{catalog.nameHint}">English name; other languages show this name for new exercises.</p>
+            </section>
+
+            <section class="card">
+                <h2 th:text="#{catalog.group}">Muscle group</h2>
+                <div class="choice-grid">
+                    <label class="choice" th:each="g : ${groups}">
+                        <input type="radio" name="group" th:value="${g}" th:checked="${f.group == g}" required>
+                        <span th:text="#{'catalog.group.' + ${g}}">Chest</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 th:text="#{catalog.equipment}">Equipment</h2>
+                <div class="choice-grid">
+                    <label class="choice" th:each="e : ${equipments}">
+                        <input type="radio" name="equipment" th:value="${e}" th:checked="${f.equipment == e}" required>
+                        <span th:text="#{'catalog.equipment.' + ${e}}">Barbell</span>
+                    </label>
+                </div>
+                <h2 class="sub-title" th:text="#{catalog.loadType}">Weight type</h2>
+                <div class="choice-grid">
+                    <label class="choice" th:each="l : ${loadTypes}">
+                        <input type="radio" name="loadType" th:value="${l}" th:checked="${f.loadType == l}" required>
+                        <span th:text="#{'catalog.load.' + ${l}}">Total weight</span>
+                    </label>
+                </div>
+                <p class="muted" th:text="#{catalog.loadHint}">Bodyweight exercises have no weight.</p>
+                <label class="field">
+                    <span class="field-label" th:text="#{catalog.factor}">Start factor</span>
+                    <input class="text-input" type="text" inputmode="decimal" name="startFactor" th:value="${f.startFactor}"
+                           maxlength="6" autocomplete="off">
+                </label>
+                <p class="muted" th:text="#{catalog.factorHint}">Share of body weight for a male beginner (8 to 12 reps).</p>
+            </section>
+
+            <section class="card">
+                <h2 th:text="#{catalog.goals}">Suitable goals</h2>
+                <div class="choice-grid">
+                    <label class="choice" th:each="g : ${goalCodes}">
+                        <input type="checkbox" name="goals" th:value="${g}" th:checked="${f.goals.contains(g)}">
+                        <span th:text="#{'catalog.goal.' + ${g}}">Muscle gain</span>
+                    </label>
+                </div>
+                <label class="choice choice--wide">
+                    <input type="checkbox" name="advancedOnly" value="true" th:checked="${f.advancedOnly}">
+                    <span th:text="#{catalog.advancedOnly}">Advanced only</span>
+                </label>
+            </section>
+
+            <section class="card">
+                <label class="field">
+                    <span class="field-label" th:text="#{catalog.media}">Picture search term</span>
+                    <input class="text-input" type="text" name="mediaSearch" maxlength="80" th:value="${f.mediaSearch}" autocomplete="off">
+                </label>
+                <p class="muted" th:text="#{catalog.mediaHint}">English term to find the animation. A changed term loads the picture again.</p>
+            </section>
+
+            <section class="card" th:if="${!isNew and (d.row.easierId != null or d.row.harderId != null)}">
+                <h2 th:text="#{catalog.chain}">Variant chain</h2>
+                <p class="muted" th:text="#{catalog.chainHint}">Group, equipment and weight type stay fixed.</p>
+                <p th:if="${d.easierName != null}"><strong th:text="#{catalog.easier}">Easier</strong>: <span th:text="${d.easierName}">x</span></p>
+                <p th:if="${d.harderName != null}"><strong th:text="#{catalog.harder}">Harder</strong>: <span th:text="${d.harderName}">x</span></p>
+            </section>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" th:text="${isNew} ? #{catalog.create} : #{catalog.save}">Save</button>
+            </div>
+        </form>
+
+        <section class="card card--narrow" th:unless="${isNew}">
+            <h2 th:text="${d.row.active} ? #{catalog.hideTitle} : #{catalog.showTitle}">Hide</h2>
+            <p class="muted" th:text="${d.row.active} ? #{catalog.hideText} : #{catalog.showText}">Hidden exercises are not used for new plans.</p>
+            <form th:action="@{/admin/catalog/{id}/active(id=${d.row.id})}" method="post" class="form-actions">
+                <input type="hidden" name="active" th:value="${!d.row.active}">
+                <button type="submit" th:class="${d.row.active} ? 'refresh-button danger-outline' : 'btn-primary'"
+                        th:text="${d.row.active} ? #{catalog.hide} : #{catalog.show}">Hide</button>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

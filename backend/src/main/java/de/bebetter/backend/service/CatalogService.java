@@ -59,7 +59,7 @@ public class CatalogService {
         var today = userTime.today(userId);
         var session = todaySession(userId);
         var withResult = withResult(session);
-        return catalog.all().stream()
+        return catalog.visible().stream()
                 .sorted(Comparator.comparing(CatalogEntry::muscleGroup).thenComparing(CatalogEntry::name))
                 .map(e -> {
                     var root = catalog.root(e);

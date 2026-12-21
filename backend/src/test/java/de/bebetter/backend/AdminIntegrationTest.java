@@ -200,6 +200,93 @@ class AdminIntegrationTest extends Sprint5Support {
         mvc.perform(get("/admin/status")).andExpect(redirectedUrl(FRONTEND + "/login"));
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    de.bebetter.backend.catalog.ExerciseCatalog exerciseCatalog;
+
+    private String csrfFrom(String html) {
+        var m = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(html);
+        assertTrue(m.find(), html);
+        return m.group(1);
+    }
+
+    @Test void catalogCanBeListedCreatedChangedAndHiddenWithoutBreakingPlans() throws Exception {
+        var s = session(adminToken());
+        var csrf = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf();
+        String list = mvc.perform(get("/admin/catalog").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(list.contains("Exercise catalog") && list.contains("Goblet Squat"), list);
+        assertTrue(mvc.perform(get("/admin/catalog").session(s).param("q", "goblet")).andReturn().getResponse()
+                .getContentAsString().contains("Goblet Squat"));
+
+        // Neue Übung: ungültige Kombination wird mit Hinweis abgelehnt, nichts gespeichert
+        mvc.perform(post("/admin/catalog").session(s).with(csrf).param("name", "Test Curl")
+                        .param("group", "biceps").param("equipment", "BODYWEIGHT").param("loadType", "TOTAL")
+                        .param("startFactor", "0.1").param("goals", "HEALTH"))
+                .andExpect(status().isOk()).andExpect(result ->
+                        assertTrue(result.getResponse().getContentAsString().contains("does not fit")));
+        assertEquals(0, jdbc.queryForObject("select count(*) from uebung where id = 'test_curl'", Integer.class));
+
+        mvc.perform(post("/admin/catalog").session(s).with(csrf).param("name", "Test Curl")
+                        .param("group", "biceps").param("equipment", "DUMBBELL").param("loadType", "PER_HAND")
+                        .param("startFactor", "0,06").param("goals", "MUSCLE_GAIN").param("goals", "HEALTH")
+                        .param("mediaSearch", "dumbbell curl"))
+                .andExpect(redirectedUrl("/admin/catalog/test_curl"));
+        try {
+            assertTrue(exerciseCatalog.find("test_curl").isPresent());
+            assertEquals("DUMBBELL", jdbc.queryForObject("select gewichtsstufen from uebung where id='test_curl'", String.class));
+            // doppelter Name
+            mvc.perform(post("/admin/catalog").session(s).with(csrf).param("name", "Test Curl")
+                            .param("group", "biceps").param("equipment", "DUMBBELL").param("loadType", "PER_HAND")
+                            .param("startFactor", "0.06").param("goals", "HEALTH"))
+                    .andExpect(status().isOk()).andExpect(result ->
+                            assertTrue(result.getResponse().getContentAsString().contains("already exists")));
+
+            // ändern
+            mvc.perform(post("/admin/catalog/test_curl").session(s).with(csrf).param("name", "Test Curl 2")
+                            .param("group", "biceps").param("equipment", "DUMBBELL").param("loadType", "PER_HAND")
+                            .param("startFactor", "0.07").param("goals", "HEALTH").param("advancedOnly", "true"))
+                    .andExpect(redirectedUrl("/admin/catalog/test_curl"));
+            assertEquals("Test Curl 2", exerciseCatalog.find("test_curl").orElseThrow().name());
+            assertTrue(exerciseCatalog.find("test_curl").orElseThrow().advancedOnly());
+
+            // ausblenden: nicht mehr in Kandidaten, aber noch auffindbar
+            mvc.perform(post("/admin/catalog/test_curl/active").session(s).with(csrf).param("active", "false"))
+                    .andExpect(redirectedUrl("/admin/catalog/test_curl"));
+            assertTrue(exerciseCatalog.isHidden("test_curl"));
+            assertTrue(exerciseCatalog.find("test_curl").isPresent());
+            assertFalse(exerciseCatalog.visible().stream().anyMatch(e -> e.id().equals("test_curl")));
+            mvc.perform(post("/admin/catalog/test_curl/active").session(s).with(csrf).param("active", "true"));
+            assertFalse(exerciseCatalog.isHidden("test_curl"));
+
+            // Variantenkette: Gruppe ändern geht nicht, Ausblenden betrifft die ganze Kette
+            mvc.perform(post("/admin/catalog/split_squat").session(s).with(csrf).param("name", "Split Squat")
+                            .param("group", "chest").param("equipment", "BODYWEIGHT").param("loadType", "BODYWEIGHT")
+                            .param("goals", "HEALTH"))
+                    .andExpect(status().isOk()).andExpect(result ->
+                            assertTrue(result.getResponse().getContentAsString().contains("variant chain")));
+            mvc.perform(post("/admin/catalog/split_squat/active").session(s).with(csrf).param("active", "false"));
+            assertTrue(exerciseCatalog.isHidden("bodyweight_squat"));
+            assertTrue(exerciseCatalog.isHidden("box_pistol_squat"));
+            mvc.perform(post("/admin/catalog/split_squat/active").session(s).with(csrf).param("active", "true"));
+            assertFalse(exerciseCatalog.isHidden("bodyweight_squat"));
+
+            // Protokoll
+            String log = mvc.perform(get("/admin/log").session(s)).andReturn().getResponse().getContentAsString();
+            assertTrue(log.contains("Created exercise") && log.contains("test_curl"), log);
+        } finally {
+            jdbc.update("delete from uebung where id = 'test_curl'");
+            jdbc.update("update uebung set aktiv = true");
+            jdbc.update("delete from admin_protokoll where aktion like 'CATALOG_%'");
+            exerciseCatalog.refresh();
+        }
+    }
+
+    @Test void normalUserAndAnonymousCannotOpenCatalogAdmin() throws Exception {
+        mvc.perform(get("/admin/catalog")).andExpect(redirectedUrl(FRONTEND + "/login"));
+        mvc.perform(post("/admin/catalog/goblet_squat/active").param("active", "false"))
+                .andExpect(status().is4xxClientError());
+    }
+
     @Test void templatesEscapeNamesAndProtectAdminButton() throws Exception {
         jdbc.update("UPDATE nutzer SET name = ? WHERE id = ?", "<script>alert(1)</script>", user);
         var s = session(adminToken());
