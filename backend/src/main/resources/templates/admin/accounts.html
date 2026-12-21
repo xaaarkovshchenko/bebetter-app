@@ -25,10 +25,18 @@
                     <caption class="visually-hidden" th:text="#{accounts.caption}">Registered accounts, newest first</caption>
                     <thead>
                     <tr>
-                        <th th:text="#{accounts.col.name}">Name</th>
-                        <th th:text="#{accounts.col.email}">Email</th>
-                        <th th:text="#{accounts.col.registered}">Registered on</th>
-                        <th th:text="#{accounts.col.role}">Role</th>
+                        <th th:attr="aria-sort=${sort == 'name'} ? (${dir == 'asc'} ? 'ascending' : 'descending') : null">
+                            <a class="sort-link" th:href="@{/admin/accounts(sort='name',dir=${sort == 'name' and dir == 'asc'} ? 'desc' : 'asc')}">
+                                <span th:text="#{accounts.col.name}">Name</span><span th:if="${sort == 'name'}" th:text="${dir == 'asc'} ? '↑' : '↓'"></span></a></th>
+                        <th th:attr="aria-sort=${sort == 'email'} ? (${dir == 'asc'} ? 'ascending' : 'descending') : null">
+                            <a class="sort-link" th:href="@{/admin/accounts(sort='email',dir=${sort == 'email' and dir == 'asc'} ? 'desc' : 'asc')}">
+                                <span th:text="#{accounts.col.email}">Email</span><span th:if="${sort == 'email'}" th:text="${dir == 'asc'} ? '↑' : '↓'"></span></a></th>
+                        <th th:attr="aria-sort=${sort == 'date'} ? (${dir == 'asc'} ? 'ascending' : 'descending') : null">
+                            <a class="sort-link" th:href="@{/admin/accounts(sort='date',dir=${sort == 'date' and dir == 'desc'} ? 'asc' : 'desc')}">
+                                <span th:text="#{accounts.col.registered}">Registered on</span><span th:if="${sort == 'date'}" th:text="${dir == 'asc'} ? '↑' : '↓'"></span></a></th>
+                        <th th:attr="aria-sort=${sort == 'role'} ? (${dir == 'asc'} ? 'ascending' : 'descending') : null">
+                            <a class="sort-link" th:href="@{/admin/accounts(sort='role',dir=${sort == 'role' and dir == 'asc'} ? 'desc' : 'asc')}">
+                                <span th:text="#{accounts.col.role}">Role</span><span th:if="${sort == 'role'}" th:text="${dir == 'asc'} ? '↑' : '↓'"></span></a></th>
                         <th th:text="#{accounts.col.simulation}">Week simulation</th>
                         <th th:text="#{accounts.col.action}">Action</th>
                     </tr>
@@ -39,7 +47,7 @@
                         <td class="cell-name" th:attr="data-label=#{accounts.col.name}"><span class="cell-person">
                             <span class="person-avatar" aria-hidden="true"
                                   th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}">A</span>
-                            <strong th:text="${user.name}">Name</strong>
+                            <a class="name-link" th:href="@{/admin/accounts/{id}(id=${user.userId})}"><strong th:text="${user.name}">Name</strong></a>
                         </span></td>
                         <td class="cell-email" th:attr="data-label=#{accounts.col.email}" th:text="${user.email}">Email</td>
                         <td th:attr="data-label=#{accounts.col.registered}"
@@ -50,6 +58,7 @@
                             <span class="chip" th:unless="${subAdminIds.contains(user.userId)}"
                                   th:classappend="${user.role == 'ADMIN'} ? 'chip--accent'"
                                   th:text="#{'role.' + ${user.role}}">User</span>
+                            <span class="chip chip--danger" th:if="${user.suspended}" th:text="#{status.suspended}">Suspended</span>
                         </td>
                         <td th:attr="data-label=#{accounts.col.simulation}">
                             <form th:if="${user.role == 'USER'}" method="post" class="sim-form"
@@ -63,8 +72,9 @@
                             <span class="muted" th:if="${user.role == 'ADMIN'}">–</span>
                         </td>
                         <td th:attr="data-label=#{accounts.col.action}">
-                            <a th:if="${user.role == 'USER' and (owner or !subAdminIds.contains(user.userId))}" class="danger-link"
-                               th:href="@{/admin/accounts/{id}/delete(id=${user.userId})}" th:text="#{accounts.delete}">Review deletion</a>
+                            <a th:if="${user.role == 'USER'}" class="detail-link"
+                               th:href="@{/admin/accounts/{id}(id=${user.userId})}" th:text="#{accounts.details}">Details</a>
+
                             <span th:if="${user.role == 'ADMIN'}" class="muted" th:text="#{accounts.protected}">Protected</span>
                         </td>
                     </tr>

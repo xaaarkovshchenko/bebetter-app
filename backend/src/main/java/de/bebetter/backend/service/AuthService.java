@@ -103,6 +103,8 @@ public class AuthService {
             throw new ApiException("Email or password is wrong.");
         }
         limiter.reset(failures);
+        // Erst nach richtigem Passwort: gesperrte Konten dürfen sich nicht anmelden
+        if (user.isSuspended()) throw new ApiException("This account is suspended. Please contact support.");
 
         boolean profileCompleted = profileRepository.existsById(user.getId());
         return new LoginResponse(tokenService.create(user), "Bearer", tokenService.validitySeconds(),

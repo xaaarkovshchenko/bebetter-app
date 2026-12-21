@@ -145,5 +145,6 @@
   "Telegram is not set up on this server.": "Telegram ist auf diesem Server nicht eingerichtet.",
   "Please choose an hour from 0 to 23.": "Bitte wähle eine Stunde von 0 bis 23.",
   "Telegram is not connected.": "Telegram ist nicht verbunden.",
-  "Telegram disconnected.": "Telegram getrennt."
+  "Telegram disconnected.": "Telegram getrennt.",
+  "This account is suspended. Please contact support.": "Dieses Konto ist gesperrt. Bitte wende dich an den Support."
 }

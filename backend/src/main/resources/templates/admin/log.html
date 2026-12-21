@@ -34,7 +34,7 @@
                             <span th:if="${e.targetId != null and e.targetName != null}"
                                   th:text="${e.targetName + ' (#' + e.targetId + ')'}">Name (#1)</span>
                             <span class="muted" th:if="${e.targetId != null and e.targetName == null}"
-                                  th:text="#{log.deleted(${e.targetId})}">deleted (#1)</span>
+                                  th:text="#{log.deleted(${'' + e.targetId})}">deleted (#1)</span>
                             <span class="muted" th:if="${e.targetId == null}">–</span>
                         </td>
                     </tr>

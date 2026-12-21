@@ -220,6 +220,11 @@ class AdminIntegrationTest extends Sprint5Support {
                 .andExpect(redirectedUrl(FRONTEND + "/login"));
     }
 
+    private org.springframework.test.web.servlet.ResultActions login(String email, String password) throws Exception {
+        return mvc.perform(post("/auth").contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("email", email, "password", password))));
+    }
+
     private String csrfOf(MockHttpSession s, String path) throws Exception {
         var html = mvc.perform(get(path).session(s)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -317,5 +322,93 @@ class AdminIntegrationTest extends Sprint5Support {
         call(get("/account"), token, null).andExpect(status().isOk());
         // Haupt-Admin hat dafür sein eigenes Login
         call(post("/account/admin-token"), adminToken(), null).andExpect(status().isBadRequest());
+    }
+
+    @Test void detailPageShowsFiguresWithoutHealthData() throws Exception {
+        var s = session(adminToken());
+        String html = mvc.perform(get("/admin/accounts/" + user).session(s).header("Accept-Language", "de"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("Letztes Training"), html);
+        assertTrue(html.contains("Konto sperren"));
+        assertFalse(html.contains("Gewicht"));
+        mvc.perform(get("/admin/accounts/9223372036854775807").session(s))
+                .andExpect(redirectedUrl("/admin/accounts"));
+    }
+
+    @Test void suspendBlocksLoginAndTokensAndRemovesTelegramLinkAndIsLogged() throws Exception {
+        var s = session(adminToken());
+        String email = users.findById(user).orElseThrow().getEmail();
+        jdbc.update("INSERT INTO telegram_verknuepfung (nutzer_id, chat_id, verbunden_am) VALUES (?, ?, now())",
+                user, 987654321L);
+        String csrf = csrfOf(s, "/admin/accounts/" + user);
+
+        mvc.perform(post("/admin/accounts/" + user + "/suspend").session(s).param("enabled", "true"))
+                .andExpect(status().isForbidden());                                   // ohne CSRF
+        mvc.perform(post("/admin/accounts/" + user + "/suspend").session(s).param("_csrf", csrf)
+                        .param("enabled", "true"))
+                .andExpect(redirectedUrl("/admin/accounts/" + user))
+                .andExpect(flash().attribute("success", "flash.suspended"));
+
+        call(get("/account"), token, null).andExpect(jsonPath("$.message").value("Token is wrong."));
+        login(email, PASSWORD)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("This account is suspended. Please contact support."));
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT count(*) FROM telegram_verknuepfung WHERE nutzer_id = ?", Integer.class, user));
+        // Falsches Passwort verrät den Sperrstatus nicht
+        login(email, "Wrong-Password-1!")
+                .andExpect(jsonPath("$.message").value("Email or password is wrong."));
+
+        mvc.perform(post("/admin/accounts/" + user + "/suspend").session(s).param("_csrf", csrf)
+                        .param("enabled", "false"))
+                .andExpect(flash().attribute("success", "flash.unsuspended"));
+        login(email, PASSWORD).andExpect(status().isOk());
+
+        String log = mvc.perform(get("/admin/log").session(s)).andReturn().getResponse().getContentAsString();
+        assertTrue(log.contains("Suspended account") && log.contains("Unsuspended account"), log);
+        assertFalse(log.contains("??"), log);
+    }
+
+    @Test void logoutEverywhereInvalidatesOldTokens() throws Exception {
+        var s = session(adminToken());
+        call(get("/account"), token, null).andExpect(status().isOk());
+        String csrf = csrfOf(s, "/admin/accounts/" + user);
+        mvc.perform(post("/admin/accounts/" + user + "/logout-all").session(s).param("_csrf", csrf))
+                .andExpect(flash().attribute("success", "flash.loggedOutAll"));
+        call(get("/account"), token, null).andExpect(jsonPath("$.message").value("Token is wrong."));
+        assertTrue(mvc.perform(get("/admin/log").session(s)).andReturn().getResponse().getContentAsString()
+                .contains("Signed account out everywhere"));
+    }
+
+    @Test void adminsAndSubAdminsCannotBeSuspendedByLowerRoles() throws Exception {
+        var owner = session(adminToken());
+        Long adminId = cleanup.get(cleanup.size() - 1);
+        String csrf = csrfOf(owner, "/admin/admins");
+        mvc.perform(post("/admin/accounts/" + adminId + "/suspend").session(owner).param("_csrf", csrf)
+                        .param("enabled", "true"))
+                .andExpect(flash().attribute("error", "error.adminSuspend"));
+        mvc.perform(post("/admin/accounts/" + adminId + "/logout-all").session(owner).param("_csrf", csrf))
+                .andExpect(flash().attribute("error", "error.adminLogout"));
+        assertFalse(users.findById(adminId).orElseThrow().isSuspended());
+
+        // Sub-Admin (= user) darf sich selbst und andere Sub-Admins nicht sperren oder abmelden
+        mvc.perform(post("/admin/admins").session(owner).param("_csrf", csrf)
+                .param("email", users.findById(user).orElseThrow().getEmail()));
+        var sub = session(token);
+        String subCsrf = csrfOf(sub, "/admin/accounts");
+        mvc.perform(post("/admin/accounts/" + user + "/suspend").session(sub).param("_csrf", subCsrf)
+                        .param("enabled", "true"))
+                .andExpect(flash().attribute("error", "error.ownerOnly"));
+        mvc.perform(post("/admin/accounts/" + user + "/logout-all").session(sub).param("_csrf", subCsrf))
+                .andExpect(flash().attribute("error", "error.ownerOnly"));
+        assertFalse(users.findById(user).orElseThrow().isSuspended());
+    }
+
+    @Test void userListSortsAndIgnoresUnknownSortKeys() throws Exception {
+        var s = session(adminToken());
+        String html = mvc.perform(get("/admin/accounts?sort=name&dir=asc").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("aria-sort=\"ascending\""), html);
+        mvc.perform(get("/admin/accounts?sort=password&dir=sideways").session(s)).andExpect(status().isOk());
     }
 }
