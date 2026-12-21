@@ -159,6 +159,25 @@ public class NutritionStore {
                 .params(userId, day, kind).query(Integer.class).optional().orElse(0);
     }
 
+    /** Kennzahlen für das Admin-Dashboard (nur Zahlen, keine Nutzerdaten). */
+    public record AdminCounts(int aiUsed, int plansToday, int photosToday, long meals, long mealsToday,
+                              long usersWithMeals, java.util.Map<LocalDate, Integer> aiPerDay) {}
+
+    public AdminCounts adminCounts(LocalDate day, int days) {
+        int plans = db.sql("SELECT COALESCE(SUM(anzahl),0) FROM ki_nutzung WHERE datum = ? AND art = 'plan' AND nutzer_id <> ?")
+                .params(day, ALL_USERS).query(Integer.class).single();
+        int photos = db.sql("SELECT COALESCE(SUM(anzahl),0) FROM ki_nutzung WHERE datum = ? AND art = 'photo' AND nutzer_id <> ?")
+                .params(day, ALL_USERS).query(Integer.class).single();
+        long meals = db.sql("SELECT count(*) FROM mahlzeit_eintrag").query(Long.class).single();
+        long today = db.sql("SELECT count(*) FROM mahlzeit_eintrag WHERE datum = ?").params(day).query(Long.class).single();
+        long users = db.sql("SELECT count(DISTINCT nutzer_id) FROM mahlzeit_eintrag").query(Long.class).single();
+        java.util.Map<LocalDate, Integer> perDay = new java.util.TreeMap<>();
+        db.sql("SELECT datum, anzahl FROM ki_nutzung WHERE nutzer_id = ? AND art = ? AND datum > ?")
+                .params(ALL_USERS, ALL_KINDS, day.minusDays(days))
+                .query((rs, i) -> perDay.put(rs.getObject(1, LocalDate.class), rs.getInt(2))).list();
+        return new AdminCounts(used(ALL_USERS, day, ALL_KINDS), plans, photos, meals, today, users, perDay);
+    }
+
     // --- Pläne ---
 
     public int plansOn(long userId, LocalDate day) {

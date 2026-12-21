@@ -479,3 +479,22 @@ html:is([data-design="liquid-glass"], [data-design="white-glass"]) .admin-sideba
   .person-row { flex-wrap: wrap; }
   .action-list li > :last-child, .action-list li button, .action-list li .link-button { width: 100%; }
 }
+
+/* Dashboard: Balkendiagramm und Auslastungsbalken */
+.bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; align-items: end; height: 190px; padding-top: 8px; }
+.bars--short { height: 140px; margin: 16px 0; }
+.bar { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 4px; height: 100%; min-width: 0; }
+.bar-fill { align-self: end; width: 100%; max-width: 26px; height: var(--h, 0%); min-height: 2px; border-radius: 6px 6px 2px 2px; background: var(--accent-text); opacity: 0.85; }
+.bar-value { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar-label { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+.meter { height: 12px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; margin: 6px 0 12px; }
+.meter-fill { display: block; height: 100%; width: var(--w, 0%); border-radius: 999px; background: var(--accent-text); }
+.meter-fill--warn { background: var(--orange); }
+.stat-grid--inline { margin-top: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat-grid--inline .stat-value { font-size: 1.8rem; }
+@media (max-width: 640px) {
+  .bars { gap: 3px; height: 150px; }
+  .bar-value, .bar-label { font-size: 0.6rem; }
+  .bar:nth-child(even) .bar-label { visibility: hidden; }
+  .stat-grid--inline .stat-label { font-size: 0.78rem; }
+}

@@ -334,6 +334,25 @@ public class NutritionService {
             throw new ApiException(HttpStatus.NOT_FOUND, "Entry not found.");
     }
 
+    /** Kennzahlen für das Admin-Dashboard des Haupt-Backends (nur Zahlen). */
+    public record AdminStats(LocalDate day, String model, int aiLimit, int aiUsed, int plansToday, int photosToday,
+                             long meals, long mealsToday, long usersWithMeals,
+                             java.util.List<DayCount> aiPerDay) {}
+
+    public record DayCount(LocalDate date, int count) {}
+
+    public AdminStats adminStats() {
+        LocalDate day = today();
+        var c = store.adminCounts(day, 14);
+        var perDay = new java.util.ArrayList<DayCount>();
+        for (int i = 13; i >= 0; i--) {
+            LocalDate d = day.minusDays(i);
+            perDay.add(new DayCount(d, c.aiPerDay().getOrDefault(d, 0)));
+        }
+        return new AdminStats(day, ai.modelName(), props.aiRequestsPerDay(), c.aiUsed(), c.plansToday(),
+                c.photosToday(), c.meals(), c.mealsToday(), c.usersWithMeals(), perDay);
+    }
+
     public Usage usage(long userId) {
         LocalDate day = today();
         return new Usage(

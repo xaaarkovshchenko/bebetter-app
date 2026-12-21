@@ -19,6 +19,31 @@
                 <span class="stat-hint" th:text="#{overview.usersHint}">role USER</span>
             </article>
             <article class="card stat stat--blue">
+                <span class="stat-value" th:text="${board.activeSevenDays}">0</span>
+                <span class="stat-label" th:text="#{overview.active7}">Active users</span>
+                <span class="stat-hint" th:text="#{overview.activeHint7}">last 7 days</span>
+            </article>
+            <article class="card stat stat--blue">
+                <span class="stat-value" th:text="${board.activeThirtyDays}">0</span>
+                <span class="stat-label" th:text="#{overview.active30}">Active users</span>
+                <span class="stat-hint" th:text="#{overview.activeHint30}">last 30 days</span>
+            </article>
+            <article class="card stat stat--lime">
+                <span class="stat-value" th:text="${board.newSevenDays}">0</span>
+                <span class="stat-label" th:text="#{overview.new7}">New sign-ups</span>
+                <span class="stat-hint" th:text="#{overview.newHint7}">last 7 days</span>
+            </article>
+            <article class="card stat stat--lime">
+                <span class="stat-value" th:text="${board.newThirtyDays}">0</span>
+                <span class="stat-label" th:text="#{overview.new30}">New sign-ups</span>
+                <span class="stat-hint" th:text="#{overview.newHint30}">last 30 days</span>
+            </article>
+            <article class="card stat stat--orange">
+                <span class="stat-value" th:text="${board.suspended}">0</span>
+                <span class="stat-label" th:text="#{overview.suspended}">Suspended accounts</span>
+                <span class="stat-hint" th:text="#{overview.suspendedHint}">cannot log in</span>
+            </article>
+            <article class="card stat stat--blue">
                 <span class="stat-value" th:text="${stats.plans}">0</span>
                 <span class="stat-label" th:text="#{overview.plans}">Plan weeks</span>
                 <span class="stat-hint" th:text="#{overview.plansHint}">stored in total</span>
@@ -28,6 +53,51 @@
                 <span class="stat-label" th:text="#{overview.marks}">Marked exercises</span>
                 <span class="stat-hint" th:text="#{overview.marksHint}">last 7 days</span>
             </article>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2 th:text="#{overview.sessions}">Trainings per day</h2>
+                <span class="muted" th:text="#{overview.sessionsHint(${board.sessionsToday})}">today</span>
+            </div>
+            <div class="bars" role="img" th:attr="aria-label=#{overview.sessions}">
+                <div class="bar" th:each="d : ${board.sessionsPerDay}">
+                    <span class="bar-value" th:text="${d.count}">0</span>
+                    <span class="bar-fill" th:style="'--h:' + ${board.maxSessions == 0 ? 0 : d.count * 100 / board.maxSessions} + '%'"></span>
+                    <span class="bar-label" th:text="${#temporals.format(d.date, 'dd.MM.')}">01.01.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2 th:text="#{overview.ai}">AI usage</h2>
+                <span class="chip" th:if="${food != null}" th:text="${food.model}">model</span>
+            </div>
+            <p class="muted" th:if="${food == null}" th:text="#{overview.aiOff}">Nutrition service not reachable.</p>
+            <th:block th:if="${food != null}">
+                <div class="meter" role="progressbar" th:attr="aria-valuenow=${food.aiUsed},aria-valuemax=${food.aiLimit}">
+                    <span class="meter-fill" th:classappend="${food.aiUsed * 100 >= food.aiLimit * 80} ? 'meter-fill--warn'"
+                          th:style="'--w:' + ${food.aiLimit == 0 ? 0 : (food.aiUsed * 100 / food.aiLimit > 100 ? 100 : food.aiUsed * 100 / food.aiLimit)} + '%'"></span>
+                </div>
+                <p th:text="#{overview.aiToday(${'' + food.aiUsed}, ${'' + food.aiLimit})}">7 of 300 today</p>
+                <p class="muted" th:text="#{overview.aiSplit(${'' + food.plansToday}, ${'' + food.photosToday})}">plans, photos</p>
+                <div class="bars bars--short" role="img" th:attr="aria-label=#{overview.aiDays}">
+                    <div class="bar" th:each="d : ${food.aiPerDay}">
+                        <span class="bar-value" th:text="${d.count}">0</span>
+                        <span class="bar-fill" th:style="'--h:' + ${d.count * 100 / foodMax > 100 ? 100 : d.count * 100 / foodMax} + '%'"></span>
+                        <span class="bar-label" th:text="${#temporals.format(d.date, 'dd.MM.')}">01.01.</span>
+                    </div>
+                </div>
+                <div class="stat-grid stat-grid--inline">
+                    <article class="stat"><span class="stat-value" th:text="${food.meals}">0</span>
+                        <span class="stat-label" th:text="#{overview.meals}">Meals logged</span></article>
+                    <article class="stat"><span class="stat-value" th:text="${food.mealsToday}">0</span>
+                        <span class="stat-label" th:text="#{overview.mealsToday}">Meals today</span></article>
+                    <article class="stat"><span class="stat-value" th:text="${food.usersWithMeals}">0</span>
+                        <span class="stat-label" th:text="#{overview.mealUsers}">Users with meals</span></article>
+                </div>
+            </th:block>
         </section>
 
         <section class="card">

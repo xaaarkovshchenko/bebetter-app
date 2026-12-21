@@ -86,6 +86,25 @@ class NutritionApiIntegrationTest {
     }
 
     @Test
+    void adminStatsNeedTheInternalKey() throws Exception {
+        String key = de.bebetter.nutrition.web.AdminKeyFilter.key("test-only-secret-at-least-thirty-two-bytes-long");
+        mvc.perform(get("/nutrition/internal/admin-stats")).andExpect(status().isBadRequest());
+        mvc.perform(get("/nutrition/internal/admin-stats").header("X-Admin-Key", "wrong"))
+                .andExpect(status().isBadRequest());
+        // Ein normales Nutzer-Token öffnet die Schnittstelle nicht
+        mvc.perform(as(1, get("/nutrition/internal/admin-stats"))).andExpect(status().isBadRequest());
+
+        db.sql("INSERT INTO ki_nutzung (nutzer_id, datum, art, anzahl) VALUES (0, current_date, 'all', 7), (5, current_date, 'plan', 2), (6, current_date, 'photo', 5)").update();
+        mvc.perform(get("/nutrition/internal/admin-stats").header("X-Admin-Key", key))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.aiLimit").value(300))
+                .andExpect(jsonPath("$.aiUsed").value(7))
+                .andExpect(jsonPath("$.plansToday").value(2))
+                .andExpect(jsonPath("$.photosToday").value(5))
+                .andExpect(jsonPath("$.aiPerDay", hasSize(14)));
+    }
+
+    @Test
     void fullDayFlowWithConsentPreferencesPlanAndDiary() throws Exception {
         mvc.perform(as(1, get("/nutrition/status")))
                 .andExpect(status().isOk())
