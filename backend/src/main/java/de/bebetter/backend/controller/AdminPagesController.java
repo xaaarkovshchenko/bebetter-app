@@ -219,11 +219,60 @@ public class AdminPagesController {
         return "admin/overview";
     }
 
+    /** Nutzerliste; sortierbar nach Name, E-Mail, Datum, Rolle (sort/dir als Query-Parameter). */
     @GetMapping("/admin/accounts")
-    public String accounts(Model model) {
-        model.addAttribute("users", admin.userList());
+    public String accounts(@RequestParam(defaultValue = "date") String sort,
+                           @RequestParam(defaultValue = "desc") String dir, Model model) {
+        var list = new java.util.ArrayList<>(admin.userList());
+        java.util.Comparator<de.bebetter.backend.dto.AdminUserDto> by = switch (sort) {
+            case "name" -> java.util.Comparator.comparing(u -> u.name().toLowerCase(java.util.Locale.ROOT));
+            case "email" -> java.util.Comparator.comparing(u -> u.email().toLowerCase(java.util.Locale.ROOT));
+            case "role" -> java.util.Comparator.comparing(de.bebetter.backend.dto.AdminUserDto::role);
+            default -> java.util.Comparator.comparing(de.bebetter.backend.dto.AdminUserDto::registeredAt);
+        };
+        boolean desc = !"asc".equals(dir);
+        list.sort(desc ? by.reversed() : by);
+        model.addAttribute("users", list);
+        model.addAttribute("sort", List.of("name", "email", "role").contains(sort) ? sort : "date");
+        model.addAttribute("dir", desc ? "desc" : "asc");
         model.addAttribute("subAdminIds", access.subAdminIds());
         return "admin/accounts";
+    }
+
+    /** Detailseite eines Kontos mit Kennzahlen und den Aktionen Sperren, Abmelden, Löschen. */
+    @GetMapping("/admin/accounts/{id}")
+    public String accountDetail(@PathVariable Long id, Model model, RedirectAttributes flash) {
+        try {
+            model.addAttribute("detail", admin.details(id));
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", "error.notFound");
+            return "redirect:/admin/accounts";
+        }
+        model.addAttribute("subAdmin", access.isSubAdmin(id));
+        return "admin/account-detail";
+    }
+
+    @PostMapping("/admin/accounts/{id}/suspend")
+    public String suspend(@PathVariable Long id, @RequestParam boolean enabled,
+                          java.security.Principal principal, HttpServletRequest req, RedirectAttributes flash) {
+        return managed(id, req, flash, "/admin/accounts/" + id, () -> {
+            User actor = actor(principal);
+            admin.setSuspended(id, enabled);
+            access.log(actor, enabled ? AdminAccessService.USER_SUSPENDED
+                    : AdminAccessService.USER_UNSUSPENDED, id);
+            return enabled ? "flash.suspended" : "flash.unsuspended";
+        });
+    }
+
+    @PostMapping("/admin/accounts/{id}/logout-all")
+    public String logoutAll(@PathVariable Long id, java.security.Principal principal,
+                            HttpServletRequest req, RedirectAttributes flash) {
+        return managed(id, req, flash, "/admin/accounts/" + id, () -> {
+            User actor = actor(principal);
+            admin.logoutEverywhere(id);
+            access.log(actor, AdminAccessService.USER_LOGOUT_ALL, id);
+            return "flash.loggedOutAll";
+        });
     }
 
     /** Berechtigung „Wochen simulieren“ ein- oder ausschalten (POST mit CSRF). */
@@ -304,9 +353,25 @@ public class AdminPagesController {
         return switch (String.valueOf(ex.getMessage())) {
             case "Admin cannot be deleted." -> "error.adminDelete";
             case "Admin cannot simulate weeks." -> "error.adminSimulate";
-            case "error.noAccount", "error.isAdmin", "error.alreadySub", "error.notSub" -> ex.getMessage();
+            case "error.noAccount", "error.isAdmin", "error.alreadySub", "error.notSub",
+                 "error.adminSuspend", "error.adminLogout" -> ex.getMessage();
             default -> "error.notFound";
         };
+    }
+
+    /** Aktion auf ein Konto: Sub-Admins als Ziel nur durch den Haupt-Admin; Fehler werden als Hinweis gezeigt. */
+    private String managed(Long id, HttpServletRequest req, RedirectAttributes flash, String back,
+                           java.util.function.Supplier<String> action) {
+        if (access.isSubAdmin(id) && !req.isUserInRole("OWNER")) {
+            flash.addFlashAttribute("error", "error.ownerOnly");
+            return "redirect:" + back;
+        }
+        try {
+            flash.addFlashAttribute("success", action.get());
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", errorKey(ex));
+        }
+        return "redirect:" + back;
     }
 
     private User actor(java.security.Principal principal) {

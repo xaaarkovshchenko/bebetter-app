@@ -47,6 +47,10 @@ public class User {
     @Column(name = "token_version", nullable = false)
     private int tokenVersion;
 
+    // Vom Admin gesperrt (NULL = nicht gesperrt): keine Anmeldung, Tokens ungültig
+    @Column(name = "gesperrt_am")
+    private OffsetDateTime suspendedAt;
+
     protected User() {
         // für JPA
     }
@@ -77,4 +81,7 @@ public class User {
     public int getTokenVersion() { return tokenVersion; }
     /** Meldet den Nutzer auf allen Geräten ab (alle bisher ausgestellten Tokens werden ungültig). */
     public void revokeTokens() { this.tokenVersion++; }
+    public boolean isSuspended() { return suspendedAt != null; }
+    public void suspend(OffsetDateTime at) { this.suspendedAt = at; revokeTokens(); }
+    public void unsuspend() { this.suspendedAt = null; }
 }

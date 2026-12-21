@@ -29,6 +29,9 @@ public class AdminAccessService {
     public static final String SIMULATION_OFF = "SIMULATION_OFF";
     public static final String SUBADMIN_ADDED = "SUBADMIN_ADDED";
     public static final String SUBADMIN_REMOVED = "SUBADMIN_REMOVED";
+    public static final String USER_SUSPENDED = "USER_SUSPENDED";
+    public static final String USER_UNSUSPENDED = "USER_UNSUSPENDED";
+    public static final String USER_LOGOUT_ALL = "USER_LOGOUT_ALL";
 
     public record SubAdmin(Long userId, String name, String email, LocalDateTime grantedAt) {}
 

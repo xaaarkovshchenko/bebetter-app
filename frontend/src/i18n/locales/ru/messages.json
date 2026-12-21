@@ -145,5 +145,6 @@
   "Telegram is not set up on this server.": "Telegram не настроен на этом сервере.",
   "Please choose an hour from 0 to 23.": "Выбери час от 0 до 23.",
   "Telegram is not connected.": "Telegram не подключён.",
-  "Telegram disconnected.": "Telegram отключён."
+  "Telegram disconnected.": "Telegram отключён.",
+  "This account is suspended. Please contact support.": "Этот аккаунт заблокирован. Обратитесь в поддержку."
 }

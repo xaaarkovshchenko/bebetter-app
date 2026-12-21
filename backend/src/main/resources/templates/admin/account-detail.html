@@ -1,0 +1,85 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(${detail.name})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('accounts')}"></aside>
+    <main class="admin-main">
+        <a class="back-link" th:href="@{/admin/accounts}" th:text="'← ' + #{detail.back}">Back to users</a>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <section class="card">
+            <div class="person-row">
+                <span class="person-avatar person-avatar--lg" aria-hidden="true"
+                      th:text="${#strings.toUpperCase(#strings.substring(detail.name, 0, 1))}">A</span>
+                <span class="person-text">
+                    <h1 th:text="${detail.name}">Name</h1>
+                    <small th:text="${detail.email}">Email</small>
+                </span>
+                <span class="person-meta">
+                    <span class="chip" th:if="${subAdmin}" th:classappend="'chip--accent'" th:text="#{role.SUB}">Sub-admin</span>
+                    <span class="chip" th:unless="${subAdmin}" th:classappend="${detail.role == 'ADMIN'} ? 'chip--accent'"
+                          th:text="#{'role.' + ${detail.role}}">User</span>
+                    <span class="chip chip--danger" th:if="${detail.suspended}" th:text="#{status.suspended}">Suspended</span>
+                </span>
+            </div>
+            <dl class="fact-grid">
+                <div><dt th:text="#{detail.registered}">Registered</dt>
+                    <dd th:text="${#temporals.format(detail.registeredAt, #messages.msg('date.pattern'))}">Date</dd></div>
+                <div><dt th:text="#{detail.level}">Level</dt>
+                    <dd th:if="${detail.level != null}" th:text="#{'level.' + ${#strings.toLowerCase(detail.level)}}">Beginner</dd>
+                    <dd class="muted" th:if="${detail.level == null}" th:text="#{detail.noProfile}">No profile yet</dd></div>
+                <div><dt th:text="#{detail.workouts}">Workouts</dt><dd th:text="${detail.workouts}">0</dd></div>
+                <div><dt th:text="#{detail.lastWorkout}">Last workout</dt>
+                    <dd th:if="${detail.lastWorkout != null}"
+                        th:text="${#temporals.format(detail.lastWorkout, #messages.msg('date.pattern'))}">Date</dd>
+                    <dd class="muted" th:if="${detail.lastWorkout == null}" th:text="#{detail.never}">Never</dd></div>
+                <div><dt th:text="#{detail.planWeeks}">Plan weeks</dt><dd th:text="${detail.planWeeks}">0</dd></div>
+                <div><dt th:text="#{accounts.col.simulation}">Week simulation</dt>
+                    <dd th:text="${detail.canSimulate} ? #{accounts.sim.allowed} : #{accounts.sim.off}">Off</dd></div>
+            </dl>
+        </section>
+
+        <section class="card" th:if="${detail.role == 'ADMIN'}">
+            <p th:text="#{delete.adminProtected}">The admin account is protected.</p>
+        </section>
+
+        <section class="card" th:if="${detail.role == 'USER'}">
+            <h2 th:text="#{detail.actions}">Actions</h2>
+            <p class="muted" th:if="${subAdmin and !owner}" th:text="#{error.ownerOnly}">Only the main admin can do this.</p>
+            <ul class="action-list" th:unless="${subAdmin and !owner}">
+                <li>
+                    <div>
+                        <strong th:text="${detail.suspended} ? #{detail.unsuspend} : #{detail.suspend}">Suspend</strong>
+                        <p class="muted" th:text="${detail.suspended} ? #{detail.unsuspendHint} : #{detail.suspendHint}">…</p>
+                    </div>
+                    <form th:action="@{/admin/accounts/{id}/suspend(id=${detail.userId})}" method="post">
+                        <input type="hidden" name="enabled" th:value="${!detail.suspended}">
+                        <button type="submit" th:classappend="${detail.suspended} ? 'btn-primary' : 'danger'"
+                                th:text="${detail.suspended} ? #{detail.unsuspend} : #{detail.suspend}">Suspend</button>
+                    </form>
+                </li>
+                <li>
+                    <div>
+                        <strong th:text="#{detail.logoutAll}">Sign out everywhere</strong>
+                        <p class="muted" th:text="#{detail.logoutAllHint}">…</p>
+                    </div>
+                    <form th:action="@{/admin/accounts/{id}/logout-all(id=${detail.userId})}" method="post">
+                        <button type="submit" th:text="#{detail.logoutAll}">Sign out everywhere</button>
+                    </form>
+                </li>
+                <li>
+                    <div>
+                        <strong th:text="#{delete.title}">Delete user</strong>
+                        <p class="muted" th:text="#{detail.deleteHint}">…</p>
+                    </div>
+                    <a class="link-button danger-outline" th:href="@{/admin/accounts/{id}/delete(id=${detail.userId})}"
+                       th:text="#{accounts.delete}">Review deletion</a>
+                </li>
+            </ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>
