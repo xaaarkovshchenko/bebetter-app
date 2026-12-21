@@ -6,14 +6,9 @@
     "loading": "Loading training plan..."
   },
   "simulation": {
-    "title": "Week simulation",
-    "ahead_one": "You are {{count}} week ahead (simulated date {{date}}).",
-    "ahead_other": "You are {{count}} weeks ahead (simulated date {{date}}).",
-    "real": "You are in the real week.",
-    "allOpen": "All sessions of the current week can be recorded.",
-    "next": "Next week",
-    "back": "Back to real week",
-    "warning": "Back to real week deletes all simulated weeks and their results."
+    "title": "Simulation",
+    "active": "Simulation is active (simulated date {{date}}).",
+    "settings": "Open settings"
   },
   "carried": {
     "title": "Last week had no recorded results",

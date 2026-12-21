@@ -21,6 +21,24 @@ class SimulationIntegrationTest extends Sprint5Support {
         assertFalse(current().get("simulation").get("allowed").asBoolean());
     }
 
+    @Test void daysCanBeSimulatedAndStateShowsSimulatedDate() throws Exception {
+        call(post("/simulation/next-day"), token, null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Simulation is not enabled."));
+        assertFalse(result(call(get("/simulation"), token, null)).get("allowed").asBoolean());
+
+        admin.setSimulation(user, true);
+        assertEquals(1, result(call(post("/simulation/next-day"), token, null)).get("offsetDays").asInt());
+        assertEquals(8, result(call(post("/simulation/next-week"), token, null)).get("offsetDays").asInt());
+        var state = result(call(get("/simulation"), token, null));
+        assertTrue(state.get("allowed").asBoolean());
+        assertEquals(8, state.get("offsetDays").asInt());
+        assertEquals(java.time.LocalDate.parse(state.get("date").asText()),
+                time.today().plusDays(8));
+        assertEquals(0, result(call(post("/simulation/reset"), token, null)).get("offsetDays").asInt());
+        assertEquals(0, result(call(get("/simulation"), token, null)).get("offsetDays").asInt());
+    }
+
     @Test void allowedUserJumpsWeeksAndCanEditAllSessions() throws Exception {
         admin.setSimulation(user, true);
         assertTrue(admin.user(user).canSimulate());

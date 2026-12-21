@@ -64,5 +64,16 @@
     "open": "Open admin area",
     "busy": "Opening...",
     "error": "The admin area could not be opened. Please try again."
+  },
+  "simulation": {
+    "title": "Simulation",
+    "text": "You can test your training by moving your own date forward: day by day or week by week. The normal week change runs right away.",
+    "real": "You are on the real date.",
+    "ahead": "Simulated date: {{date}} ({{days}} days ahead).",
+    "day": "Next day",
+    "week": "Next week",
+    "back": "Back to real date",
+    "warning": "Back to real date deletes all simulated weeks and their results.",
+    "busy": "Please wait…"
   }
 }

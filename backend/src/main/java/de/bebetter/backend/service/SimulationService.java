@@ -37,15 +37,34 @@ public class SimulationService {
         this.time = time;
     }
 
+    /** Zustand für die Einstellungen: Freigabe, Versatz in Tagen und das simulierte heutige Datum. */
+    public record State(boolean allowed, int offsetDays, java.time.LocalDate date) {}
+
+    @Transactional(readOnly = true)
+    public State state(Long userId) {
+        var user = users.findById(userId).orElseThrow(() -> new ApiException("Token is wrong."));
+        return new State(user.isCanSimulate(), user.getTimeOffsetDays(),
+                time.today().plusDays(user.getTimeOffsetDays()));
+    }
+
     @Transactional
     public PlanResponse.Simulation nextWeek(Long userId) {
+        return advance(userId, 7);
+    }
+
+    @Transactional
+    public PlanResponse.Simulation nextDay(Long userId) {
+        return advance(userId, 1);
+    }
+
+    private PlanResponse.Simulation advance(Long userId, int days) {
         var user = users.findForDelete(userId)
                 .orElseThrow(() -> new ApiException("Token is wrong."));
         if (!user.isCanSimulate()) throw new ApiException("Simulation is not enabled.");
         if (!plans.existsByUserId(userId)) throw new ApiException("No plan found.");
-        if (user.getTimeOffsetDays() + 7 > MAX_OFFSET_DAYS)
+        if (user.getTimeOffsetDays() + days > MAX_OFFSET_DAYS)
             throw new ApiException("Simulation limit reached.");
-        user.setTimeOffsetDays(user.getTimeOffsetDays() + 7);
+        user.setTimeOffsetDays(user.getTimeOffsetDays() + days);
         users.saveAndFlush(user);
         weekChange.update(userId);
         return new PlanResponse.Simulation(true, user.getTimeOffsetDays());

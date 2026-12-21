@@ -1,38 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FastForward, Info, RefreshCw, RotateCcw } from 'lucide-react';
+import { FastForward, Info, RefreshCw } from 'lucide-react';
 import { usePlan } from '../context/PlanContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { resetSimulation, simulateNextWeek } from '../api/plan.js';
 import ApiDownBanner from '../components/ApiDownBanner.jsx';
 import SessionCard from '../components/SessionCard.jsx';
 import { useTranslation } from 'react-i18next';
-import { tMessage } from '../i18n/index.js';
 import { fullDate, shortDate } from '../utils/planSummary.js';
 
 // KI-Log Nr. 13, 16
 export default function TrainingPage() {
   const { plan, busy, error, refresh } = usePlan();
   const { t } = useTranslation('training');
-  const { authorized } = useAuth();
-  const [simBusy, setSimBusy] = useState(false);
-  const [simMessage, setSimMessage] = useState('');
   // Fehler werden über "error" angezeigt; hier nur abfangen
   const reload = () => refresh().catch(() => {});
-
-  // Wochensimulation (nur mit Admin-Freigabe): nächste Woche bzw. zurück zur echten Woche
-  async function simulate(action) {
-    setSimBusy(true);
-    setSimMessage('');
-    try {
-      await action(authorized);
-      await refresh(true);
-    } catch (e) {
-      setSimMessage(e.message);
-    } finally {
-      setSimBusy(false);
-    }
-  }
 
   useEffect(() => { refresh().catch(() => {}); }, [refresh]);
 
@@ -65,28 +45,13 @@ export default function TrainingPage() {
 
       {plan && (
         <>
-          {plan.simulation?.allowed && (
+          {plan.simulation?.allowed && plan.simulation.offsetDays > 0 && (
             <aside className="notice simulation-panel">
               <span className="notice-icon"><FastForward size={20} aria-hidden="true" /></span>
               <div>
                 <h2>{t('simulation.title')}</h2>
-                <p>{plan.simulation.offsetDays > 0
-                  ? t('simulation.ahead', { count: plan.simulation.offsetDays / 7, date: fullDate(plan.today) })
-                  : t('simulation.real')} {t('simulation.allOpen')}</p>
-                <div className="simulation-actions">
-                  <button type="button" className="btn-primary" disabled={simBusy || busy}
-                    onClick={() => simulate(simulateNextWeek)}>
-                    <FastForward size={16} aria-hidden="true" /> {t('simulation.next')}
-                  </button>
-                  {plan.simulation.offsetDays > 0 && (
-                    <button type="button" className="refresh-button" disabled={simBusy || busy}
-                      onClick={() => simulate(resetSimulation)}>
-                      <RotateCcw size={16} aria-hidden="true" /> {t('simulation.back')}
-                    </button>
-                  )}
-                </div>
-                <p className="hint">{t('simulation.warning')}</p>
-                {simMessage && <p role="alert" className="mark-message">{tMessage(simMessage)}</p>}
+                <p>{t('simulation.active', { date: fullDate(plan.today) })}{' '}
+                  <Link to="/profile/settings">{t('simulation.settings')}</Link></p>
               </div>
             </aside>
           )}

@@ -64,5 +64,16 @@
     "open": "Admin-Bereich öffnen",
     "busy": "Wird geöffnet ...",
     "error": "Der Admin-Bereich konnte nicht geöffnet werden. Bitte versuche es noch einmal."
+  },
+  "simulation": {
+    "title": "Simulation",
+    "text": "Du kannst dein Training testen, indem du dein Datum vorstellst: Tag für Tag oder Woche für Woche. Der normale Wochenwechsel läuft sofort.",
+    "real": "Du bist im echten Datum.",
+    "ahead": "Simuliertes Datum: {{date}} ({{days}} Tage voraus).",
+    "day": "Nächster Tag",
+    "week": "Nächste Woche",
+    "back": "Zurück zum echten Datum",
+    "warning": "„Zurück zum echten Datum“ löscht alle simulierten Wochen und ihre Ergebnisse.",
+    "busy": "Einen Moment…"
   }
 }

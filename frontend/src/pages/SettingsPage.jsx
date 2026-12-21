@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, Download, KeyRound, Languages, Send, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, Bot, Download, FastForward, RotateCcw, KeyRound, Languages, Send, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage, tMessage } from '../i18n/index.js';
 import { LANGUAGES, formatDate } from '../utils/locale.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { openAdmin } from '../api/adminSso.js';
+import { loadSimulation, resetSimulation, simulateNextDay, simulateNextWeek } from '../api/plan.js';
+import { usePlan } from '../context/PlanContext.jsx';
 import {
   changePassword, checkPassword, createAdminToken, createTelegramLink, deleteAccount, disconnectTelegram, exportAccount, loadAccount,
   loadTelegram, setTelegramReminder, updateAccount, updateSettings,
@@ -356,6 +358,55 @@ function DeleteAccount() {
   );
 }
 
+// Nur für vom Admin freigeschaltete Nutzer: eigenes Datum tageweise oder wochenweise vorstellen, zurückstellen
+function Simulation() {
+  const { authorized } = useAuth();
+  const { refresh } = usePlan();
+  const { t } = useTranslation('settings');
+  const [state, setState] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { loadSimulation(authorized).then(setState).catch(() => {}); }, []);
+  if (!state?.allowed) return null;
+  async function run(action) {
+    setBusy(true);
+    setError('');
+    try {
+      await action(authorized);
+      setState(await loadSimulation(authorized));
+      refresh(true).catch(() => {});     // Trainingsplan an das neue Datum anpassen
+    } catch (e) {
+      setError(tMessage(e.message));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Section icon={FastForward} title={t('simulation.title')} className="settings-full">
+      <p className="dash-muted">{t('simulation.text')}</p>
+      <p>{state.offsetDays > 0
+        ? t('simulation.ahead', { date: longDate(state.date), days: state.offsetDays })
+        : t('simulation.real')}</p>
+      <div className="simulation-actions">
+        <button type="button" className="btn-primary" disabled={busy} onClick={() => run(simulateNextDay)}>
+          <FastForward size={16} aria-hidden="true" /> {t('simulation.day')}
+        </button>
+        <button type="button" className="btn-primary" disabled={busy} onClick={() => run(simulateNextWeek)}>
+          <FastForward size={16} aria-hidden="true" /> {t('simulation.week')}
+        </button>
+        {state.offsetDays > 0 && (
+          <button type="button" className="refresh-button" disabled={busy} onClick={() => run(resetSimulation)}>
+            <RotateCcw size={16} aria-hidden="true" /> {t('simulation.back')}
+          </button>
+        )}
+      </div>
+      <p className="hint">{t('simulation.warning')}</p>
+      {busy && <p role="status" className="dash-muted">{t('simulation.busy')}</p>}
+      {error && <p role="alert">{error}</p>}
+    </Section>
+  );
+}
+
 // Nur für Sub-Admins: der Haupt-Admin hat ein eigenes Admin-Login
 function AdminAccess() {
   const { authorized } = useAuth();
@@ -406,6 +457,7 @@ export default function SettingsPage() {
           <Language account={account} setAccount={setAccount} />
           <Motion />
           {account.adminAccess && <AdminAccess />}
+          <Simulation />
           <AiConsent />
           <Telegram />
           <AccountDetails account={account} setAccount={setAccount} />
