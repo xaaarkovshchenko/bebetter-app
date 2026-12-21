@@ -1,0 +1,17 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{twofa.codesTitle})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<main class="auth-wrap">
+    <section class="card auth-card">
+        <h1 th:text="#{twofa.codesTitle}">Recovery codes</h1>
+        <p class="muted" th:text="#{twofa.codesText}">Save these codes now. Each works once and they are not shown again.</p>
+        <ul class="recovery-grid">
+            <li th:each="c : ${recoveryCodes}"><code th:text="${c}">abcde-fghjk</code></li>
+        </ul>
+        <a class="btn-primary link-button" th:href="@{/admin/overview}" th:text="#{twofa.codesContinue}">I saved them</a>
+    </section>
+</main>
+</body>
+</html>

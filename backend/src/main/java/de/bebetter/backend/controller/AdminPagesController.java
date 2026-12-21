@@ -47,6 +47,7 @@ public class AdminPagesController {
     private final de.bebetter.backend.service.SystemStatusService systemStatus;
     private final de.bebetter.backend.service.AdminCatalogService catalogAdmin;
     private final de.bebetter.backend.service.SupportService support;
+    private final de.bebetter.backend.service.AdminTwoFactorService twoFactor;
     private final de.bebetter.backend.service.DashboardService dashboard;
     private final de.bebetter.backend.service.NutritionAdminClient nutritionStats;
     private final String frontend;
@@ -59,6 +60,7 @@ public class AdminPagesController {
                                 de.bebetter.backend.service.SystemStatusService systemStatus,
                                 de.bebetter.backend.service.AdminCatalogService catalogAdmin,
                                 de.bebetter.backend.service.SupportService support,
+                                de.bebetter.backend.service.AdminTwoFactorService twoFactor,
                                 de.bebetter.backend.service.NutritionAdminClient nutritionStats,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
@@ -72,6 +74,7 @@ public class AdminPagesController {
         this.systemStatus = systemStatus;
         this.catalogAdmin = catalogAdmin;
         this.support = support;
+        this.twoFactor = twoFactor;
         this.nutritionStats = nutritionStats;
         this.frontend = frontend.replaceAll("/+$", "");
     }
@@ -99,7 +102,24 @@ public class AdminPagesController {
             res.sendError(403);
             return null;
         }
-        // Alte Session verwerfen, neue anlegen und SecurityContext ausdrücklich speichern
+        blocklist.block(jwt.getId(), jwt.getExpiresAt());   // Übergabe-Token verbrauchen (Aufruf wie in AuthService)
+        if (twoFactor.enabled()) {
+            // Erst Passwort bzw. App-Konto (Token), dann der zweite Faktor: bis dahin gibt es keine Admin-Rechte
+            var old = req.getSession(false);
+            if (old != null) old.invalidate();
+            var pending = req.getSession(true);
+            pending.setAttribute(P_ID, user.getId());
+            pending.setAttribute(P_OWNER, owner);
+            pending.setAttribute(P_AT, System.currentTimeMillis());
+            rememberAppSettings(user.getId(), req);
+            return "redirect:/admin/2fa";
+        }
+        finishLogin(user, owner, req, res);
+        return "redirect:/admin/overview";
+    }
+
+    /** Erst jetzt entsteht die Admin-Session (alte Session verwerfen, SecurityContext ausdrücklich speichern). */
+    private void finishLogin(User user, boolean owner, HttpServletRequest req, HttpServletResponse res) {
         var old = req.getSession(false);
         if (old != null) old.invalidate();
         var context = SecurityContextHolder.createEmptyContext();
@@ -113,8 +133,105 @@ public class AdminPagesController {
         req.getSession().setAttribute("adminName", user.getName());
         rememberAppSettings(user.getId(), req);
         access.log(user, AdminAccessService.LOGIN, null);
-        blocklist.block(jwt.getId(), jwt.getExpiresAt());   // Übergabe-Token verbrauchen (Aufruf wie in AuthService)
+    }
+
+    // ---------- Zwei-Faktor ----------
+
+    private static final String P_ID = "twofaUser";
+    private static final String P_OWNER = "twofaOwner";
+    private static final String P_AT = "twofaAt";
+    private static final String P_SECRET = "twofaSecret";
+    private static final long PENDING_MILLIS = 10 * 60 * 1000L;
+
+    /** Das Konto, das gerade zwischen Token/Passwort und Code steht; null, wenn nichts offen oder abgelaufen. */
+    private User pending(HttpServletRequest req) {
+        var session = req.getSession(false);
+        if (session == null || !(session.getAttribute(P_ID) instanceof Long id)
+                || !(session.getAttribute(P_AT) instanceof Long at)
+                || System.currentTimeMillis() - at > PENDING_MILLIS) {
+            if (session != null) session.invalidate();
+            return null;
+        }
+        return users.findById(id).orElse(null);
+    }
+
+    private static boolean signedIn() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
+    @GetMapping("/admin/2fa")
+    public String twoFactorPage(HttpServletRequest req, Model model) {
+        if (signedIn()) return "redirect:/admin/overview";
+        User user = pending(req);
+        if (user == null) return "redirect:" + frontend + "/login";
+        boolean setup = !twoFactor.enrolled(user.getId());
+        model.addAttribute("setup", setup);
+        if (setup) {
+            var session = req.getSession();
+            String secret = session.getAttribute(P_SECRET) instanceof String known ? known : null;
+            if (secret == null) {
+                secret = twoFactor.newSecret();
+                session.setAttribute(P_SECRET, secret);
+            }
+            String spaced = secret.replaceAll("(.{4})", "$1 ").trim();
+            model.addAttribute("secret", spaced);
+            model.addAttribute("qr", twoFactor.qr(twoFactor.uri(user.getEmail(), secret)));
+        }
+        return "admin/two-factor";
+    }
+
+    @PostMapping("/admin/2fa")
+    public String twoFactorSubmit(@RequestParam String code, HttpServletRequest req,
+                                  HttpServletResponse res, RedirectAttributes flash) {
+        User user = pending(req);
+        if (user == null) return "redirect:" + frontend + "/login";
+        boolean owner = Boolean.TRUE.equals(req.getSession().getAttribute(P_OWNER));
+        boolean setup = !twoFactor.enrolled(user.getId());
+        try {
+            if (setup) {
+                String secret = req.getSession().getAttribute(P_SECRET) instanceof String known ? known : null;
+                if (secret == null) return "redirect:/admin/2fa";
+                List<String> codes = twoFactor.confirm(user.getId(), secret, code);
+                if (codes == null) {
+                    flash.addFlashAttribute("error", "error.twofaWrong");
+                    return "redirect:/admin/2fa";
+                }
+                finishLogin(user, owner, req, res);
+                access.log(user, AdminAccessService.TWOFA_ENABLED, null);
+                flash.addFlashAttribute("recoveryCodes", codes);
+                return "redirect:/admin/2fa/codes";
+            }
+            if (!twoFactor.verify(user.getId(), code)) {
+                flash.addFlashAttribute("error", "error.twofaWrong");
+                return "redirect:/admin/2fa";
+            }
+        } catch (de.bebetter.backend.web.TooManyRequestsException ex) {
+            flash.addFlashAttribute("error", "error.twofaLocked");
+            return "redirect:/admin/2fa";
+        }
+        finishLogin(user, owner, req, res);
         return "redirect:/admin/overview";
+    }
+
+    /** Wiederherstellungscodes: nur direkt nach der Einrichtung sichtbar (Flash), danach nie wieder. */
+    @GetMapping("/admin/2fa/codes")
+    public String twoFactorCodes(Model model) {
+        if (!model.containsAttribute("recoveryCodes")) return "redirect:/admin/overview";
+        return "admin/two-factor-codes";
+    }
+
+    @PostMapping("/admin/admins/{id}/2fa-reset")
+    public String resetTwoFactor(@PathVariable Long id, java.security.Principal principal, RedirectAttributes flash) {
+        if (!access.isSubAdmin(id)) {
+            flash.addFlashAttribute("error", "error.notSub");
+        } else {
+            twoFactor.reset(id);
+            access.log(actor(principal), AdminAccessService.TWOFA_RESET, id);
+            flash.addFlashAttribute("success", "flash.twofaReset");
+        }
+        return "redirect:/admin/admins";
     }
 
     @ModelAttribute("adminName")
@@ -165,6 +282,7 @@ public class AdminPagesController {
     @GetMapping("/admin/admins")
     public String admins(Model model) {
         model.addAttribute("subAdmins", access.subAdmins());
+        model.addAttribute("twoFactorOn", twoFactor.enrolledIds());
         return "admin/admins";
     }
 
@@ -185,6 +303,7 @@ public class AdminPagesController {
                                  RedirectAttributes flash) {
         try {
             access.remove(actor(principal), id);
+            twoFactor.reset(id);
             flash.addFlashAttribute("success", "flash.subRemoved");
         } catch (ApiException ex) {
             flash.addFlashAttribute("error", errorKey(ex));

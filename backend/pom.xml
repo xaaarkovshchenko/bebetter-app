@@ -21,6 +21,12 @@
     </properties>
 
     <dependencies>
+        <!-- QR-Code für die Einrichtung der Zwei-Faktor-Anmeldung im Adminbereich -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
 
         <!-- GraphQL-Admin-Schnittstelle (Spring for GraphQL) -->
         <dependency>

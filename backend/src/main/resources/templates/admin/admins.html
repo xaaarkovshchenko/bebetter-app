@@ -38,6 +38,11 @@
                     </span>
                     <span class="person-meta">
                         <small th:text="${#temporals.format(s.grantedAt, #messages.msg('date.pattern'))}">Date</small>
+                        <span class="chip" th:classappend="${twoFactorOn.contains(s.userId)} ? 'chip--accent' : 'chip--warn'"
+                              th:text="${twoFactorOn.contains(s.userId)} ? #{admins.twofaOn} : #{admins.twofaOff}">2FA</span>
+                        <form th:if="${twoFactorOn.contains(s.userId)}" th:action="@{/admin/admins/{id}/2fa-reset(id=${s.userId})}" method="post">
+                            <button type="submit" class="small-button" th:text="#{admins.twofaReset}">Reset 2FA</button>
+                        </form>
                         <form th:action="@{/admin/admins/{id}/remove(id=${s.userId})}" method="post">
                             <button type="submit" class="small-button" th:text="#{admins.remove}">Remove</button>
                         </form>
