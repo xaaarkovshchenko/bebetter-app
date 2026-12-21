@@ -44,6 +44,7 @@ public class AdminPagesController {
     private final JdbcTemplate jdbc;
     private final AccountService accounts;
     private final AdminAccessService access;
+    private final de.bebetter.backend.service.SystemStatusService systemStatus;
     private final de.bebetter.backend.service.DashboardService dashboard;
     private final de.bebetter.backend.service.NutritionAdminClient nutritionStats;
     private final String frontend;
@@ -53,6 +54,7 @@ public class AdminPagesController {
     public AdminPagesController(AdminService admin, UserRepository users, JwtDecoder decoder,
                                 TokenBlocklist blocklist, JdbcTemplate jdbc, AccountService accounts, AdminAccessService access,
                                 de.bebetter.backend.service.DashboardService dashboard,
+                                de.bebetter.backend.service.SystemStatusService systemStatus,
                                 de.bebetter.backend.service.NutritionAdminClient nutritionStats,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
@@ -63,6 +65,7 @@ public class AdminPagesController {
         this.accounts = accounts;
         this.access = access;
         this.dashboard = dashboard;
+        this.systemStatus = systemStatus;
         this.nutritionStats = nutritionStats;
         this.frontend = frontend.replaceAll("/+$", "");
     }
@@ -184,6 +187,16 @@ public class AdminPagesController {
     }
 
     /** Aktionsprotokoll (alle Admins, nur lesen). */
+    /** Systemstatus: Datenbank, Ernährungsdienst, KI, Version. Nur Lesen. */
+    @GetMapping("/admin/status")
+    public String status(Model model) {
+        var st = systemStatus.status();
+        model.addAttribute("st", st);
+        model.addAttribute("uptime", st.uptime().toDays() + " d " + st.uptime().toHoursPart() + " h "
+                + st.uptime().toMinutesPart() + " min");
+        return "admin/status";
+    }
+
     @GetMapping("/admin/log")
     public String log(Model model) {
         model.addAttribute("entries", access.recent(200));

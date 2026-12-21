@@ -185,6 +185,21 @@ class AdminIntegrationTest extends Sprint5Support {
                 m.invoke(null, "test-only-secret-at-least-thirty-two-bytes-long"));
     }
 
+    @Test void statusPageShowsDatabaseAndNutritionServiceWithoutSecrets() throws Exception {
+        var s = session(adminToken());
+        String html = mvc.perform(get("/admin/status").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("System status"), html);
+        assertTrue(html.contains("Database"), html);
+        assertTrue(html.contains("Nutrition service"), html);
+        assertTrue(html.contains("Spring Boot"), html);
+        assertFalse(html.contains("test-only-secret"), html);
+        assertFalse(html.contains("st.dbMillis"), html);
+        assertTrue(html.matches("(?s).*Memory.*\\d+ of \\d+ MB.*"), html);
+        // ohne Anmeldung kein Zugriff
+        mvc.perform(get("/admin/status")).andExpect(redirectedUrl(FRONTEND + "/login"));
+    }
+
     @Test void templatesEscapeNamesAndProtectAdminButton() throws Exception {
         jdbc.update("UPDATE nutzer SET name = ? WHERE id = ?", "<script>alert(1)</script>", user);
         var s = session(adminToken());
