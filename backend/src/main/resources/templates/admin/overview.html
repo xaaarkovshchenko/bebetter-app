@@ -43,6 +43,11 @@
                 <span class="stat-label" th:text="#{overview.suspended}">Suspended accounts</span>
                 <span class="stat-hint" th:text="#{overview.suspendedHint}">cannot log in</span>
             </article>
+            <a class="card stat stat--orange" th:href="@{/admin/support}">
+                <span class="stat-value" th:text="${openSupport}">0</span>
+                <span class="stat-label" th:text="#{overview.support}">Open messages</span>
+                <span class="stat-hint" th:text="#{overview.supportHint}">problems and wishes</span>
+            </a>
             <article class="card stat stat--blue">
                 <span class="stat-value" th:text="${stats.plans}">0</span>
                 <span class="stat-label" th:text="#{overview.plans}">Plan weeks</span>

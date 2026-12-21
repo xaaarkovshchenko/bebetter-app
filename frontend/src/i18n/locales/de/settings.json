@@ -75,5 +75,18 @@
     "back": "Zurück zum echten Datum",
     "warning": "„Zurück zum echten Datum“ löscht alle simulierten Wochen und ihre Ergebnisse.",
     "busy": "Einen Moment…"
+  },
+  "support": {
+    "title": "Support",
+    "text": "Etwas funktioniert nicht oder du hast eine Idee für die App? Schreib es hier auf. Die Admins lesen jede Nachricht.",
+    "type": "Art",
+    "PROBLEM": "Problem",
+    "WISH": "Wunsch",
+    "message": "Deine Nachricht",
+    "placeholderPROBLEM": "Was ist schiefgelaufen? Was hast du gemacht und was hast du gesehen?",
+    "placeholderWISH": "Was soll die App können?",
+    "submit": "Senden",
+    "busy": "Wird gesendet...",
+    "sent": "Danke! Deine Nachricht wurde gesendet."
   }
 }

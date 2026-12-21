@@ -146,5 +146,8 @@
   "Please choose an hour from 0 to 23.": "Bitte wähle eine Stunde von 0 bis 23.",
   "Telegram is not connected.": "Telegram ist nicht verbunden.",
   "Telegram disconnected.": "Telegram getrennt.",
-  "This account is suspended. Please contact support.": "Dieses Konto ist gesperrt. Bitte wende dich an den Support."
+  "This account is suspended. Please contact support.": "Dieses Konto ist gesperrt. Bitte wende dich an den Support.",
+  "Please choose a type.": "Bitte eine Art wählen.",
+  "Please write 5 to 2000 characters.": "Bitte schreibe 5 bis 2000 Zeichen.",
+  "You have sent too many messages today. Please try again tomorrow.": "Du hast heute zu viele Nachrichten gesendet. Bitte versuche es morgen wieder."
 }

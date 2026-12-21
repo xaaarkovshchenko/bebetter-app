@@ -552,4 +552,54 @@ class AdminIntegrationTest extends Sprint5Support {
         assertTrue(html.contains("aria-sort=\"ascending\""), html);
         mvc.perform(get("/admin/accounts?sort=password&dir=sideways").session(s)).andExpect(status().isOk());
     }
+
+    @Test void supportMessagesCanBeSentLimitedListedAndClosed() throws Exception {
+        call(post("/account/support"), token, Map.of("type", "OTHER", "message", "hello there"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Please choose a type."));
+        call(post("/account/support"), token, Map.of("type", "WISH", "message", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Please write 5 to 2000 characters."));
+        mvc.perform(post("/account/support").contentType("application/json")
+                .content("{\"type\":\"WISH\",\"message\":\"hello there\"}")).andExpect(status().isBadRequest());
+        call(post("/account/support"), token, Map.of("type", "PROBLEM", "message", "Plan <b>broken</b>"))
+                .andExpect(status().isCreated());
+        for (int i = 0; i < 4; i++)
+            call(post("/account/support"), token, Map.of("type", "WISH", "message", "Idea number " + i))
+                    .andExpect(status().isCreated());
+        call(post("/account/support"), token, Map.of("type", "WISH", "message", "one too many"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("You have sent too many messages today. Please try again tomorrow."));
+
+        // eigener Datenexport enthält die Nachrichten
+        call(get("/account/export"), token, null).andExpect(jsonPath("$.supportMessages.length()").value(5));
+
+        mvc.perform(get("/admin/support")).andExpect(status().is3xxRedirection());
+        var s = session(adminToken());
+        String html = mvc.perform(get("/admin/support").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("Plan &lt;b&gt;broken&lt;/b&gt;"), html);
+        assertFalse(html.contains("<b>broken"), html);
+        String csrf = csrfOf(s, "/admin/support");
+        Long id = jdbc.queryForObject("SELECT MIN(id) FROM support_meldung WHERE nutzer_id = ?", Long.class, user);
+        mvc.perform(post("/admin/support/" + id + "/done").session(s).param("done", "true"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/support/" + id + "/done").session(s).param("_csrf", csrf).param("done", "true"))
+                .andExpect(redirectedUrl("/admin/support?state=open"))
+                .andExpect(flash().attribute("success", "flash.supportDone"));
+        assertNotNull(jdbc.queryForObject("SELECT erledigt_am FROM support_meldung WHERE id = ?",
+                java.sql.Timestamp.class, id));
+        String done = mvc.perform(get("/admin/support?state=done").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(done.contains("Plan &lt;b&gt;broken"), done);
+        mvc.perform(post("/admin/support/999999/done").session(s).param("_csrf", csrf).param("done", "true"))
+                .andExpect(flash().attribute("error", "error.supportNotFound"));
+        assertTrue(mvc.perform(get("/admin/log").session(s)).andReturn().getResponse().getContentAsString()
+                .contains("Marked message as done"));
+
+        // Konto löschen entfernt die Nachrichten
+        call(delete("/admin/users/" + user), adminToken(), null).andExpect(status().isOk());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM support_meldung WHERE nutzer_id = ?",
+                Integer.class, user));
+    }
 }

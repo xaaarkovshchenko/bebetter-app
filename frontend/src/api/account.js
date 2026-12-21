@@ -23,3 +23,6 @@ export const disconnectTelegram = authorized => authorized('/account/telegram', 
 
 // Sub-Admins: Einmal-Token, mit dem sich der Adminbereich öffnet (verbraucht das App-Token nicht)
 export const createAdminToken = authorized => authorized('/account/admin-token', { method: 'POST' });
+
+// Support: Problem melden oder Wunsch äußern (landet im Adminbereich)
+export const sendSupport = (authorized, body) => authorized('/account/support', { method: 'POST', body });

@@ -232,6 +232,8 @@ public class AccountService {
                 .toList());
         out.put("consents", jdbc.queryForList(
                 "select art, version, zugestimmt_am from nutzer_einwilligung where nutzer_id = ? order by art", userId));
+        out.put("supportMessages", jdbc.queryForList(
+                "select art, text, erstellt_am, erledigt_am from support_meldung where nutzer_id = ? order by erstellt_am", userId));
         out.put("telegram", jdbc.queryForList(
                 "select chat_id, sprache, erinnerung_stunde, verbunden_am from telegram_verknuepfung where nutzer_id = ?",
                 userId));

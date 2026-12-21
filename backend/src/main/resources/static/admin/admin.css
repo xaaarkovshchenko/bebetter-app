@@ -527,3 +527,8 @@ select.text-input { padding-right: 32px; }
   .filter-bar .field { flex: 1 1 100%; }
   .filter-bar .refresh-button, .filter-bar .btn-primary { flex: 1 1 40%; text-align: center; justify-content: center; }
 }
+
+/* Support-Nachrichten */
+.person-list li.support-item { flex-direction: column; align-items: stretch; gap: 8px; }
+.support-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.support-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
