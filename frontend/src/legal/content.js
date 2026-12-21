@@ -59,6 +59,7 @@ const de = {
           'Für ein Konto speichern wir Name, E-Mail-Adresse, das Passwort nur als sicheren Hash (BCrypt, nie im Klartext), Rolle, Registrierungsdatum, Sprache, Design und deinen Avatar. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO).',
           'Bei der Registrierung speichern wir außerdem, wann du welcher Fassung der Nutzungsbedingungen und der Einwilligung zugestimmt hast. Das ist unsere Nachweispflicht (Art. 7 Abs. 1 und Art. 6 Abs. 1 lit. c DSGVO).',
           'Administratoren sehen zur Verwaltung nur Name, E-Mail-Adresse, Rolle und Registrierungsdatum, nicht deine Körperdaten, Fotos oder Trainingsergebnisse.',
+          'Optional kannst du den Telegram-Bot verknüpfen. Dann verarbeiten wir deine Telegram-Chat-ID und die Nachrichten und Fotos, die du dem Bot schickst, zur Erinnerung, Übersicht und zum Eintragen von Mahlzeiten (Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO). Telegram selbst verarbeitet diese Nachrichten nach den Bedingungen des Anbieters Telegram. Du kannst die Verknüpfung jederzeit in den Einstellungen lösen.',
         ],
       },
       {
@@ -249,6 +250,7 @@ const en = {
           'For your account we store your name, email address, your password only as a secure hash (BCrypt, never in plain text), role, registration date, language, design and avatar. The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR).',
           'At registration we also store when you agreed to which version of the terms of use and the consent. This is our duty to keep proof (Art. 7(1) and Art. 6(1)(c) GDPR).',
           'Administrators only see name, email address, role and registration date, not your body data, photos or training results.',
+          'Optionally you can link the BeBetter Telegram bot. We then process your Telegram chat ID and the messages and photos you send to the bot, for reminders, overviews and logging meals (legal basis: Art. 6(1)(a) GDPR). Telegram itself processes these messages under its own terms. You can end the link at any time in the settings.',
         ],
       },
       {
