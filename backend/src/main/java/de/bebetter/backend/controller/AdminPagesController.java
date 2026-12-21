@@ -44,12 +44,16 @@ public class AdminPagesController {
     private final JdbcTemplate jdbc;
     private final AccountService accounts;
     private final AdminAccessService access;
+    private final de.bebetter.backend.service.DashboardService dashboard;
+    private final de.bebetter.backend.service.NutritionAdminClient nutritionStats;
     private final String frontend;
     private final HttpSessionSecurityContextRepository sessions =
             new HttpSessionSecurityContextRepository();
 
     public AdminPagesController(AdminService admin, UserRepository users, JwtDecoder decoder,
                                 TokenBlocklist blocklist, JdbcTemplate jdbc, AccountService accounts, AdminAccessService access,
+                                de.bebetter.backend.service.DashboardService dashboard,
+                                de.bebetter.backend.service.NutritionAdminClient nutritionStats,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
         this.users = users;
@@ -58,6 +62,8 @@ public class AdminPagesController {
         this.jdbc = jdbc;
         this.accounts = accounts;
         this.access = access;
+        this.dashboard = dashboard;
+        this.nutritionStats = nutritionStats;
         this.frontend = frontend.replaceAll("/+$", "");
     }
 
@@ -215,6 +221,12 @@ public class AdminPagesController {
     @GetMapping("/admin/overview")
     public String overview(Model model) {
         model.addAttribute("stats", admin.stats());
+        var board = dashboard.dashboard();
+        model.addAttribute("board", board);
+        var food = nutritionStats.stats();
+        model.addAttribute("food", food.orElse(null));
+        model.addAttribute("foodMax", food.map(f -> Math.max(1, Math.max(f.aiLimit() / 10,
+                f.aiPerDay().stream().mapToInt(de.bebetter.backend.service.NutritionAdminClient.DayCount::count).max().orElse(1)))).orElse(1));
         model.addAttribute("latest", admin.userList().stream().limit(5).toList());
         return "admin/overview";
     }

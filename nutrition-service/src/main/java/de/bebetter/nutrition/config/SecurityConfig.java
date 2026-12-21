@@ -77,7 +77,24 @@ public class SecurityConfig {
         return converter;
     }
 
+    /** Interne Schnittstelle für das Admin-Dashboard: nur mit Schlüssel vom Haupt-Backend. */
     @Bean
+    @org.springframework.core.annotation.Order(1)
+    SecurityFilterChain internal(HttpSecurity http, @Value("${JWT_SECRET}") String secret) throws Exception {
+        http.securityMatcher("/nutrition/internal/**")
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new de.bebetter.nutrition.web.AdminKeyFilter(secret),
+                        org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
+                .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("INTERNAL"))
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(invalidToken())
+                        .accessDeniedHandler(accessDenied()));
+        return http.build();
+    }
+
+    @Bean
+    @org.springframework.core.annotation.Order(2)
     SecurityFilterChain api(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())

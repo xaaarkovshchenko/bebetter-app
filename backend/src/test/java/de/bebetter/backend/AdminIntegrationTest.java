@@ -146,6 +146,45 @@ class AdminIntegrationTest extends Sprint5Support {
         assertEquals(plans.count(), after.get("plans").asLong());
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    de.bebetter.backend.service.DashboardService dashboard;
+
+    @Test void dashboardCountsActiveUsersSessionsAndShowsNutritionHint() throws Exception {
+        var before = dashboard.dashboard();
+        List<Long> ids = jdbc.queryForList(
+                "SELECT id FROM plan_uebung WHERE einheit_id = ? ORDER BY position_nr", Long.class, session);
+        // zählt: von Hand geschafft heute | zählt nicht: automatisch, nicht geschafft
+        boolean[][] rows = {{true, false}, {true, true}, {false, false}};
+        for (int i = 0; i < rows.length; i++) {
+            jdbc.update("INSERT INTO markierung "
+                            + "(plan_uebung_id, datum, geschafft, wiederholungen, automatisch, erstellt_am) "
+                            + "VALUES (?, ?, ?, 5, ?, ?)",
+                    ids.get(i), monday, rows[i][0], rows[i][1], Timestamp.from(time.now().toInstant()));
+        }
+        var after = dashboard.dashboard();
+        assertEquals(before.activeSevenDays() + 1, after.activeSevenDays());
+        assertEquals(before.activeThirtyDays() + 1, after.activeThirtyDays());
+        assertEquals(DashboardServiceDays(), after.sessionsPerDay().size());
+        assertEquals(before.users(), after.users());
+
+        var s = session(adminToken());
+        String html = mvc.perform(get("/admin/overview").session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("Trainings per day"), html);
+        assertTrue(html.contains("AI usage"), html);
+    }
+
+    private static int DashboardServiceDays() {
+        return de.bebetter.backend.service.DashboardService.CHART_DAYS;
+    }
+
+    @Test void nutritionAdminKeyMatchesTheNutritionServiceFormula() throws Exception {
+        var m = de.bebetter.backend.service.NutritionAdminClient.class.getDeclaredMethod("key", String.class);
+        m.setAccessible(true);
+        assertEquals("41cea3193da1582a405470b6c73ae1d5814d531acb48fa35a1fcf19f52192eb3",
+                m.invoke(null, "test-only-secret-at-least-thirty-two-bytes-long"));
+    }
+
     @Test void templatesEscapeNamesAndProtectAdminButton() throws Exception {
         jdbc.update("UPDATE nutzer SET name = ? WHERE id = ?", "<script>alert(1)</script>", user);
         var s = session(adminToken());
