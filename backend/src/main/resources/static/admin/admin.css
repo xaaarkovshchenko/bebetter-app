@@ -532,3 +532,15 @@ select.text-input { padding-right: 32px; }
 .person-list li.support-item { flex-direction: column; align-items: stretch; gap: 8px; }
 .support-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .support-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Zwei-Faktor-Seiten (ohne Seitenleiste) */
+.auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; position: relative; }
+.auth-card { width: min(440px, 100%); display: grid; gap: 14px; }
+.auth-card h1 { margin: 0; font-size: 1.4rem; }
+.auth-form { display: grid; gap: 12px; }
+.qr { width: 220px; max-width: 70%; margin: 0 auto; border-radius: 12px; overflow: hidden; }
+.qr svg { display: block; width: 100%; height: auto; }
+.secret-key { display: block; text-align: center; font-size: 1.05rem; letter-spacing: .06em; overflow-wrap: anywhere; }
+.code-input { text-align: center; font-size: 1.3rem; letter-spacing: .12em; }
+.recovery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.recovery-grid code { display: block; text-align: center; padding: 8px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; }

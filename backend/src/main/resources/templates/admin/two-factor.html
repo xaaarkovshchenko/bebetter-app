@@ -1,0 +1,42 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{twofa.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<main class="auth-wrap">
+    <section class="card auth-card">
+        <div class="admin-brand">
+            <svg class="admin-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+            <span><strong th:text="#{admin.brand}">BeBetter</strong><small th:text="#{admin.area}">Admin</small></span>
+        </div>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <th:block th:if="${setup}">
+            <h1 th:text="#{twofa.setupTitle}">Set up two-factor sign-in</h1>
+            <p class="muted" th:text="#{twofa.setupText}">Scan the code with an authenticator app.</p>
+            <div class="qr" th:utext="${qr}"></div>
+            <p class="muted" th:text="#{twofa.manual}">Or enter this key by hand:</p>
+            <p><code class="secret-key" th:text="${secret}">ABCD EFGH</code></p>
+        </th:block>
+        <th:block th:unless="${setup}">
+            <h1 th:text="#{twofa.verifyTitle}">Two-factor sign-in</h1>
+            <p class="muted" th:text="#{twofa.verifyText}">Enter the 6-digit code from your authenticator app.</p>
+        </th:block>
+
+        <form th:action="@{/admin/2fa}" method="post" class="auth-form">
+            <label class="field">
+                <span th:text="#{twofa.codeLabel}">Code</span>
+                <input class="text-input code-input" type="text" name="code" inputmode="numeric"
+                       autocomplete="one-time-code" maxlength="20" required autofocus>
+            </label>
+            <button type="submit" class="btn-primary" th:text="${setup} ? #{twofa.confirm} : #{twofa.verify}">Continue</button>
+        </form>
+        <p class="hint" th:unless="${setup}" th:text="#{twofa.recoveryHint}">Lost your phone? Use a recovery code instead.</p>
+
+        <form th:action="@{/admin/logout}" method="post">
+            <button type="submit" class="link-button" th:text="#{twofa.cancel}">Cancel</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

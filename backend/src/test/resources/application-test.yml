@@ -5,6 +5,10 @@ spring:
     password: bebetter
 JWT_SECRET: test-only-secret-at-least-thirty-two-bytes-long
 
+admin:
+  two-factor:
+    enabled: false   # Tests mit Admin-Session überspringen den Code; AdminTwoFactorIntegrationTest schaltet ihn ein
+
 training:
   week-change-cron: "-"
 

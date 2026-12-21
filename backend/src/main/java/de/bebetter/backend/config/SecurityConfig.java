@@ -162,6 +162,8 @@ public class SecurityConfig {
                         "/admin/accounts",
                         "/admin/accounts/**",
                         "/admin/sso",
+                        "/admin/2fa",
+                        "/admin/2fa/**",
                         "/admin/logout",
                         "/admin/settings",
                         "/admin/settings/**",
@@ -183,6 +185,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/admin/sso",
+                                "/admin/2fa",
                                 "/admin/admin.css")
                         .permitAll()
                         // Sub-Admins verwalten nur der Haupt-Admin
