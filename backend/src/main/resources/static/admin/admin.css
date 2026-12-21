@@ -426,3 +426,13 @@ html:is([data-design="liquid-glass"], [data-design="white-glass"]) .admin-sideba
   .stat-label { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Einstellungen */
+.settings-form { display: grid; gap: 16px; max-width: 720px; }
+.settings-form h2 { margin-bottom: 14px; }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.choice { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 14px; font-weight: 600; cursor: pointer; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.choice:has(input:checked) { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-text); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.choice-grid + p { margin: 14px 0 0; }

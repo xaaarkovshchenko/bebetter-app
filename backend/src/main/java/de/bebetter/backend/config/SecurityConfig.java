@@ -163,6 +163,7 @@ public class SecurityConfig {
                         "/admin/accounts/**",
                         "/admin/sso",
                         "/admin/logout",
+                        "/admin/settings",
                         "/admin/settings/**",
                         "/admin/admin.css")
                 .securityContext(context -> context

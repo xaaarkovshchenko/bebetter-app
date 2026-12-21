@@ -184,8 +184,21 @@ class AdminIntegrationTest extends Sprint5Support {
         mvc.perform(post("/admin/settings/design").session(s).with(csrf())
                         .param("design", "night-lime").param("back", "/admin/accounts"))
                 .andExpect(redirectedUrl("/admin/accounts"));
-        mvc.perform(post("/admin/settings/language").session(s).with(csrf())
-                        .param("lang", "uk").param("back", "https://evil.example.org"))
+        mvc.perform(get("/admin/settings").session(s)).andExpect(status().isOk());
+        mvc.perform(post("/admin/settings").session(s).param("design", "night-lime").param("lang", "uk"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/settings").session(s).with(csrf())
+                        .param("design", "night-lime").param("lang", "uk"))
+                .andExpect(redirectedUrl("/admin/settings"));
+        assertEquals("uk", jdbc.queryForObject(
+                "SELECT sprache FROM nutzer_einstellung WHERE nutzer_id = ?", String.class, adminId));
+        mvc.perform(post("/admin/settings").session(s).with(csrf())
+                        .param("design", "evil").param("lang", "xx"))
+                .andExpect(redirectedUrl("/admin/settings"));
+        assertEquals("uk", jdbc.queryForObject(
+                "SELECT sprache FROM nutzer_einstellung WHERE nutzer_id = ?", String.class, adminId));
+        mvc.perform(post("/admin/settings/design").session(s).with(csrf())
+                .param("design", "unknown").param("back", "https://evil.example.org"))
                 .andExpect(redirectedUrl("/admin/overview"));
         mvc.perform(post("/admin/settings/design").session(s).with(csrf())
                         .param("design", "unknown").param("back", "//evil.example.org"))

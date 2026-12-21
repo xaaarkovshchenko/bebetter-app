@@ -3,6 +3,8 @@ package de.bebetter.backend.controller;
 import de.bebetter.backend.domain.User;
 import de.bebetter.backend.repository.UserRepository;
 import de.bebetter.backend.security.TokenBlocklist;
+import de.bebetter.backend.service.AccountService;
+import de.bebetter.backend.dto.AccountRequests;
 import de.bebetter.backend.service.AdminService;
 import de.bebetter.backend.web.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,18 +41,20 @@ public class AdminPagesController {
     private final JwtDecoder decoder;
     private final TokenBlocklist blocklist;
     private final JdbcTemplate jdbc;
+    private final AccountService accounts;
     private final String frontend;
     private final HttpSessionSecurityContextRepository sessions =
             new HttpSessionSecurityContextRepository();
 
     public AdminPagesController(AdminService admin, UserRepository users, JwtDecoder decoder,
-                                TokenBlocklist blocklist, JdbcTemplate jdbc,
+                                TokenBlocklist blocklist, JdbcTemplate jdbc, AccountService accounts,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
         this.users = users;
         this.decoder = decoder;
         this.blocklist = blocklist;
         this.jdbc = jdbc;
+        this.accounts = accounts;
         this.frontend = frontend.replaceAll("/+$", "");
     }
 
@@ -125,13 +129,27 @@ public class AdminPagesController {
         return "redirect:" + safeBack(back);
     }
 
-    @PostMapping("/admin/settings/language")
-    public String switchLanguage(@RequestParam String lang,
-                                 @RequestParam(defaultValue = "/admin/overview") String back,
-                                 HttpServletRequest req) {
-        if (AdminLocaleResolver.LANGUAGES.contains(lang))
-            req.getSession().setAttribute(AdminLocaleResolver.SESSION_KEY, lang);
-        return "redirect:" + safeBack(back);
+    /** Einstellungsseite: Sprache und Design der Adminseiten. */
+    @GetMapping("/admin/settings")
+    public String settings(Model model, java.security.Principal principal) {
+        model.addAttribute("designs", DESIGN_CHOICES);
+        model.addAttribute("languages", LANGUAGE_CHOICES);
+        return "admin/settings";
+    }
+
+    /** Speichert Sprache und Design im Konto (gilt dann auch in der App) und in der Session. */
+    @PostMapping("/admin/settings")
+    public String saveSettings(@RequestParam String design, @RequestParam String lang,
+                               java.security.Principal principal, HttpServletRequest req,
+                               RedirectAttributes flash) {
+        if (!PAIRS.containsKey(design) || !AdminLocaleResolver.LANGUAGES.contains(lang))
+            return "redirect:/admin/settings";
+        var user = users.findByEmailIgnoreCase(principal.getName()).orElseThrow();
+        accounts.updateSettings(user.getId(), new AccountRequests.Settings(design, lang));
+        req.getSession().setAttribute(DESIGN_KEY, design);
+        req.getSession().setAttribute(AdminLocaleResolver.SESSION_KEY, lang);
+        flash.addFlashAttribute("success", "flash.settingsSaved");
+        return "redirect:/admin/settings";
     }
 
     @GetMapping({"/admin", "/admin/"})
@@ -195,6 +213,14 @@ public class AdminPagesController {
             "liquid-glass", "white-glass", "white-glass", "liquid-glass",
             "night-lime", "white-neon", "white-neon", "night-lime");
     private static final java.util.Set<String> DARK = java.util.Set.of("liquid-glass", "night-lime");
+    /** Auswahl auf der Einstellungsseite: Anzeigename je Design bzw. Sprache. */
+    record Choice(String id, String name) {}
+    private static final List<Choice> DESIGN_CHOICES = List.of(
+            new Choice("liquid-glass", "Lime Glass"), new Choice("white-glass", "White Glass"),
+            new Choice("night-lime", "Night Lime"), new Choice("white-neon", "White Neon"));
+    private static final List<Choice> LANGUAGE_CHOICES = List.of(
+            new Choice("en", "English"), new Choice("de", "Deutsch"),
+            new Choice("ru", "Русский"), new Choice("uk", "Українська"));
     /** Rücksprung nur auf eigene Adminseiten (kein offener Redirect). */
     private static final Pattern BACK = Pattern.compile("/admin/[a-z0-9/-]{0,80}");
 
