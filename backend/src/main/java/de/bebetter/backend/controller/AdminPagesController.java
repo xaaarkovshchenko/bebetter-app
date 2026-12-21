@@ -46,6 +46,7 @@ public class AdminPagesController {
     private final AdminAccessService access;
     private final de.bebetter.backend.service.SystemStatusService systemStatus;
     private final de.bebetter.backend.service.AdminCatalogService catalogAdmin;
+    private final de.bebetter.backend.service.SupportService support;
     private final de.bebetter.backend.service.DashboardService dashboard;
     private final de.bebetter.backend.service.NutritionAdminClient nutritionStats;
     private final String frontend;
@@ -57,6 +58,7 @@ public class AdminPagesController {
                                 de.bebetter.backend.service.DashboardService dashboard,
                                 de.bebetter.backend.service.SystemStatusService systemStatus,
                                 de.bebetter.backend.service.AdminCatalogService catalogAdmin,
+                                de.bebetter.backend.service.SupportService support,
                                 de.bebetter.backend.service.NutritionAdminClient nutritionStats,
                                 @Value("${FRONTEND_URL:http://localhost:5173}") String frontend) {
         this.admin = admin;
@@ -69,6 +71,7 @@ public class AdminPagesController {
         this.dashboard = dashboard;
         this.systemStatus = systemStatus;
         this.catalogAdmin = catalogAdmin;
+        this.support = support;
         this.nutritionStats = nutritionStats;
         this.frontend = frontend.replaceAll("/+$", "");
     }
@@ -187,6 +190,29 @@ public class AdminPagesController {
             flash.addFlashAttribute("error", errorKey(ex));
         }
         return "redirect:/admin/admins";
+    }
+
+    // ---------- Support ----------
+
+    @GetMapping("/admin/support")
+    public String supportList(@RequestParam(required = false) String state, Model model) {
+        String s = "done".equals(state) || "all".equals(state) ? state : "open";
+        model.addAttribute("tickets", support.list(s));
+        model.addAttribute("state", s);
+        return "admin/support";
+    }
+
+    @PostMapping("/admin/support/{id}/done")
+    public String supportDone(@PathVariable long id, @RequestParam boolean done,
+                              @RequestParam(defaultValue = "open") String state,
+                              java.security.Principal principal, RedirectAttributes flash) {
+        try {
+            support.setDone(actor(principal), id, done);
+            flash.addFlashAttribute("success", done ? "flash.supportDone" : "flash.supportReopened");
+        } catch (ApiException ex) {
+            flash.addFlashAttribute("error", errorKey(ex));
+        }
+        return "redirect:/admin/support?state=" + ("done".equals(state) || "all".equals(state) ? state : "open");
     }
 
     // ---------- Übungskatalog ----------
@@ -382,6 +408,7 @@ public class AdminPagesController {
         model.addAttribute("stats", admin.stats());
         var board = dashboard.dashboard();
         model.addAttribute("board", board);
+        model.addAttribute("openSupport", support.openCount());
         var food = nutritionStats.stats();
         model.addAttribute("food", food.orElse(null));
         model.addAttribute("foodMax", food.map(f -> Math.max(1, Math.max(f.aiLimit() / 10,
@@ -527,7 +554,7 @@ public class AdminPagesController {
             case "error.noAccount", "error.isAdmin", "error.alreadySub", "error.notSub",
                  "error.adminSuspend", "error.adminLogout", "error.catalogNotFound", "error.catalogName",
                  "error.catalogExists", "error.catalogField", "error.catalogCombo", "error.catalogFactor",
-                 "error.catalogGoals", "error.catalogChain" -> ex.getMessage();
+                 "error.catalogGoals", "error.catalogChain", "error.supportNotFound" -> ex.getMessage();
             default -> "error.notFound";
         };
     }

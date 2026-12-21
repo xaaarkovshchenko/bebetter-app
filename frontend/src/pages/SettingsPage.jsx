@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, Download, FastForward, RotateCcw, KeyRound, Languages, Send, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
+import { ArrowLeft, Bot, Download, FastForward, RotateCcw, KeyRound, Languages, LifeBuoy, Send, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage, tMessage } from '../i18n/index.js';
 import { LANGUAGES, formatDate } from '../utils/locale.js';
@@ -10,7 +10,7 @@ import { loadSimulation, resetSimulation, simulateNextDay, simulateNextWeek } fr
 import { usePlan } from '../context/PlanContext.jsx';
 import {
   changePassword, checkPassword, createAdminToken, createTelegramLink, deleteAccount, disconnectTelegram, exportAccount, loadAccount,
-  loadTelegram, setTelegramReminder, updateAccount, updateSettings,
+  loadTelegram, sendSupport, setTelegramReminder, updateAccount, updateSettings,
 } from '../api/account.js';
 import {
   deleteNutritionData, exportNutrition, giveAiConsent, loadNutritionStatus, withdrawAiConsent,
@@ -407,6 +407,63 @@ function Simulation() {
   );
 }
 
+// Problem melden oder Wunsch äußern: landet im Adminbereich unter „Support“
+function Support() {
+  const { authorized } = useAuth();
+  const { t } = useTranslation('settings');
+  const [type, setType] = useState('PROBLEM');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [sent, setSent] = useState(false);
+  const tooShort = message.trim().length < 5;
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setSent(false);
+    try {
+      await sendSupport(authorized, { type, message: message.trim() });
+      setMessage('');
+      setSent(true);
+    } catch (e) {
+      setError(tMessage(e.message));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Section icon={LifeBuoy} title={t('support.title')} className="settings-full">
+      <p className="dash-muted">{t('support.text')}</p>
+      <form onSubmit={submit}>
+        <div className="option-group" role="radiogroup" aria-label={t('support.type')}>
+          <div className="option-chips">
+            {['PROBLEM', 'WISH'].map(key => (
+              <button key={key} type="button" role="radio" aria-checked={type === key}
+                className={`option-chip${type === key ? ' is-active' : ''}`} onClick={() => setType(key)}>
+                {t(`support.${key}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label>
+          <span className="visually-hidden">{t('support.message')}</span>
+          <textarea rows={5} maxLength={2000} value={message} placeholder={t(`support.placeholder${type}`)}
+            onChange={event => { setMessage(event.target.value); setSent(false); }} />
+        </label>
+        <div className="settings-row">
+          <button type="submit" className="btn-primary" disabled={busy || tooShort}>
+            <Send size={16} aria-hidden="true" /> {busy ? t('support.busy') : t('support.submit')}
+          </button>
+          <span className="hint">{message.length} / 2000</span>
+        </div>
+      </form>
+      {sent && <p role="status">{t('support.sent')}</p>}
+      {error && <p role="alert">{error}</p>}
+    </Section>
+  );
+}
+
 // Nur für Sub-Admins: der Haupt-Admin hat ein eigenes Admin-Login
 function AdminAccess() {
   const { authorized } = useAuth();
@@ -458,6 +515,7 @@ export default function SettingsPage() {
           <Motion />
           {account.adminAccess && <AdminAccess />}
           <Simulation />
+          <Support />
           <AiConsent />
           <Telegram />
           <AccountDetails account={account} setAccount={setAccount} />

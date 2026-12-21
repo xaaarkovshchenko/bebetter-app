@@ -170,6 +170,8 @@ public class SecurityConfig {
                         "/admin/log",
                         "/admin/status",
                         "/admin/catalog",
+                        "/admin/support",
+                        "/admin/support/**",
                         "/admin/catalog/**",
                         "/admin/admin.css")
                 .securityContext(context -> context

@@ -146,5 +146,8 @@
   "Please choose an hour from 0 to 23.": "Обери годину від 0 до 23.",
   "Telegram is not connected.": "Telegram не підключено.",
   "Telegram disconnected.": "Telegram відключено.",
-  "This account is suspended. Please contact support.": "Цей акаунт заблоковано. Зверніться до підтримки."
+  "This account is suspended. Please contact support.": "Цей акаунт заблоковано. Зверніться до підтримки.",
+  "Please choose a type.": "Обери тип.",
+  "Please write 5 to 2000 characters.": "Напиши від 5 до 2000 символів.",
+  "You have sent too many messages today. Please try again tomorrow.": "Сьогодні ти надіслав забагато повідомлень. Спробуй завтра."
 }

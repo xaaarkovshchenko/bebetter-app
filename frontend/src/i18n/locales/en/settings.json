@@ -75,5 +75,18 @@
     "back": "Back to real date",
     "warning": "Back to real date deletes all simulated weeks and their results.",
     "busy": "Please wait…"
+  },
+  "support": {
+    "title": "Support",
+    "text": "Something not working, or an idea for the app? Write it here. The admins read every message.",
+    "type": "Type",
+    "PROBLEM": "Problem",
+    "WISH": "Wish",
+    "message": "Your message",
+    "placeholderPROBLEM": "What went wrong? What did you do, and what did you see?",
+    "placeholderWISH": "What would you like the app to do?",
+    "submit": "Send",
+    "busy": "Sending...",
+    "sent": "Thank you! Your message was sent."
   }
 }

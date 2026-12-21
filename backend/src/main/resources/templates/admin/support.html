@@ -1,0 +1,43 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{support.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('support')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{support.title}">Support</h1>
+            <p class="muted" th:text="#{support.lead}">Problems and wishes from users.</p>
+        </header>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <section class="card">
+            <div class="filter-bar">
+                <a class="link-button" th:classappend="${state == 'open'} ? 'btn-primary'" th:href="@{/admin/support(state='open')}" th:text="#{support.open}">Open</a>
+                <a class="link-button" th:classappend="${state == 'done'} ? 'btn-primary'" th:href="@{/admin/support(state='done')}" th:text="#{support.done}">Done</a>
+                <a class="link-button" th:classappend="${state == 'all'} ? 'btn-primary'" th:href="@{/admin/support(state='all')}" th:text="#{support.all}">All</a>
+            </div>
+            <p class="muted" th:if="${#lists.isEmpty(tickets)}" th:text="#{support.empty}">Nothing here.</p>
+            <ul class="person-list support-list" th:unless="${#lists.isEmpty(tickets)}">
+                <li th:each="t : ${tickets}" class="support-item">
+                    <div class="support-head">
+                        <span class="chip" th:classappend="${t.type == 'PROBLEM'} ? 'chip--warn' : 'chip--accent'"
+                              th:text="#{'support.type.' + ${t.type}}">Problem</span>
+                        <a class="name-link" th:href="@{/admin/accounts/{id}(id=${t.userId})}"><strong th:text="${t.userName}">Name</strong></a>
+                        <small class="muted" th:text="${#temporals.format(t.created, #messages.msg('datetime.pattern'))}">Time</small>
+                        <span class="chip" th:if="${t.done}" th:text="#{support.doneChip}">Done</span>
+                    </div>
+                    <p class="support-text" th:text="${t.text}">Text</p>
+                    <form th:action="@{/admin/support/{id}/done(id=${t.id})}" method="post">
+                        <input type="hidden" name="done" th:value="${!t.done}">
+                        <input type="hidden" name="state" th:value="${state}">
+                        <button type="submit" th:text="${t.done} ? #{support.reopen} : #{support.markDone}">Mark as done</button>
+                    </form>
+                </li>
+            </ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>

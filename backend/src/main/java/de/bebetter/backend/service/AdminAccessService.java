@@ -32,6 +32,8 @@ public class AdminAccessService {
     public static final String USER_SUSPENDED = "USER_SUSPENDED";
     public static final String USER_UNSUSPENDED = "USER_UNSUSPENDED";
     public static final String USER_LOGOUT_ALL = "USER_LOGOUT_ALL";
+    public static final String SUPPORT_DONE = "SUPPORT_DONE";
+    public static final String SUPPORT_REOPENED = "SUPPORT_REOPENED";
     public static final String CATALOG_CREATED = "CATALOG_CREATED";
     public static final String CATALOG_UPDATED = "CATALOG_UPDATED";
     public static final String CATALOG_HIDDEN = "CATALOG_HIDDEN";
