@@ -1,0 +1,51 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{admins.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('admins')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{admins.title}">Sub-admins</h1>
+            <p class="muted" th:text="#{admins.lead}">People with admin access.</p>
+        </header>
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <section class="card card--narrow">
+            <h2 th:text="#{admins.addTitle}">Add a sub-admin</h2>
+            <p class="muted" th:text="#{admins.hint}">The person needs a BeBetter account.</p>
+            <form th:action="@{/admin/admins}" method="post" class="inline-form">
+                <label class="field">
+                    <span class="visually-hidden" th:text="#{admins.email}">Email</span>
+                    <input type="email" name="email" required maxlength="255" autocomplete="off"
+                           th:placeholder="#{admins.email}">
+                </label>
+                <button type="submit" class="btn-primary" th:text="#{admins.add}">Add</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 th:text="#{admins.current}">Current sub-admins</h2>
+            <p class="muted" th:if="${#lists.isEmpty(subAdmins)}" th:text="#{admins.empty}">None yet.</p>
+            <ul class="person-list" th:unless="${#lists.isEmpty(subAdmins)}">
+                <li th:each="s : ${subAdmins}">
+                    <span class="person-avatar" aria-hidden="true"
+                          th:text="${#strings.toUpperCase(#strings.substring(s.name, 0, 1))}">A</span>
+                    <span class="person-text">
+                        <strong th:text="${s.name}">Name</strong>
+                        <small th:text="${s.email}">Email</small>
+                    </span>
+                    <span class="person-meta">
+                        <small th:text="${#temporals.format(s.grantedAt, #messages.msg('date.pattern'))}">Date</small>
+                        <form th:action="@{/admin/admins/{id}/remove(id=${s.userId})}" method="post">
+                            <button type="submit" class="small-button" th:text="#{admins.remove}">Remove</button>
+                        </form>
+                    </span>
+                </li>
+            </ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>

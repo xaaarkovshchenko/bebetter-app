@@ -57,5 +57,12 @@
     "confirm": "Gib zur Bestätigung dein Passwort ein",
     "busy": "Wird gelöscht …",
     "submit": "Mein Konto endgültig löschen"
+  },
+  "adminAccess": {
+    "title": "Admin-Bereich",
+    "text": "Du hast Admin-Zugang. Der Admin-Bereich öffnet sich in einer eigenen Ansicht und nutzt dein normales Konto.",
+    "open": "Admin-Bereich öffnen",
+    "busy": "Wird geöffnet ...",
+    "error": "Der Admin-Bereich konnte nicht geöffnet werden. Bitte versuche es noch einmal."
   }
 }

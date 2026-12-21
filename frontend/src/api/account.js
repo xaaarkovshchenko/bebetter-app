@@ -20,3 +20,6 @@ export const createTelegramLink = authorized => authorized('/account/telegram/li
 export const setTelegramReminder = (authorized, hour) =>
   authorized('/account/telegram/reminder', { method: 'PUT', body: { hour } });
 export const disconnectTelegram = authorized => authorized('/account/telegram', { method: 'DELETE' });
+
+// Sub-Admins: Einmal-Token, mit dem sich der Adminbereich öffnet (verbraucht das App-Token nicht)
+export const createAdminToken = authorized => authorized('/account/admin-token', { method: 'POST' });

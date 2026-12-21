@@ -1,0 +1,48 @@
+<!doctype html>
+<html th:lang="${#locale.language}" th:attr="data-design=${design}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(#{log.title})}"></head>
+<body>
+<div class="admin-backdrop" aria-hidden="true"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('log')}"></aside>
+    <main class="admin-main">
+        <header class="page-head">
+            <h1 th:text="#{log.title}">Log</h1>
+            <p class="muted" th:text="#{log.lead}">Who did what.</p>
+        </header>
+        <section class="card">
+            <p class="muted" th:if="${#lists.isEmpty(entries)}" th:text="#{log.empty}">Nothing yet.</p>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(entries)}">
+                <table class="user-table">
+                    <caption class="visually-hidden" th:text="#{log.title}">Log</caption>
+                    <thead>
+                    <tr>
+                        <th th:text="#{log.col.time}">Time</th>
+                        <th th:text="#{log.col.actor}">Admin</th>
+                        <th th:text="#{log.col.action}">Action</th>
+                        <th th:text="#{log.col.target}">Account</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${entries}">
+                        <td th:attr="data-label=#{log.col.time}"
+                            th:text="${#temporals.format(e.time, #messages.msg('datetime.pattern'))}">Time</td>
+                        <td th:attr="data-label=#{log.col.actor}" th:text="${e.actor}">Admin</td>
+                        <td th:attr="data-label=#{log.col.action}"><span class="chip"
+                            th:text="#{'log.action.' + ${e.action}}">Action</span></td>
+                        <td th:attr="data-label=#{log.col.target}">
+                            <span th:if="${e.targetId != null and e.targetName != null}"
+                                  th:text="${e.targetName + ' (#' + e.targetId + ')'}">Name (#1)</span>
+                            <span class="muted" th:if="${e.targetId != null and e.targetName == null}"
+                                  th:text="#{log.deleted(${e.targetId})}">deleted (#1)</span>
+                            <span class="muted" th:if="${e.targetId == null}">–</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

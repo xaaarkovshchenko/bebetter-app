@@ -165,6 +165,9 @@ public class SecurityConfig {
                         "/admin/logout",
                         "/admin/settings",
                         "/admin/settings/**",
+                        "/admin/admins",
+                        "/admin/admins/**",
+                        "/admin/log",
                         "/admin/admin.css")
                 .securityContext(context -> context
                         .securityContextRepository(
@@ -177,6 +180,8 @@ public class SecurityConfig {
                                 "/admin/sso",
                                 "/admin/admin.css")
                         .permitAll()
+                        // Sub-Admins verwalten nur der Haupt-Admin
+                        .requestMatchers("/admin/admins", "/admin/admins/**").hasRole("OWNER")
                         .anyRequest().hasRole("ADMIN"))
                 // CSRF bleibt aktiv; nur /admin/sso ist ausgenommen.
                 .csrf(csrf -> csrf

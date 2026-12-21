@@ -219,4 +219,103 @@ class AdminIntegrationTest extends Sprint5Support {
         mvc.perform(post("/admin/settings/design").with(csrf()).param("design", "night-lime"))
                 .andExpect(redirectedUrl(FRONTEND + "/login"));
     }
+
+    private String csrfOf(MockHttpSession s, String path) throws Exception {
+        var html = mvc.perform(get(path).session(s)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        var m = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(html);
+        assertTrue(m.find(), html);
+        return m.group(1);
+    }
+
+    @Test void ownerManagesSubAdminsAndEverythingIsLogged() throws Exception {
+        var owner = session(adminToken());
+        String email = users.findById(user).orElseThrow().getEmail();
+
+        // Normales Konto ohne Berechtigung kommt nicht in den Adminbereich
+        mvc.perform(post("/admin/sso").header("Origin", FRONTEND).param("token", token))
+                .andExpect(status().isForbidden());
+
+        // Hinzufügen: nur mit CSRF, unbekannte E-Mail und Admin-Konto werden abgelehnt
+        mvc.perform(post("/admin/admins").session(owner).param("email", email)).andExpect(status().isForbidden());
+        String csrf = csrfOf(owner, "/admin/admins");
+        mvc.perform(post("/admin/admins").session(owner).param("_csrf", csrf).param("email", "nobody@example.org"))
+                .andExpect(redirectedUrl("/admin/admins")).andExpect(flash().attribute("error", "error.noAccount"));
+        mvc.perform(post("/admin/admins").session(owner).param("_csrf", csrf).param("email", email))
+                .andExpect(redirectedUrl("/admin/admins")).andExpect(flash().attribute("success", "flash.subAdded"));
+        mvc.perform(post("/admin/admins").session(owner).param("_csrf", csrf).param("email", email))
+                .andExpect(flash().attribute("error", "error.alreadySub"));
+        assertTrue(mvc.perform(get("/admin/admins").session(owner)).andReturn().getResponse()
+                .getContentAsString().contains(email));
+
+        // Sub-Admin: kommt per SSO mit seinem normalen Token herein
+        var sub = session(token);
+        mvc.perform(get("/admin/accounts").session(sub)).andExpect(status().isOk());
+        mvc.perform(get("/admin/log").session(sub)).andExpect(status().isOk());
+        // ... aber nicht auf die Sub-Admin-Verwaltung und nicht an fremde Sub-Admins
+        mvc.perform(get("/admin/admins").session(sub)).andExpect(status().isForbidden());
+        String subCsrf = csrfOf(sub, "/admin/accounts");
+        mvc.perform(post("/admin/admins").session(sub).param("_csrf", subCsrf).param("email", email))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/accounts/" + user + "/delete").session(sub).param("_csrf", subCsrf))
+                .andExpect(flash().attribute("error", "error.ownerOnly"));
+        assertTrue(users.existsById(user));
+        // Sub-Admin darf Simulation freigeben (wird protokolliert)
+        mvc.perform(post("/admin/accounts/" + user + "/simulation").session(sub)
+                        .param("_csrf", subCsrf).param("enabled", "true"))
+                .andExpect(redirectedUrl("/admin/accounts"));
+        // Normale JSON-API bleibt dem Haupt-Admin-Token vorbehalten
+        call(get("/admin/stats"), token, null).andExpect(status().isBadRequest());
+
+        var log = mvc.perform(get("/admin/log").session(owner)).andReturn().getResponse().getContentAsString();
+        assertTrue(log.contains("Added sub-admin"), log);
+        assertFalse(log.contains("??"), log);
+        assertTrue(log.contains("Allowed week simulation"), log);
+        assertTrue(log.contains("Signed in"), log);
+
+        // Entzug wirkt sofort, auch in der laufenden Session
+        String ownerCsrf = csrfOf(owner, "/admin/admins");
+        mvc.perform(post("/admin/admins/" + user + "/remove").session(owner).param("_csrf", ownerCsrf))
+                .andExpect(flash().attribute("success", "flash.subRemoved"));
+        mvc.perform(get("/admin/accounts").session(sub)).andExpect(status().isForbidden());
+        assertTrue(sub.isInvalid());
+        mvc.perform(post("/admin/sso").header("Origin", FRONTEND)
+                        .param("token", tokens.create(users.findById(user).orElseThrow())))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/admins/" + user + "/remove").session(owner).param("_csrf", ownerCsrf))
+                .andExpect(flash().attribute("error", "error.notSub"));
+    }
+
+    @Test void accountReportsAdminAccessForSubAdmins() throws Exception {
+        call(get("/account"), token, null).andExpect(jsonPath("$.adminAccess").value(false));
+        jdbc.update("INSERT INTO admin_berechtigung (nutzer_id, erteilt_am) VALUES (?, now())", user);
+        call(get("/account"), token, null).andExpect(jsonPath("$.adminAccess").value(true));
+    }
+
+    @Test void deletingAUserIsLoggedWithoutKeepingTheirEmail() throws Exception {
+        var s = session(adminToken());
+        String csrf = csrfOf(s, "/admin/accounts/" + user + "/delete");
+        mvc.perform(post("/admin/accounts/" + user + "/delete").session(s).param("_csrf", csrf))
+                .andExpect(redirectedUrl("/admin/accounts"));
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM admin_protokoll WHERE aktion = 'USER_DELETED' AND ziel_id = ?",
+                Integer.class, user));
+        String log = mvc.perform(get("/admin/log").session(s)).andReturn().getResponse().getContentAsString();
+        assertTrue(log.contains("(#" + user + ")"));
+    }
+
+    @Test void subAdminGetsShortLivedOneTimeTokenWithoutUsingUpTheAppToken() throws Exception {
+        call(post("/account/admin-token"), token, null).andExpect(status().isBadRequest());   // kein Sub-Admin
+        jdbc.update("INSERT INTO admin_berechtigung (nutzer_id, erteilt_am) VALUES (?, now())", user);
+        String handoff = result(call(post("/account/admin-token"), token, null)).get("token").asText();
+        assertNotEquals(token, handoff);
+        mvc.perform(post("/admin/sso").header("Origin", FRONTEND).param("token", handoff))
+                .andExpect(redirectedUrl("/admin/overview"));
+        // Das Einmal-Token ist verbraucht, das normale App-Token gilt weiter
+        mvc.perform(post("/admin/sso").header("Origin", FRONTEND).param("token", handoff))
+                .andExpect(status().is3xxRedirection());
+        call(get("/account"), token, null).andExpect(status().isOk());
+        // Haupt-Admin hat dafür sein eigenes Login
+        call(post("/account/admin-token"), adminToken(), null).andExpect(status().isBadRequest());
+    }
 }
